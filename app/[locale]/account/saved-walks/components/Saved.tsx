@@ -56,7 +56,7 @@ export function SavedScreen({ onBack, onTour, onExplore, tabbed, tours }: {
                   // t={t}
                   t={t}
                   onOpen={() => {
-                    onTour(t)
+                    // onTour(t)
                   }}
                   wished={true}
                   // {...cardProps(t)} 
@@ -114,7 +114,7 @@ export function SavedScreenWrap(
         onTour={function (tour: ITourThumbnail): void {
           // throw new Error("Function not implemented.");
           console.log("SavedScreen:onTour::::");
-          router.push(`/tour/${tour.id}`)
+          // router.push(`/tour/${tour.id}`)
         }}
         onExplore={function (): void {
           // throw new Error("Function not implemented.");

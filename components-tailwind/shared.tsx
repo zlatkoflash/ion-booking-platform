@@ -13,6 +13,7 @@ import { Avatar } from "./core/avatar";
 import { ITourThumbnail } from "@/utils/interface-frontend";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setWishListCount } from "@/redux/auth/userStatsSlice";
+import { Link } from "@/translations-engine/routing";
 
 export const railStyle = {
   display: 'flex', gap: 12, overflowX: 'auto', padding:
@@ -402,7 +403,7 @@ export function Button({
   className="",
   children, variant = 'primary', size = 'md', leftIcon, rightIcon,
   fullWidth = false, disabled = false, loading = false, type = 'button',
-  onClick, style = {}, ...rest
+  onClick, style = {}, link, ...rest
 }: {
   className?: string;
   children: ReactNode;
@@ -416,6 +417,7 @@ export function Button({
   type?: 'button' | 'submit' | 'reset';
   onClick?: (e: any) => void;
   style?: CSSProperties;
+  link?: string;
 }) {
   // const s = SIZES[size] || SIZES.md;
   // const s = SIZES.md;
@@ -424,6 +426,54 @@ export function Button({
   const [hover, setHover] = useState(false);
   const [press, setPress] = useState(false);
   const isDisabled = disabled || loading;
+
+  const contentButton = ()=>{
+    return <>
+    {loading
+        ? <span style={{ width: s.icon, height: s.icon, border: '2px solid currentColor', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'wit-spin 0.7s linear infinite' }} />
+        : leftIcon && <Icon name={leftIcon} size={s.icon} />}
+      {children}
+      {!loading && rightIcon && <Icon 
+        name={rightIcon} 
+        // name="check"
+        size={s.icon} />}
+      <style>{`@keyframes wit-spin{to{transform:rotate(360deg)}}`}</style>
+    </>
+  }
+
+  const buttonStyle = {
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        gap: s.gap, height: s.h, padding: `0 ${s.px}px`, width: fullWidth ? '100%' : 'auto',
+        fontFamily: 'var(--font-body)', fontSize: s.fs, fontWeight: 700, lineHeight: 1,
+        color: p.fg, background: hover && !isDisabled ? p.bgHover : p.bg,
+        border: `1.5px solid ${p.border === 'transparent' ? 'transparent' : p.border}`,
+        textDecoration: 'none',
+        borderRadius: 'var(--radius-pill)', cursor: isDisabled ? 'not-allowed' : 'pointer',
+        opacity: isDisabled ? 0.5 : 1,
+        transform: press && !isDisabled ? 'scale(0.975)' : 'scale(1)',
+        transition: 'background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out)',
+        boxShadow: variant === 'secondary' ? 'var(--shadow-xs)'
+          : variant === 'primary' && !isDisabled ? '0 2px 12px rgba(14, 35, 60, 0.16)'
+            : variant === 'accent' && !isDisabled ? '0 2px 12px rgba(214, 158, 4, 0.28)'
+              : 'none',
+        WebkitTapHighlightColor: 'transparent', whiteSpace: 'nowrap', ...style,
+      };
+
+  if(link && link!=="" ){
+    return <Link 
+    href={link}
+    // type={type}
+      className={className}
+      // onClick={onClick}
+      // onMouseEnter={() => setHover(true)}
+      // onMouseLeave={() => { setHover(false); setPress(false); }}
+      // onMouseDown={() => setPress(true)}
+      // onMouseUp={() => setPress(false)}
+      style={buttonStyle}
+    >
+      {contentButton()}
+    </Link>
+  }
 
   return (
     <button
@@ -435,33 +485,10 @@ export function Button({
       onMouseLeave={() => { setHover(false); setPress(false); }}
       onMouseDown={() => setPress(true)}
       onMouseUp={() => setPress(false)}
-      style={{
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        gap: s.gap, height: s.h, padding: `0 ${s.px}px`, width: fullWidth ? '100%' : 'auto',
-        fontFamily: 'var(--font-body)', fontSize: s.fs, fontWeight: 700, lineHeight: 1,
-        color: p.fg, background: hover && !isDisabled ? p.bgHover : p.bg,
-        border: `1.5px solid ${p.border === 'transparent' ? 'transparent' : p.border}`,
-        borderRadius: 'var(--radius-pill)', cursor: isDisabled ? 'not-allowed' : 'pointer',
-        opacity: isDisabled ? 0.5 : 1,
-        transform: press && !isDisabled ? 'scale(0.975)' : 'scale(1)',
-        transition: 'background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out)',
-        boxShadow: variant === 'secondary' ? 'var(--shadow-xs)'
-          : variant === 'primary' && !isDisabled ? '0 2px 12px rgba(14, 35, 60, 0.16)'
-            : variant === 'accent' && !isDisabled ? '0 2px 12px rgba(214, 158, 4, 0.28)'
-              : 'none',
-        WebkitTapHighlightColor: 'transparent', whiteSpace: 'nowrap', ...style,
-      }}
+      style={buttonStyle}
       {...rest}
     >
-      {loading
-        ? <span style={{ width: s.icon, height: s.icon, border: '2px solid currentColor', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'wit-spin 0.7s linear infinite' }} />
-        : leftIcon && <Icon name={leftIcon} size={s.icon} />}
-      {children}
-      {!loading && rightIcon && <Icon 
-        name={rightIcon} 
-        // name="check"
-        size={s.icon} />}
-      <style>{`@keyframes wit-spin{to{transform:rotate(360deg)}}`}</style>
+      {contentButton()}
     </button>
   );
 }
@@ -653,7 +680,13 @@ function TourCard({ image, badge, location, rating, title, shortTitle, duration,
             {originalPrice && <span className="text-[11.5px] text-slate-600 line-through">{currency}{originalPrice}</span>}
             <span className={cx('text-[16.5px] font-extrabold tracking-[-0.01em]', originalPrice ? 'text-success-text' : 'text-navy-700')}>{currency}{price}</span>
           </div>
-          {soldOut ? <Button variant="secondary" size="xs" disabled>Sold out</Button> : <Button variant={ctaVariant} size="xs" onClick={onClick}>{ctaLabel}</Button>}
+          {soldOut ? <Button variant="secondary" size="xs" disabled>Sold out</Button> : 
+          <Button link={`/tour/${id}`} variant={ctaVariant} size="xs" onClick={()=>{
+             // onClick
+          }}>
+            {ctaLabel}
+          </Button>
+          }
         </div>
       </div>
     </article>
@@ -704,6 +737,7 @@ export function SwipeTourCard({ t, wished, onWishlist, onOpen, ctaLabel = 'View 
           title={t.title}
           duration={t.duration}
           rating={t.rating}
+          id={t.id}
 
         />
         <div style={{ position: 'absolute', top: 1, left: 1, right: 1, aspectRatio: '3 / 2', borderRadius: 'calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0', overflow: 'hidden', transform: hov ? 'translateY(-2px)' : 'none', transition: 'transform var(--dur-base) var(--ease-out)' }}>

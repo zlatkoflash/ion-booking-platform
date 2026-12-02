@@ -49,10 +49,10 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
     [
       'explore',
       [
-        ['florence_walks', 'search'],
-        ['private_and_bespoke', 'bespoke'],
-        ['saved_walks', 'account/saved-walks'],
-        ['about_us', 'about'],
+        ['florence_walks', '/experiences-search?city=Florence'],
+        ['private_and_bespoke', '/bespoke'],
+        ['saved_walks', '/account/saved-walks'],
+        ['about_us', '/about'],
       ],
     ],
     [
@@ -155,13 +155,14 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
             <div className="flex flex-wrap gap-x-6 gap-y-2.5 text-[13.5px]">
 
               {COLS.flatMap((c) => c[1] as readonly (readonly [string, string, string?])[]).map(([l, r, doc]) => (
-                <a
+                <Link
                   key={l}
-                  onClick={() => nav(r, doc)}
+                  href={r}
+                  // onClick={() => nav(r, doc)}
                   className="cursor-pointer text-white/80 no-underline hover:text-white"
                 >
                   {tTranslation(l)}
-                </a>
+                </Link>
               ))}
             </div>
           </div>
@@ -173,13 +174,14 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
               </div>
               <div className="flex flex-col gap-2.5 text-[14px]">
                 {links.map(([l, r, doc]) => (
-                  <a
+                  <Link
                     key={l}
-                    onClick={() => nav(r, doc)}
+                    // onClick={() => nav(r, doc)}
+                    href={r}
                     className="cursor-pointer !text-white/80 no-underline !hover:text-white"
                   >
                     {tTranslation(l)}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
