@@ -1,0 +1,43 @@
+/* ============================================================
+   Walks in Town — Spacing tokens (8pt-based, mobile-comfortable)
+   Generous rhythm = the "premium, no-friction" feel.
+   ============================================================ */
+:root {
+  --space-0: 0;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
+  --space-11: 64px;
+  --space-12: 80px;
+  --space-13: 96px;
+
+  /* Semantic spacing */
+  --gutter: var(--space-5);
+  /* screen edge padding (mobile) */
+  --gutter-lg: var(--space-7);
+  --section-gap: var(--space-11);
+  /* between page sections */
+  --section-gap-sm: var(--space-9);
+  --card-pad: var(--space-5);
+  --stack-sm: var(--space-3);
+  --stack-md: var(--space-5);
+  --stack-lg: var(--space-8);
+
+  /* Touch & layout */
+  --tap-min: 48px;
+  /* min touch target — comfortable, premium */
+  --control-h: 52px;
+  /* inputs, selects, primary buttons (mobile) */
+  --control-h-sm: 40px;
+  --max-content: 1200px;
+  /* desktop content cap */
+  --max-mobile: 430px;
+  /* mobile frame width */
+}

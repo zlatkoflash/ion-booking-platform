@@ -1,13 +1,17 @@
 "use client";
 
+import { Button } from "@/components-tailwind/shared";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
+import { useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
+import { updatePassengersInfo } from "@/utils/booking-client";
 
 export default function BtnBookingEdit() {
   return <>
     <BtnUpdateParticipants />
     <ButtonAddPayment />
     <ButtonUpdateTheDateForTheBooking />
+    <BtnUpdatePassangersInfo />
   </>
 }
 
@@ -39,9 +43,9 @@ function BtnUpdateParticipants() {
     console.log("result: ", result);
   }
   return <>
-    <ButtonDefault label={`Update Participants ${bookingId} booking acitivity id:${bookingActivityId}`} onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >Update Participants {bookingId} booking acitivity id:{bookingActivityId}</Button>
   </>
 }
 
@@ -57,9 +61,9 @@ function ButtonAddPayment() {
     console.log("result: ", result);
   }
 
-  return <ButtonDefault label={`Add Payment ${bookingId}`} onClick={() => {
+  return <Button onClick={() => {
     action();
-  }} />
+  }} >Add Payment {bookingId}</Button>
 }
 
 
@@ -73,8 +77,41 @@ function ButtonUpdateTheDateForTheBooking() {
     console.log("result: ", result);
   }
 
-  return <ButtonDefault label={`Update the date for ${bookingId}`} onClick={() => {
+  return <Button onClick={() => {
     action();
-  }} />
+  }} >Update the date for {bookingId}</Button>
+
+}
+
+
+function BtnUpdatePassangersInfo() {
+
+  const bookingId = '54582d8c-6b29-4a4e-9d83-d5a39baf00d5';
+  const auth = useAppSelector(state=>state.auth)
+
+  const action = async () => {
+    const details = await updatePassengersInfo({
+      booking_id: bookingId,
+      authUser: auth.user,
+      passangerInfo: [{
+        activityBookingId: 154999626,
+        pricingCategoryBookingId: 394783421,
+        titleActivity: "Test Activity",
+        passengerInfo: {
+          firstName: "Zlatko",
+          lastName: "Derkoski",
+          email: "zlatko.derkoski@example.com",
+          phoneNumber: "123456789",
+          // Add other required fields as needed
+        }
+      }]
+    });
+
+    console.log("details:::", details);
+  }
+
+  return <Button onClick={() => {
+    action();
+  }} >Update passangers info for {bookingId}</Button>
 
 }

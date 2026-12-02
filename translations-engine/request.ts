@@ -18,6 +18,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     templateTermsAndConditions,
     templatePrivacyPolicy,
     templateContact,
+    templateClaude
   ] = await Promise.all([
     // import(`@/translations-engine/messages/${locale}-home.json`).then((m) => m.default),
     import(`@/translations-engine/messages/${locale}-common.json`).then((m) => m.default),
@@ -32,6 +33,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
     import(`@/translations-engine/messages/template-privacy-policy-${locale}.json`).then((m) => m.default),
 
     import(`@/translations-engine/messages/template-contact-${locale}.json`).then((m) => m.default),
+
+    import(`@/translations-engine/messages/claude-template-${locale}.json`).then((m) => m.default),
 
   ]);
 
@@ -51,6 +54,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
       TemplateTermsAndConditions: templateTermsAndConditions,
       TemplatePrivacyPolicy: templatePrivacyPolicy,
       TemplateContact: templateContact,
+
+      TemplateClaude: templateClaude,
     }
   };
 });

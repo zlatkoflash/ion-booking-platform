@@ -15,18 +15,71 @@ import Image from "next/image";
 import { Suspense } from "react";
 import SliderCitiesAsync from "./page-components/SliderCitiesAsync";
 import SliderExperiencesAsync from "./page-components/SliderExperiencesAsync";
+import SiteHeader, { HeaderHomeTemplate } from "@/components-tailwind/headers/HeaderHome";
+import { HeroWrap } from "@/components-tailwind/heroes/hero";
+import { SearchSheetWrap } from "@/components-tailwind/filters/search-activities";
+import {
+  CitiesWrapper,
+  // ICityThumbnail 
+
+} from "@/components-tailwind/cards/cities";
+import {
+  // ITourThumbnail, 
+  TrendingWrap
+
+} from "@/components-tailwind/cards/experiences";
+import { AboutWrap, FaqWrap, PromisesWrap, TrustBandWrap } from "@/components-tailwind/about/about-sections";
+import { ReadyToWalkWrap } from "@/components-tailwind/booking/booking";
+import { NeedHelpWrap } from "@/components-tailwind/booking/need-help";
+import { NewsletterWrap } from "@/components-tailwind/contact-forms/newsletter";
+import { FooterWrap } from "@/components-tailwind/footers/footer";
+import { getApiData } from "@/utils/api";
+import { ICityThumbnail, ITourThumbnail } from "@/utils/interface-frontend";
+import { getLoggedUser } from "@/utils/supabaseServer";
 
 export default async function Home() {
 
   const tHome = await getTranslations("TemplateHome");
   const tCommon = await getTranslations("Common");
+  const userAuth = await getLoggedUser()
   // const tCommon = (s: string) => { return "" }
+
+  const homePageData = await getApiData<{
+    ok: boolean;
+    cities: ICityThumbnail[];
+    tours: ITourThumbnail[];
+  }>("/booking-public/page-data-home", "POST", {},
+    // "not-authorize", 
+    userAuth !== null ? "authorize" : "not-authorize",
+    "application/json");
+
+  // console.log("homePageData::::", homePageData);
 
   return (
     <>
-      <HeaderHome />
-      <HeroHome />
-      <IconTextsYellowPanel />
+      {
+        // <HeaderHome />
+      }
+      <HeaderHomeTemplate />
+      {
+        // <HeroHome />
+      }
+      <HeroWrap />
+
+      <div data-scroll="wide">
+        <CitiesWrapper cities={homePageData.cities} />
+        <TrendingWrap tours={homePageData.tours} />
+        <AboutWrap />
+        <PromisesWrap />
+        <TrustBandWrap />
+        <FaqWrap />
+        <ReadyToWalkWrap />
+        <NeedHelpWrap />
+        <NewsletterWrap />
+        <FooterWrap />
+      </div>
+      {
+        /*<IconTextsYellowPanel />
 
       {
         // <SliderCities />
@@ -60,9 +113,14 @@ export default async function Home() {
       <SubscribeBanner />
 
 
-      <MainFooter />
+      <MainFooter />*/
+      }
 
 
+
+      {
+        // <SearchSheetWrap />
+      }
     </>
   );
 }

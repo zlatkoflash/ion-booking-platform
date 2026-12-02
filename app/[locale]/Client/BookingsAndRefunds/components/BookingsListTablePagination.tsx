@@ -70,7 +70,12 @@ export default function BookingListTablePagination(
           className="pagination-button prev"
           onClick={() => {
             setCurrentPage(prev => Math.max(prev - 1, 1));
-            updateURLParamRef('page', `${currentPage - 1}`);
+            updateURLParamRef(
+              [{
+                paramName: 'page',
+                paramValue: `${currentPage - 1}`
+              }]
+            );
           }}
           disabled={currentPage === 1}
         >
@@ -83,7 +88,12 @@ export default function BookingListTablePagination(
             className={`pagination-button ${currentPage === page ? "active" : ""} ${page === "..." ? "three-dots" : ""}`}
             onClick={() => {
               typeof page === 'number' && setCurrentPage(page);
-              updateURLParamRef('page', page);
+              updateURLParamRef(
+                [{
+                  paramName: 'page',
+                  paramValue: page
+                }]
+              );
             }}
             disabled={page === "..."}
           >
@@ -95,7 +105,13 @@ export default function BookingListTablePagination(
           className="pagination-button next"
           onClick={() => {
             setCurrentPage(prev => Math.min(prev + 1, countPages));
-            updateURLParamRef("page", `${currentPage + 1}`);
+            updateURLParamRef(
+              // "page", `${currentPage + 1}`
+              [{
+                paramName: 'page',
+                paramValue: `${currentPage + 1}`
+              }]
+            );
           }}
           disabled={currentPage === countPages}
         >

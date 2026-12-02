@@ -52,7 +52,8 @@ export default function SliderExperienceNoItems({ onResetFilters }: NoExperience
                 duration: "",
                 selectedDates: [],
                 participantsCount: { adults: 0, children: 0, infants: 0 },
-                city: ""
+                city: "",
+                date: ""
               });
             }} />
           </CardBody>

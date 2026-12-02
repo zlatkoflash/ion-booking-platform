@@ -5,11 +5,15 @@ import PaymentFlowSectionContainer from "./PaymentFlowSectionContainer";
 import PaymentFormX3Options from "./PaymentFormX3Options";
 import RadioSlidingPanels from "./RadioSlidingPanels";
 import { useAppDispatch } from "@/redux/hooks";
-import { IBookedOrderPrice, setWhenToPay } from "@/redux/booking/bookingSlice";
+import { 
+  IBookedOrderPrice, 
+  // setWhenToPay 
+} from "@/redux/booking/bookingSlice";
 import BookingCheckoutFooter from "./BookingCheckoutFooter";
 import IconText from "@/components/buttons/IconText";
 import { useTranslations } from "next-intl";
 import { IDBBookingDetails } from "@/utils/interface-database";
+import { setWhenToPay, TWhenToPay } from "@/redux/booking/checkoutSlice";
 
 export default function PaymentFlowSectionPayment(
   { price_booking, parentBooking }
@@ -17,8 +21,10 @@ export default function PaymentFlowSectionPayment(
     { price_booking: IBookedOrderPrice, parentBooking: IDBBookingDetails }
 ) {
 
-  const whenToPay = useAppSelector((state) => state.booking.whenToPay);
-  const payWith = useAppSelector((state) => state.booking.payWith);
+  // const whenToPay = useAppSelector((state) => state.booking.whenToPay);
+  // const payWith = useAppSelector((state) => state.booking.payWith);
+  const whenToPay = useAppSelector((state) => state.checkout.whenToPay);
+  const payWith = useAppSelector((state) => state.checkout.payWith);
   const dispatch = useAppDispatch();
   // const price = useAppSelector((state) => state.booking.price_booking);
   const userAuth = useAppSelector((state) => state.auth.user);
@@ -34,12 +40,12 @@ export default function PaymentFlowSectionPayment(
       }
     >
       {
-        payWith !== "apple-pay" && <RadioSlidingPanels
+        payWith !== "apple-google-pay" && <RadioSlidingPanels
           panelId="payment-types"
           title={tForms("choose_when_to_pay")}
           activeRadio={whenToPay}
           afterChange={(slug) => {
-            dispatch(setWhenToPay(slug))
+            dispatch(setWhenToPay(slug as TWhenToPay))
           }}
           panels={[
             {

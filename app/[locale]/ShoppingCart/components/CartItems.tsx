@@ -3,7 +3,7 @@
 import ZIcon from "@/components/icons/ZIcon";
 import Title from "@/components/typography/Title";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks"
-import { getCartDetails } from "@/utils/cart";
+import { getCartDetails, RemoveTheCartItem } from "@/utils/cart";
 import { IBokunCart, IBokunCartActivity } from "@/utils/interface-bokun";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -91,26 +91,7 @@ function CartItem(
     ]
   }
 
-  const RemoveTheCartItem = async () => {
-
-    const cartDetails = await getApiData<{
-      ok: boolean,
-      cartDetails: IBokunCart,
-      message: string
-    }>('/booking-public/remove-item-from-cart', "POST", {
-      sessionId: cart.cart_session_id,
-      activityBookingId: cartActivity.id
-    }, "not-authorize", "application/json");
-
-    console.log("Cart item removed:", cartDetails);
-
-    // window.dispatchEvent(new CustomEvent(ON_CART_UPDATED))
-    // updateUrlParamFor('refresh', (new Date()).valueOf());
-    if (cartDetails.ok === true) {
-      dispatch(setCartDetails({ cart: cartDetails.cartDetails }))
-    }
-
-  }
+  
 
   return <>
     <div className="booking-table-item">
@@ -135,7 +116,11 @@ function CartItem(
               }} />
               <ZIcon type="trash-outline" variant="danger" onClick={() => {
                 // alert(13);
-                RemoveTheCartItem()
+                RemoveTheCartItem({
+                  cart_session_id: cart.cart_session_id,
+                  activityBookingId: cartActivity.id,
+                  productConfirmationCode: cartActivity.productConfirmationCode
+                })
               }} />
 
               <Dropdown align="end">
@@ -151,7 +136,11 @@ function CartItem(
                   <Dropdown.Divider />
                   <Dropdown.Item href="#/delete" className="text-danger" onClick={(e) => {
                     e.preventDefault()
-                    RemoveTheCartItem()
+                    RemoveTheCartItem({
+                      cart_session_id: cart.cart_session_id,
+                      activityBookingId: cartActivity.id,
+                      productConfirmationCode: cartActivity.productConfirmationCode
+                    })
                   }}>
                     {tForms("delete")}
                   </Dropdown.Item>

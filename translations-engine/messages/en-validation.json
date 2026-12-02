@@ -12,5 +12,8 @@
   "theServerCanNotUpdateYourPassword": "The server can't update your password. Please try again later.",
   "paymentGatewayNotAvailable": "Payment gateway not available, please try again later.",
   "cardInfoNotAvailable": "Card information is not available, please try again later.",
-  "booking_not_created": "Booking not created"
+  "booking_not_created": "Booking not created",
+  "emptyFields": "Empty Fields",
+  "passwordsDoNotMatch": "Passwords don't match",
+  "invalidEmail": "Please enter a valid email address."
 }

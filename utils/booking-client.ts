@@ -1,11 +1,13 @@
 import { IBookingParticipants } from "@/redux/booking/bookingSlice";
 import { IBookingTimeActivitySlot } from "./interface-booking";
-import { IDBBooking, IDBBookingDetails, IDBTour, IDBTourIncludeDetails } from "./interface-database";
+import { ICustomerDetails, IDBBooking, IDBBookingDetails, IDBTour, IDBTourIncludeDetails, IPaymentMethodRecord } from "./interface-database";
 import { getApiData } from "./api";
 import { ISupabaseUser } from "./interface-auth";
+import { ICartFrontend, ICartListItemBooking } from "./interface-frontend";
+import { IBookedPassangersForUpdate } from "./interface-bokun";
 
 
-export const getPriceForCategory = (tour: IDBTourIncludeDetails | IDBTour, timeSlot: IBookingTimeActivitySlot, priceCategory: "adult" | "children"): number => {
+/*export const getPriceForCategory = (tour: IDBTourIncludeDetails | IDBTour, timeSlot: IBookingTimeActivitySlot, priceCategory: "adult" | "children"): number => {
   let index = 0; // for adults
   if (priceCategory === "children") index = 1;
   const priceCategoryObj = tour.pricing_categories[index];
@@ -13,9 +15,9 @@ export const getPriceForCategory = (tour: IDBTourIncludeDetails | IDBTour, timeS
   const priceFinalCategory = slotRate?.pricePerCategoryUnit.find((r) => r.id === priceCategoryObj?.id);
 
   return priceFinalCategory?.amount.amount as number;
-}
+}*/
 
-export const getTotalCountFromParticipantObject = (participants: IBookingParticipants) => {
+export const participantsCount = (participants: IBookingParticipants) => {
   let total = 0;
   if (participants.adults && !isNaN(participants.adults)) {
     total += participants.adults;
@@ -51,7 +53,7 @@ export const getParticipantsLabel = (
 };
 
 
-export const getArrayOfParticipantsForUpdateTheBooking = (
+/*export const getArrayOfParticipantsForUpdateTheBooking = (
   tour: IDBTourIncludeDetails,
   // booking: IDBBookingDetails,
   participants: IBookingParticipants
@@ -86,15 +88,17 @@ export const getArrayOfParticipantsForUpdateTheBooking = (
   }
 
   return arrayNewParticipants;
-}
+}*/
 
 
 
 export const ProcessTheCartToReservedBooking = async (
-  userAuth: ISupabaseUser | null,
-  cart_session_id: string,
-  locale: string,
-  browserGuestId: string,
+  payload:{
+    userAuth: ISupabaseUser | null,
+    cart_session_id: string,
+    locale: string,
+    browserGuestId: string,
+  }
 ): Promise<{
   ok: boolean;
   message: string;
@@ -107,10 +111,38 @@ export const ProcessTheCartToReservedBooking = async (
     booking: IDBBooking
   }>("/booking-public/reserve-the-booking", "POST", {
     // sessionId: cart.cart_session_id,
-    sessionId: cart_session_id,
-    language: locale,
-    browser_id: browserGuestId,
-  }, userAuth !== null ? "authorize" : "not-authorize", "application/json");
+    sessionId: payload.cart_session_id,
+    language: payload.locale,
+    browser_id: payload.browserGuestId,
+  }, payload.userAuth !== null ? "authorize" : "not-authorize", "application/json");
+
+  return details;
+
+}
+
+export const processReservedBookingBackToCart = async (
+  payload:{
+    userAuth: ISupabaseUser | null,
+    cart_session_id: string,
+    booking_id: string;
+    locale: string,
+    browserGuestId: string,
+  }
+): Promise<{
+  ok: boolean;
+  message: string;
+}> => {
+  const details = await getApiData<{
+    ok: boolean;
+    message: string;
+  }>("/booking-public/reserved-booking-back-to-cart", "POST", {
+    // sessionId: cart.cart_session_id,
+    sessionId: payload.cart_session_id,
+    booking_id: payload.booking_id,
+    language: payload.locale,
+    browser_id: payload.browserGuestId,
+
+  }, payload.userAuth !== null ? "authorize" : "not-authorize", "application/json");
 
   return details;
 
@@ -118,15 +150,7 @@ export const ProcessTheCartToReservedBooking = async (
 
 
 export const AddCustomerBookingDetails = async (
-  customer_details: {
-    first_name: string,
-    second_name: string,
-    email_address: string,
-    phone_number: string,
-    address: string,
-    city: string,
-    country: string,
-  },
+  customer_details: ICustomerDetails,
   booking_order_id: string,
   userAuth: ISupabaseUser | null
 ): Promise<{
@@ -233,4 +257,65 @@ export const updateBookedProduct = async (
     "application/json"
   );
   return resultUpdating;
+}
+
+
+export const getReservedBookingDetails = async (
+  payload:{
+    userAuth: ISupabaseUser | null,
+    booking_id: string;
+    locale: string,
+    browserGuestId: string,
+    // booking: IDBBookingDetails
+  }
+): Promise<{
+  ok: boolean;
+  message: string;
+  creationMilliseconds: number;
+  checkout: ICartFrontend;
+  dateTill_fullBookingCancellationCanBeDone: number | null;
+  customer: ICustomerDetails;
+  booking: ICartListItemBooking;
+  paymentMethod: IPaymentMethodRecord | null;
+  passangersInfo: IBookedPassangersForUpdate[];
+  // booking: IDBBooking
+}> => {
+  const details = await getApiData<{
+    ok: boolean;
+    message: string;
+    creationMilliseconds: number;
+    checkout: ICartFrontend;
+    dateTill_fullBookingCancellationCanBeDone: number | null;
+    customer: ICustomerDetails;
+    booking: ICartListItemBooking;
+    paymentMethod: IPaymentMethodRecord | null;
+    passangersInfo: IBookedPassangersForUpdate[];
+    // booking: IDBBooking
+  }>("/booking-public/get-reserved-booking-details", "POST", {
+    // sessionId: cart.cart_session_id,
+    booking_id: payload.booking_id,
+    language: payload.locale,
+    browser_id: payload.browserGuestId,
+  }, payload.userAuth !== null ? "authorize" : "not-authorize", "application/json");
+
+  return details;
+
+}
+
+
+export const updatePassengersInfo = async (
+  payload: {
+    booking_id: string,
+    authUser: ISupabaseUser | null,
+    passangerInfo:IBookedPassangersForUpdate[]
+  }
+): Promise<{
+  ok: boolean;
+  message: string;
+}> => {
+  const result = await getApiData<{
+    ok: boolean;
+    message: string;
+  }>("/booking-public/update-passengers-info", "POST", payload, payload.authUser !== null ? "authorize" : "not-authorize", "application/json");
+  return result;
 }

@@ -13,7 +13,7 @@ import ButtonDefault from "../buttons/ButtonDefault";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setModalFiltersShow } from "@/redux/controls/controlsSlice";
 import ZIcon from "../icons/ZIcon";
-import { getTotalCountFromParticipantObject } from "@/utils/booking-client";
+import { participantsCount } from "@/utils/booking-client";
 import { DateToFormatMar52026 } from "@/utils/dates-times";
 import { useTranslations } from "next-intl";
 
@@ -98,7 +98,7 @@ export function SearchButtonForMobile() {
   if (filters.city !== null && filters.city !== "") {
     searchingParts.push(filters.city)
   }
-  if (filters.selectedDates.length > 0) {
+  if (filters.selectedDates && filters.selectedDates.length > 0) {
     searchingParts.push(`${DateToFormatMar52026(filters.selectedDates[0])}`)
   }
   if (filters.participantsCount.adults > 0) {

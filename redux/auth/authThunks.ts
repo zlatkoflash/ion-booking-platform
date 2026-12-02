@@ -8,6 +8,8 @@ export const logoutAction = createAsyncThunk(
   async (_, { dispatch, rejectWithValue }) => {
     const supabase = createClient();
     try {
+
+
       dispatch(setAuthLoading(true));
 
       // 1. Destroys the session token inside Supabase and browser storage
@@ -15,8 +17,8 @@ export const logoutAction = createAsyncThunk(
       if (error) throw error;
 
       // 2. Explicitly clear your Redux auth state by passing null 
-      dispatch(setAuthState(null)); // 👈 2. Add this line right here!
-
+      // dispatch(setAuthState(null)); // 👈 2. Add this line right here!
+      // in the initiliziator there is event about sign in and sign out
 
       return null;
     } catch (err: any) {

@@ -11,8 +11,11 @@ export default function ButtonShare(
     { hideTextOnMobile?: boolean }
 ) {
   // Safe extraction of current window location for SSR/Next.js safety
-  const shareUrl = typeof window !== "undefined" ? encodeURIComponent(window.location.href) : "";
-  const shareText = typeof document !== "undefined" ? encodeURIComponent(document.title) : "Check this out!";
+  /// const shareUrl = typeof window !== "undefined" ? encodeURIComponent(window.location.href) : "";
+  // const shareText = typeof document !== "undefined" ? encodeURIComponent(document.title) : "Check this out!";
+  const shareUrl = "[shareUrl]";
+  const shareText = "[shareText]";
+
   const tForms = useTranslations("Forms")
 
   // Social Share Action Links

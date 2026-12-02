@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components-tailwind/shared";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import { getApiData } from "@/utils/api";
 
@@ -11,16 +12,19 @@ export default function BtnActionsQuestion() {
 }
 
 function BtnGetBookingQuestion() {
+
+  const bookingId = "97661188"
+
   const action = async () => {
     const result = await getApiData(`/administrator/test-get-booking-questions`, "POST", {
-      bookingId: "97661188"
+      bookingId: bookingId
     }, "authorize", "application/json");
     console.log("result: ", result);
   }
   return <>
-    <ButtonDefault label={`Get Booking Questions ${97661188}`} onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >Get Booking Questions {bookingId}</Button>
   </>
 }
 
@@ -108,8 +112,8 @@ function BtnUpdateBookingQuestions() {
     console.log("result: ", result);
   }
   return <>
-    <ButtonDefault label={`Answer Booking Questions ${bookingId}`} onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >Answer Booking Questions {bookingId}</Button>
   </>
 }

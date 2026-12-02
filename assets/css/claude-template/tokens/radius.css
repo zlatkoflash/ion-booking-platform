@@ -1,0 +1,43 @@
+/* ============================================================
+   Walks in Town — Radius & elevation tokens
+   Soft, rounded, friendly. Pill buttons; gently-rounded cards.
+   Shadows are soft, low-spread, warm-neutral — never harsh.
+   ============================================================ */
+:root {
+  /* Corner radii */
+  --radius-xs:   6px;
+  --radius-sm:   10px;
+  --radius-md:   14px;   /* inputs, small cards */
+  --radius-lg:   18px;   /* tour cards, panels */
+  --radius-xl:   24px;   /* hero search, large surfaces */
+  --radius-2xl:  32px;
+  --radius-pill: 999px;  /* buttons, chips, badges */
+  --radius-circle: 50%;
+
+  /* Borders */
+  --border-w:    1px;
+  --border-w-2:  1.5px;
+
+  /* Elevation (soft, cool-neutral — layered, airy, premium) */
+  --shadow-xs:  0 1px 3px rgba(14, 35, 60, 0.05);
+  --shadow-sm:  0 3px 12px rgba(14, 35, 60, 0.07);
+  --shadow-md:  0 8px 24px rgba(14, 35, 60, 0.09);
+  --shadow-lg:  0 18px 44px rgba(14, 35, 60, 0.12);
+  --shadow-xl:  0 28px 70px rgba(14, 35, 60, 0.16);
+
+  /* Focus ring */
+  --shadow-ring: 0 0 0 3px rgba(44, 92, 156, 0.30);
+
+  /* Card defaults */
+  --card-radius:  var(--radius-lg);
+  --card-shadow:  var(--shadow-sm);
+  --card-shadow-hover: var(--shadow-md);
+  --card-border:  var(--border-w) solid var(--color-border);
+
+  /* Motion */
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1); /* @kind other */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* @kind other */
+  --dur-fast:    140ms; /* @kind other */
+  --dur-base:    220ms; /* @kind other */
+  --dur-slow:    360ms; /* @kind other */
+}

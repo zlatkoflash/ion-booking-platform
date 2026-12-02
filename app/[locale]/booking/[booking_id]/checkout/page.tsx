@@ -6,7 +6,7 @@ import PaymentFlowSectionDetails from "./PaymentFlowSectionDetails";
 import PaymentFlowSectionPayment from "./PaymentFlowSectionPayment";
 import IconText from "@/components/buttons/IconText";
 // import FormSelectedValues from "@/app/[locale]/booking/components/FormSelectedValues";
-import FormSectionChecksItems from "@/app/[locale]/tour/[slug]/FormSectionChecksItemst";
+import FormSectionChecksItems from "@/app/[locale]/tour-old/[slug]/FormSectionChecksItemst";
 import CustomerDetailsPanel from "./CustomerDetailsPanel";
 import { EBookingStatus, IDBBooking, IDBBookingDetails, IDBTourIncludeDetails } from "@/utils/interface-database";
 import { IBookedItems, IBookingTimeActivitySlot } from "@/utils/interface-booking";

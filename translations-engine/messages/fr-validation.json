@@ -12,5 +12,8 @@
   "theServerCanNotUpdateYourPassword": "Le serveur ne peut pas mettre à jour votre mot de passe. Veuillez réessayer plus tard.",
   "paymentGatewayNotAvailable": "Passerelle de paiement indisponible, veuillez réessayer plus tard.",
   "cardInfoNotAvailable": "Les informations de la carte ne sont pas disponibles, veuillez réessayer plus tard.",
-  "booking_not_created": "Réservation non créée"
+  "booking_not_created": "Réservation non créée",
+  "emptyFields": "Champ vide",
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+  "invalidEmail": "Veuillez saisir une adresse e-mail valide."
 }

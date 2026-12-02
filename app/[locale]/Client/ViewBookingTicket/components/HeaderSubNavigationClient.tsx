@@ -61,7 +61,13 @@ export default function HeaderSubNavigationClient(
                           e.preventDefault();
 
                           if (link.urlParam) {
-                            updateUrlParamClient(link.urlParam.name, link.urlParam.value);
+                            updateUrlParamClient(
+                              // link.urlParam.name, link.urlParam.value
+                              [{
+                                paramName: link.urlParam.name,
+                                paramValue: link.urlParam.value
+                              }]
+                            );
                           }
                           if (link.mobileSectionVisible && link.mobileSectionVisible !== "") {
                             dispatch(setTourMobileSectionActive(link.mobileSectionVisible));

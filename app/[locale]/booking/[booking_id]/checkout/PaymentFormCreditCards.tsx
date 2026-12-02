@@ -2,7 +2,7 @@
 
 import InputsGridForBooking from "@/components/forms/forms-sections/InputsGridForBooking";
 import InputText from "@/components/forms/inputs/InputText";
-import { setCardHolderName } from "@/redux/booking/bookingSlice";
+// import { setCardHolderName } from "@/redux/booking/bookingSlice";
 import { useAppDispatch } from "@/redux/hooks";
 import { CardCvcElement, CardExpiryElement, CardNumberElement } from "@stripe/react-stripe-js";
 import { useTranslations } from "next-intl";
@@ -41,7 +41,7 @@ export default function PaymentFormCreditCards() {
       <InputsGridForBooking>
         <InputText value={cardName} onChange={(e) => {
           setCardName(e.target.value)
-          dispatch(setCardHolderName(e.target.value))
+          // dispatch(setCardHolderName(e.target.value))
         }} label={tForms("cardholder_name")} placeholder={tForms("enter_your_cardholder_name")} showLabel={true} />
         <InputText
           onChange={() => { }}

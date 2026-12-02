@@ -1,0 +1,62 @@
+/* ============================================================
+   Walks in Town — Typography tokens
+   Single-family system: Plus Jakarta Sans (display + UI + body).
+   Confident, friendly, premium — matches the rounded wordmark.
+   ============================================================ */
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body:    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif:   'Source Serif 4', Georgia, 'Times New Roman', serif; /* editorial display — hero + section titles */
+
+  /* Weights */
+  --fw-regular:  400; /* @kind font */
+  --fw-medium:   500; /* @kind font */
+  --fw-semibold: 600; /* @kind font */
+  --fw-bold:     700; /* @kind font */
+  --fw-extra:    800; /* @kind font */
+
+  /* Type scale (mobile-first; px for clarity) */
+  --fs-caption: 12px;   /* meta, badges */
+  --fs-xs:      13px;   /* fine print */
+  --fs-sm:      14px;   /* secondary UI text */
+  --fs-base:    16px;   /* body */
+  --fs-md:      18px;   /* lead body */
+  --fs-lg:      20px;   /* card titles */
+  --fs-xl:      24px;   /* section sub-heads */
+  --fs-2xl:     28px;   /* section heads (mobile) */
+  --fs-3xl:     34px;   /* page heads (mobile) */
+  --fs-4xl:     44px;   /* hero (mobile) */
+  --fs-5xl:     60px;   /* hero (desktop) */
+
+  /* Line heights */
+  --lh-tight:   1.12; /* @kind other */
+  --lh-snug:    1.25; /* @kind other */
+  --lh-normal:  1.45; /* @kind other */
+  --lh-relaxed: 1.6; /* @kind other */
+
+  /* Letter spacing */
+  --ls-tight:   -0.02em; /* @kind other */
+  --ls-snug:    -0.01em; /* @kind other */
+  --ls-normal:  0; /* @kind other */
+  --ls-wide:    0.04em; /* @kind other */
+  --ls-caps:    0.08em; /* @kind other */
+
+  /* ---- Semantic text roles ---- */
+  --text-hero-size:     var(--fs-4xl);
+  --text-hero-weight:   var(--fw-extra);
+  --text-hero-lh:       var(--lh-tight);
+
+  --text-heading-size:  var(--fs-2xl);
+  --text-heading-weight:var(--fw-bold);
+
+  --text-title-size:    var(--fs-lg);
+  --text-title-weight:  var(--fw-bold);
+
+  --text-body-size:     var(--fs-base);
+  --text-body-weight:   var(--fw-regular);
+  --text-body-lh:       var(--lh-relaxed);
+
+  --text-eyebrow-size:  var(--fs-caption);
+  --text-eyebrow-weight:var(--fw-bold);
+  --text-eyebrow-ls:    var(--ls-caps);
+}

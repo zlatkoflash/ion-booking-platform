@@ -5,7 +5,7 @@ import ZIcon from "@/components/icons/ZIcon";
 import Title from "@/components/typography/Title";
 import { IBookingParticipants, setFilterParticipantCountAdults, setFilterParticipantCountChildren, setFilterParticipantsCount } from "@/redux/booking/bookingSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { getTotalCountFromParticipantObject } from "@/utils/booking-client";
+import { participantsCount } from "@/utils/booking-client";
 import { IBookingTimeActivitySlot } from "@/utils/interface-booking";
 import { IDBTourIncludeDetails } from "@/utils/interface-database";
 import { useTranslations } from "next-intl";
@@ -151,7 +151,7 @@ export function PopOverParticipants(
 
 
   // const booking = useAppSelector((state) => state.booking.booked_product);
-  // const countBookedActual = (booking === null ? 0 : getTotalCountFromParticipantObject(booking.count_participants));
+  // const countBookedActual = (booking === null ? 0 : participantsCount(booking.count_participants));
 
   const [localCountAdults, setLocalCountAdults] = useState(adults);
   const [localCountChildren, setLocalCountChildren] = useState(childrenCount);

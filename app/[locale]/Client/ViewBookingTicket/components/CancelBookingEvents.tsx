@@ -17,7 +17,7 @@ export default function CancelBookingEvents(
     }
 ) {
 
-  console.log("booking_product::::", booking_product);
+  // console.log("booking_product::::", booking_product);
 
   const router = useRouter();
   const tCommon = useTranslations("Common");

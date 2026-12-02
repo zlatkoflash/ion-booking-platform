@@ -3,7 +3,7 @@
 
 import IconText from "@/components/buttons/IconText";
 import CartItemsLines from "@/components/typography/CartItemsLines";
-import SmallDescriptionForTheTour from "@/app/[locale]/tour/[slug]/SmallDescriptionForTheTour";
+import SmallDescriptionForTheTour from "@/app/[locale]/tour-old/[slug]/SmallDescriptionForTheTour";
 import EditButtonsForTour from "@/app/[locale]/booking/components/EditButtonsForTour";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { IBookingTimeActivitySlot } from "@/utils/interface-booking";
@@ -30,8 +30,8 @@ export default function FormSelectedValuesForCancelling(
   const timeSlot = useAppSelector((state) => state.booking.activeTimeSlot);
   const filters = useAppSelector((state) => state.booking.filters);
   const booking = useAppSelector((state) => state.booking.booked_product);
-  const dispatch = useAppDispatch();
-  const updateUrlParamFor = updateUrlParam();
+  // const dispatch = useAppDispatch();
+  // const updateUrlParamFor = updateUrlParam();
 
   const [loading, setLoading] = useState(false);
 

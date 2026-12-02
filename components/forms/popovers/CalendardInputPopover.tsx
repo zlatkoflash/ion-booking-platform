@@ -30,6 +30,7 @@ export default function CalendardInputPopover(
 
 
 
+  if(!filterDates)return <></>
 
   return (
     <div className="component search-destinations-tours-popover calendar-input-popover">

@@ -1,7 +1,9 @@
 "use client";
 
-import ButtonDefault from "@/components/buttons/ButtonDefault"
+import { Button } from "@/components-tailwind/shared";
+// import ButtonDefault from "@/components/buttons/ButtonDefault"
 import { getApiData } from "@/utils/api"
+import { LoadTheSlotsForTheDate } from "@/utils/booking-server";
 
 export default function BtnActivityFunctions() {
   return <>
@@ -9,6 +11,7 @@ export default function BtnActivityFunctions() {
     <BtnFetchAllActivities />
     <BtnFetchSingleActivity />
     <BtnGetAvailabilityPriceList />
+    <BtnGetAvailabilitySlots />
 
   </>
 }
@@ -22,9 +25,9 @@ function BtnFetchAllActivities() {
   }
 
   return <>
-    <ButtonDefault label={"Fetch All Activities"} onClick={() => {
+    <Button onClick={() => {
       action()
-    }} />
+    }} >Fetch All Activities</Button>
   </>
 }
 
@@ -40,9 +43,9 @@ function BtnFetchSingleActivity() {
   }
 
   return <>
-    <ButtonDefault label={`Fetch Single Activity ${activityId}`} onClick={() => {
+    <Button onClick={() => {
       action()
-    }} />
+    }} >Fetch Single Activity {activityId}</Button>
   </>
 }
 
@@ -59,8 +62,31 @@ function BtnGetAvailabilityPriceList() {
   }
 
   return <>
-    <ButtonDefault label={`Get Availability PriceList ${availabilityId}`} onClick={() => {
+    <Button onClick={() => {
       action()
-    }} />
+    }} >Get Availability PriceList {availabilityId}</Button>
+  </>
+}
+
+
+function BtnGetAvailabilitySlots() {
+  const availabilityId = "914000"; // testing
+  // const availabilityId = "775291"; // live
+  const forDate = "2026-11-11";
+
+  const action = async () => {
+    
+    const slots = await LoadTheSlotsForTheDate({
+      activeTimeSlot: null,
+      experience_id: availabilityId,
+      date: forDate
+    });
+    console.log(slots)
+  }
+
+  return <>
+    <Button onClick={() => {
+      action()
+    }} >Get Availability Slots for experience{availabilityId} - date:{forDate}</Button>
   </>
 }

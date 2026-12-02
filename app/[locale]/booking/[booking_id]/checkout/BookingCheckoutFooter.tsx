@@ -3,7 +3,11 @@
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import IconText from "@/components/buttons/IconText";
 import Title from "@/components/typography/Title";
-import { IBookedOrderPrice, setPayWith, TPayWithMethod } from "@/redux/booking/bookingSlice";
+import { 
+  IBookedOrderPrice, 
+  // setPayWith, TPayWithMethod 
+} from "@/redux/booking/bookingSlice";
+import { setPayWith, TPayWithMethod } from "@/redux/booking/checkoutSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useRouter } from "@/translations-engine/routing";
 import { getApiData } from "@/utils/api";
@@ -26,9 +30,10 @@ export default function BookingCheckoutFooter(
 
   // const price = useAppSelector((state) => state.booking.price_active_product);
   // const booking = useAppSelector((state) => state.booking.booked_product);
-  const whenToPay = useAppSelector((state) => state.booking.whenToPay);
-  const payWith = useAppSelector((state) => state.booking.payWith);
-  const cardHolderName = useAppSelector((state) => state.booking.cardHolderName);
+  const checkout = useAppSelector((state) => state.checkout);
+  const whenToPay = checkout.whenToPay;
+  const payWith = checkout.payWith;
+  const cardHolderName = checkout.cardHolderName;
   const authUser = useAppSelector((state) => state.auth.user);
 
   const [errorMessage, setErrorMessage] = useState("");
@@ -75,181 +80,14 @@ export default function BookingCheckoutFooter(
       // show error message
       if (get_payWith === "paypal") {
         setErrorMessage("Paypal payment method not approved, please try again!")
-      } else if (get_payWith === "apple-pay") {
-        setErrorMessage("Apple Pay payment method not approved, please try again!")
+      } else if (get_payWith === "apple-google-pay") {
+        setErrorMessage("Payment method not approved, please try again!")
       } else {
         setErrorMessage("Payment method not approved, please try again!")
       }
     }
   }, [stripe]);
 
-  // cards functions
-  /*const checkCardDetails = async (): Promise<{
-    ok: boolean;
-    cardElement: StripeCardNumberElement | null;
-  }> => {
-    if (elements === null) {
-      return { ok: false, cardElement: null };
-    }
-    const cardElement = elements.getElement(CardNumberElement);
-    // const cvcElement = elements.getElement(CardCvcElement);
-    // const expiryElement = elements.getElement(CardExpiryElement);
-    if (!cardElement) {
-      setLoading(false);
-      setErrorMessage(tValidations("cardInfoNotAvailable"))
-      return { ok: false, cardElement: null };
-    }
-    return { ok: true, cardElement };
-  }*/
-  /*const setupCustomerPaymentMethod_card = async (
-    customerIntent: { clientSecret: string },
-    cardElementDetails: { cardElement: StripeCardNumberElement | null },
-    billing_details: any
-  ): Promise<{
-    ok: boolean,
-    setupIntent: SetupIntent | null
-  }> => {
-
-    if (stripe === null) {
-      return {
-        ok: false,
-        setupIntent: null
-      }
-    }
-
-    const { setupIntent, error: setupError } = await stripe.confirmCardSetup(customerIntent.clientSecret, {
-      payment_method: {
-
-        card: cardElementDetails.cardElement as StripeCardNumberElement,
-        billing_details: billing_details
-      },
-    });
-    console.log("setupIntent:", setupIntent);
-    if (setupError !== null && setupError !== undefined) {
-      setLoading(false);
-      setErrorMessage(setupError.message || tValidations("paymentGatewayNotAvailable"))
-      return {
-        ok: false,
-        setupIntent: null
-      };
-    }
-
-    return {
-      ok: true,
-      setupIntent
-    };
-  }*/
-
-  /*const setupCustomerPaymentMethod_paypal = async (
-    customerIntent: {
-      clientSecret: string
-    },
-    billing_details: any
-  ): Promise<{
-    ok: boolean,
-    setupIntent: SetupIntent | null
-  }> => {
-    if (stripe === null) {
-      return { ok: false, setupIntent: null };
-    }
-    if (elements === null) return { ok: false, setupIntent: null };
-    const { error } = await stripe.confirmPayPalSetup(customerIntent.clientSecret, {
-      payment_method: {
-        billing_details: billing_details
-      },
-      return_url: `${window.location.origin}/booking/${parentBooking?.id}/checkout?payWith=${payWith}`,
-    });
-
-
-    if (error) {
-      setErrorMessage(error.message ?? "An unexpected error occurred.");
-      setLoading(false);
-      return { ok: false, setupIntent: null };
-    }
-    return { ok: true, setupIntent: null };
-  }*/
-
-  /*const getCustomerIntent = async (stripe_customer_id: string): Promise<{ ok: boolean, message: string, clientSecret: string }> => {
-    const customerIntentDetails = await getApiData<{
-      ok: boolean,
-      message: string,
-      clientSecret: string
-    }>(`/booking-public/setup-intent-for-payment-method`, "POST", {
-      customer_id: stripe_customer_id,
-      payment_method_type: (() => {
-        if (payWith === "debit-credit-card") {
-          return "card";
-        } else if (payWith === "paypal") {
-          return "paypal";
-        } else if (payWith === "apple-pay") {
-          return "apple_pay";
-        }
-      })(),
-    }, "not-authorize", "application/json");
-
-    if (typeof customerIntentDetails.clientSecret !== "string" || customerIntentDetails.clientSecret === "") {
-      setLoading(false);
-      setErrorMessage(tValidations("paymentGatewayNotAvailable"))
-      customerIntentDetails.ok = false;
-      // return false;
-    }
-
-    if (customerIntentDetails.ok !== true) {
-      setLoading(false);
-      setErrorMessage(customerIntentDetails.message)
-      // return false;
-    }
-
-    return customerIntentDetails;
-  }*/
-
-  /*const attachPaymentMethodToCustomer = async (
-    stripeCustomerId_details: {
-      stripe_customer_id: string;
-    },
-    paymentMethodIntentDetails: {
-      ok: boolean,
-      setupIntent: SetupIntent | null
-    }
-  ): Promise<{
-    ok: boolean,
-    message: string
-  }> => {
-
-
-
-    const details = await getApiData<{
-      ok: boolean,
-      message: string
-    }>(
-      // `/booking-public/set-payment-method-for-booking`, 
-      `/booking-public/attach-payment-method-to-customer`,
-      "POST", {
-      booking_id: parentBooking?.id,
-      customer_id: stripeCustomerId_details?.stripe_customer_id,
-      payment_method_id: paymentMethodIntentDetails.setupIntent?.payment_method,
-      // payment_method_details: paymentMethodIntentDetails.setupIntent
-    },
-      authUser === null ? "not-authorize" : "authorize"
-      , "application/json");
-
-    console.log("Details after updating the payment method:", details);
-    // stripeCustomerId_details.
-    console.log("stripeCustomerId_details:", stripeCustomerId_details);
-
-    if (details.ok !== true) {
-      setLoading(false);
-      setErrorMessage(details.message || tValidations("paymentGatewayNotAvailable"))
-      return {
-        ok: false,
-        message: details.message
-      };
-    }
-    return {
-      ok: true,
-      message: details.message
-    };
-  }*/
 
   const bookTheExperience = async () => {
 
@@ -463,7 +301,7 @@ export default function BookingCheckoutFooter(
       <div className="booking-checkout-footer">
 
         {
-          payWith !== "apple-pay" && <ButtonDefault
+          payWith !== "apple-google-pay" && <ButtonDefault
             label={
               whenToPay === "payment-type-pay-now" ?
                 // `Pay €${price.total.toFixed(2)} securely` 
@@ -485,9 +323,10 @@ export default function BookingCheckoutFooter(
         {
           // domain must be https for apple pay and google pay - this is the case on production so the element to show
           // domain must be verified for apple pay
-          payWith === "apple-pay" && <>
+          payWith === "apple-google-pay" && <>
             <div className="mb-5">
-              <ExpressCheckoutElement
+              {
+                /*<ExpressCheckoutElement
                 options={{
                   paymentMethods: {
                     applePay: 'always',
@@ -573,7 +412,8 @@ export default function BookingCheckoutFooter(
 
 
                 }}
-              />
+              />*/
+              }
             </div>
           </>
         }

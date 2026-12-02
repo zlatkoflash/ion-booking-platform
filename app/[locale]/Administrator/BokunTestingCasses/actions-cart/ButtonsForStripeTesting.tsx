@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components-tailwind/shared";
 import ButtonDefault from "@/components/buttons/ButtonDefault"
 import { getApiData } from "@/utils/api";
 
@@ -32,9 +33,13 @@ function BtnAnalizeBookedProductRefunding() {
   }
 
   return <>
-    <ButtonDefault label={`Analize Booked Product Refunding for booking ${bookingId}`} variant="primary" onClick={() => {
+    <Button 
+    // label={`Analize Booked Product Refunding for booking ${bookingId}`} 
+    variant="primary" onClick={() => {
       action();
-    }} />
+    }} >
+      Analize Booked Product Refunding for booking {bookingId}
+    </Button>
   </>
 }
 
@@ -54,9 +59,13 @@ function BtnRetriveIntent() {
   }
 
   return <>
-    <ButtonDefault label={`Retrieve PaymentIntent for intent ${intenetId}`} variant="primary" onClick={() => {
+    <Button 
+    // label={`Retrieve PaymentIntent for intent ${intenetId}`} 
+    variant="primary" onClick={() => {
       action();
-    }} />
+    }} >
+      Retrieve PaymentIntent for intent {intenetId}
+    </Button>
   </>
 }
 
@@ -77,9 +86,11 @@ function BtnRetriveRefunds() {
   }
 
   return <>
-    <ButtonDefault label={`Retrieve Refunds for ${paymentIntentId}`} variant="primary" onClick={() => {
+    <Button variant="primary" onClick={() => {
       action();
-    }} />
+    }} >
+      Retrieve Refunds for {paymentIntentId}
+    </Button>
   </>
 }
 
@@ -102,9 +113,11 @@ function BtnDoRefund() {
   }
 
   return <>
-    <ButtonDefault label={`Do Refund for booking ${paymentIntentId} amount_cents ${amount_cents}`} variant="primary" onClick={() => {
+    <Button variant="primary" onClick={() => {
       action();
-    }} />
+    }} >
+      Do Refund for booking {paymentIntentId} amount_cents {amount_cents}
+    </Button>
   </>
 }
 
@@ -127,9 +140,11 @@ function BtnDoRefundForBookingPaymentItem() {
   }
 
   return <>
-    <ButtonDefault label={`Do Refund for booking payment item ${payment_intent_id} amount_cents ${amount_cents}`} variant="primary" onClick={() => {
+    <Button variant="primary" onClick={() => {
       action();
-    }} />
+    }} >
+      Do Refund for booking payment item {payment_intent_id} amount_cents {amount_cents}
+    </Button>
   </>
 }
 
@@ -151,9 +166,11 @@ function BtnCallToMuchStripeAPIRequests() {
   }
 
   return <>
-    <ButtonDefault label={`Call To Much Stripe API Requests ${payment_intent_id}`} variant="primary" onClick={() => {
+    <Button variant="primary" onClick={() => {
       action();
-    }} />
+    }} >
+      Call To Much Stripe API Requests {payment_intent_id}
+    </Button>
   </>
 }
 
@@ -181,8 +198,10 @@ function BtnRefundAmountFromMoreIntents() {
   }
 
   return <>
-    <ButtonDefault label={`Refund amount from more intents: ${intents.join(", ")}`} variant="primary" onClick={() => {
+    <Button variant="primary" onClick={() => {
       action();
-    }} />
+    }} >
+      Refund amount from more intents: {intents.join(", ")}
+    </Button>
   </>
 }

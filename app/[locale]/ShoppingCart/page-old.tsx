@@ -8,7 +8,7 @@ import NoContentIllustration from "../Client/BookingsAndRefunds/components/NoCon
 import CartItemsWrap from "./components/CartItem";
 import { ISingleActivityPrice } from "@/redux/booking/bookingSlice";
 import BookingPendingCounter from "../booking/[booking_id]/details/BookingPendingCounter";
-import FormSectionChecksItems from "../tour/[slug]/FormSectionChecksItemst";
+import FormSectionChecksItems from "../tour-old/[slug]/FormSectionChecksItemst";
 import BookingFormTotalPanel from "./components/BookingFormTotalPanel";
 import { getTranslations } from "next-intl/server";
 

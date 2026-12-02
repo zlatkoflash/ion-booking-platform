@@ -33,17 +33,19 @@ export default async function proxy(request: NextRequest) {
   // Since next-intl injects locale prefixes (e.g., /en/User/ManageMyBooking), 
   // we check if the pathname INCLUDES or matches your routing slots.
   // const isManageBooking = pathname.includes('/User/ManageMyBooking')
+  const isAccountBooking = pathname.includes('/account')
   const isManageBooking = pathname.includes('/Client')
   // const isAdminBookings = pathname.includes('/User/AdministratorBookings');
   const isAdminBookings = pathname.includes('/Administrator');
   // /Administrator/Home
-  const isProtectedRoute = isManageBooking || isAdminBookings
+  const isProtectedRoute = isManageBooking || isAdminBookings || isAccountBooking;
 
   // Build a generic clean redirect helper that respects the current locale domain context
   const redirectToLogin = () => {
     const url = request.nextUrl.clone()
     // Stripping or preserving the base route pathing accurately
-    url.pathname = '/user/auth/login'
+    // url.pathname = '/user/auth/login'
+    url.pathname = '/'
     url.searchParams.set('next', pathname)
     return NextResponse.redirect(url)
   }
@@ -64,7 +66,8 @@ export default async function proxy(request: NextRequest) {
     // Case C: Client trying to breach an Administrator checkpoint boundary
     if (isAdminBookings && userRole !== 'administrator') {
       const url = request.nextUrl.clone()
-      url.pathname = '/user/auth/login' // Kick back or change to a dedicated /403 page if preferred
+      // url.pathname = '/user/auth/login' // Kick back or change to a dedicated /403 page if preferred
+      url.pathname = '/'
       return NextResponse.redirect(url)
     }
   }

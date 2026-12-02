@@ -1,13 +1,18 @@
 "use client";
 
-import LoginForm from "@/app/[locale]/user/auth/login/LoginForm";
-import SignupForm from "@/app/[locale]/user/auth/signup/SignupForm";
+import LoginForm, { LoginDetailsTemplate } from "@/app/[locale]/user/auth/login/LoginForm";
+import SignupForm, { SignUpDetailsTemplate } from "@/app/[locale]/user/auth/signup/SignupForm";
 import { setShowModalAuth } from "@/redux/auth/authSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { useState } from "react";
-import { Button, Modal } from "react-bootstrap";
+import { useRef, useState } from "react";
+import {
+  // Button, 
+  Modal
+} from "react-bootstrap";
 import ModalCloseButton from "./ModalCloseButton";
-import ForgotPasswordForm from "@/app/[locale]/user/auth/forgot-password/ForgotPasswordFormt";
+import ForgotPasswordForm, { ForgotPasswordDetailsTemplate } from "@/app/[locale]/user/auth/forgot-password/ForgotPasswordFormt";
+import { Button, Input, SheetGrip } from "@/components-tailwind/shared";
+import { IconButton } from "@/components-tailwind/icons";
 
 export default function ModalAuth() {
 
@@ -22,13 +27,7 @@ export default function ModalAuth() {
 
   return <>
     <Modal show={modalAuth.show} onHide={handleClose} centered className="auth-modal">
-      {
-        /*<Modal.Header closeButton>
-        {
-          // <Modal.Title>Modal heading</Modal.Title>
-        }
-      </Modal.Header>*/
-      }
+
 
       <ModalCloseButton onClick={() => {
         dispatch(setShowModalAuth({ show: false, contentType: "login" }))
@@ -47,16 +46,44 @@ export default function ModalAuth() {
         }
 
       </Modal.Body>
-      {
-        /*<Modal.Footer>
-        <Button variant="secondary" onClick={handleClose}>
-          Close
-        </Button>
-        <Button variant="primary" onClick={handleClose}>
-          Save Changes
-        </Button>
-      </Modal.Footer>*/
-      }
     </Modal>
+  </>
+}
+
+export function ModalAuthTemplate() {
+
+  const panelRef = useRef(null);
+  const modalAuth = useAppSelector((state) => state.auth.modalAuth);
+  console.log("modalAuth::::", modalAuth);
+  const dispatch = useAppDispatch();
+
+  const onClose = () => {
+    dispatch(setShowModalAuth({ show: false, contentType: modalAuth.contentType }))
+  }
+
+  return <>
+    <div id="modal-auth" aria-hidden={!modalAuth.show} style={{
+      position: 'fixed', inset: 0, zIndex: 80, pointerEvents: modalAuth.show ? 'auto' : 'none',
+    }}>
+      <div onClick={() => { }} style={{
+        position: 'absolute', inset: 0, background: 'rgba(10,37,71,.45)',
+        opacity: modalAuth.show ? 1 : 0, transition: 'opacity .3s', backdropFilter: modalAuth.show ? 'blur(3px)' : 'none',
+      }} />
+      <div className="wit-sheet" ref={panelRef} style={{
+        position: 'absolute', left: 0, right: 0, bottom: modalAuth.show ? '50%' : "0px",
+        // maxHeight: '88%', 
+        maxHeight: '100%',
+        display: 'flex', flexDirection: 'column', background: 'var(--color-surface)',
+        borderRadius: '24px',
+        boxShadow: 'var(--shadow-xl)',
+        transform: modalAuth.show ? 'translateY(50%)' : 'translateY(110%)', transition: 'transform .34s cubic-bezier(.22,1,.36,1)',
+      }}>
+
+        {modalAuth.contentType === "login" && <LoginDetailsTemplate />}
+        {modalAuth.contentType === "signup" && <SignUpDetailsTemplate />}
+        {modalAuth.contentType === "forgot-password" && <ForgotPasswordDetailsTemplate />}
+
+      </div>
+    </div>
   </>
 }

@@ -8,12 +8,12 @@ import HeaderSubNavigationClient from "@/app/[locale]/Client/ViewBookingTicket/c
 import TourContainerX2Columns from "@/components/sections/TourContainerX2Columns";
 import GalleryTour from "@/components/galleries/GalleryTour";
 import IconText from "@/components/buttons/IconText";
-import StatsForTour from "@/app/[locale]/tour/[slug]/StatsForTour";
-import AboutTour from "@/app/[locale]/tour/[slug]/AboutTour";
+import StatsForTour from "@/app/[locale]/tour-old/[slug]/StatsForTour";
+import AboutTour from "@/app/[locale]/tour-old/[slug]/AboutTour";
 import CardsStoriesSliderForTour from "@/components/sections/CardsStoriesSliderForTour";
 import TourRoute from "@/components/sections/TourRoute";
-import WhatsIncluded from "@/app/[locale]/tour/[slug]/WhatsIncluded";
-import MeetingAndPickup from "@/app/[locale]/tour/[slug]/MeetingAndPickup";
+import WhatsIncluded from "@/app/[locale]/tour-old/[slug]/WhatsIncluded";
+import MeetingAndPickup from "@/app/[locale]/tour-old/[slug]/MeetingAndPickup";
 import BookingPaymentDetails from "@/app/[locale]/Client/ViewBookingTicket/components/BookingPaymentDetails";
 import FormSelectedValuesClient from "@/app/[locale]/Client/ViewBookingTicket/components/FormSelectedValuesClient";
 import BookingDetailsHidration from "@/app/[locale]/booking/[booking_id]/details/BookingDetailsHidration";
@@ -247,7 +247,11 @@ export default async function PageViewBookingTicket(
                 /**
                  *details.tour.what_is_included in bokun editor should be texts with new lines <br/> after sync the code get the data and do array of strings in the supabase database
                  */
-                <WhatsIncluded key={'what-is-included'} items={details.tour.what_is_included} additional_description={details.tour.what_is_included_description} />,
+                <WhatsIncluded 
+                key={'what-is-included'} 
+                // items={details.tour.what_is_included} 
+                // additional_description={details.tour.what_is_included_description} 
+                />,
                 (
                   details.tour.agenda_items.length > 0
                     ?

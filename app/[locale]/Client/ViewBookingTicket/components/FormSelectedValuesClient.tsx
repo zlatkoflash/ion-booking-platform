@@ -3,7 +3,7 @@
 
 import IconText from "@/components/buttons/IconText";
 import CartItemsLines, { CartLineItemsForUpdatingBookingProduct } from "@/components/typography/CartItemsLines";
-import SmallDescriptionForTheTour from "@/app/[locale]/tour/[slug]/SmallDescriptionForTheTour";
+// import SmallDescriptionForTheTour from "@/app/[locale]/tour/[slug]/SmallDescriptionForTheTour";
 import EditButtonsForTour from "@/app/[locale]/booking/components/EditButtonsForTour";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { IBookingTimeActivitySlot } from "@/utils/interface-booking";
@@ -20,10 +20,14 @@ import ModalCancelEdit from "../../CancelTour/components/ModalCancelEdit";
 import ZIcon from "@/components/icons/ZIcon";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import PriceGroup from "@/components/typography/PriceGroup";
-import { getArrayOfParticipantsForUpdateTheBooking, updateBookedProduct } from "@/utils/booking-client";
+import {
+  // getArrayOfParticipantsForUpdateTheBooking, 
+  updateBookedProduct
+} from "@/utils/booking-client";
 import { useRouter } from "@/translations-engine/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { setGlobalToaster } from "@/redux/controls/controlsSlice";
+import { LoadTheSlotsForTheDate } from "@/utils/booking-server";
 
 export default function FormSelectedValuesClient(
   {
@@ -92,9 +96,9 @@ export default function FormSelectedValuesClient(
     }
   }, [showModalForUpdatingDateTime]);*/
 
-  const LoadTheSlotsForTheDate = async (date: string) => {
+  const LoadTheSlotsForTheDate_do = async (date: string) => {
     setLoading(true);
-    const slots = await getApiData<{
+    /*const slots = await getApiData<{
       ok: boolean;
       slots: IBookingTimeActivitySlot[];
       message: string;
@@ -107,8 +111,13 @@ export default function FormSelectedValuesClient(
         defaultRateId: activeTimeSlot !== null ? activeTimeSlot.defaultRateId : null
       },
       "not-authorize"
-    );
-    console.log("New loaded slots:", slots);
+    );*/
+    const slots = await LoadTheSlotsForTheDate({
+      date: date,
+      activeTimeSlot: activeTimeSlot,
+      experience_id: booking?.api_experience_id.toString() as string
+    });
+    console.log("New loaded slots 2:", slots);
     setLocalSlots(slots.slots);
     setLoading(false);
   }
@@ -296,7 +305,13 @@ export default function FormSelectedValuesClient(
 
     console.log("resultUpdating:", resultUpdating);
     if (resultUpdating.ok) {
-      updateUrlParamFor('refresh', (new Date()).valueOf())
+      updateUrlParamFor(
+        // 'refresh', (new Date()).valueOf()
+        [{
+          paramName: 'refresh',
+          paramValue: (new Date()).valueOf()
+        }]
+      )
     }
     else {
       setUpdatingErrorMessage(resultUpdating.message || "Updating the booking failed")
@@ -329,7 +344,7 @@ export default function FormSelectedValuesClient(
             // updateUrlParamFor('refresh', (new Date()).valueOf())
             console.log("dates:", dates);
             // updateBooking("date_tour_start", dates[0]);
-            LoadTheSlotsForTheDate(dates[0]);
+            LoadTheSlotsForTheDate_do(dates[0]);
             setTemporaryDate(dates[0]);
             LoadPriceDifferences(null, null, dates[0]);
 

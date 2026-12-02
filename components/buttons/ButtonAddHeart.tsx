@@ -10,6 +10,37 @@ import { setShowModalAuth } from "@/redux/auth/authSlice";
 import { getApiData } from "@/utils/api";
 import { useTranslations } from "next-intl";
 
+
+export const SaveStateHeart = async (payload: {
+  // clicked: boolean,
+  subject_id: number | string,
+  target_type: "experience" | "city",
+  like_type: "like" | "heart"
+}): Promise<{
+  ok: boolean;
+  message: string;
+}> => {
+  // setLoading(true);
+
+  const resultAfterClickingHeart = await getApiData<{
+    ok: boolean;
+    message: string;
+  }>("/booking-client/add-remove-like", "POST", {
+
+    // clicked: itIsClicked,
+    subject_id: payload.subject_id,
+    target_type: payload.target_type,
+    like_type: payload.like_type
+
+  }, "authorize", "application/json");
+
+  console.log("resultAfterClickingHeart:", resultAfterClickingHeart);
+
+  // setLoading(false);
+
+  return resultAfterClickingHeart;
+}
+
 export default function ButtonAddHeart(
   {
     type = "type-cirlce-heart-button",
@@ -44,22 +75,13 @@ export default function ButtonAddHeart(
   const [classesAnimations, setClassesAnimations] = useState<string>("");
 
 
-  const SaveStateHeart = async () => {
+  const SaveStateHeart_do = async () => {
     setLoading(true);
-
-    const resultAfterClickingHeart = await getApiData<{
-      ok: boolean
-    }>("/booking-client/add-remove-like", "POST", {
-
-      clicked: itIsClicked,
+    const details = await SaveStateHeart({
       subject_id: id,
       target_type: isFor,
       like_type: likeType
-
-    }, "authorize", "application/json");
-
-    console.log("resultAfterClickingHeart:", resultAfterClickingHeart);
-
+    });
     setLoading(false);
   }
 
@@ -94,7 +116,8 @@ export default function ButtonAddHeart(
         setClassesAnimations("");
       }
       set_itIsClicked(newStateIsClicked);
-      SaveStateHeart();
+      // SaveStateHeart();
+      SaveStateHeart_do()
     }
 
     console.log("It is working");

@@ -10,17 +10,27 @@ export function updateUrlParam() {
   const searchParams = useSearchParams();
 
   // This is your exact function, but it has native access to the hooks above
-  return (paramName: string, paramValue: any, arrayPropsForUnset: string[] = []) => {
+  return (
+    // paramName: string, 
+    // paramValue: any,
+    params:{paramName:string, paramValue:any}[], 
+    arrayPropsForUnset: string[] = [],
+    onlyUpdateTheLink?: boolean
+  ) => {
     const urlParams = new URLSearchParams(searchParams.toString());
 
-    let finalValue: string;
-    if (typeof paramValue === 'object' && paramValue !== null) {
-      finalValue = JSON.stringify(paramValue);
-    } else {
-      finalValue = String(paramValue);
-    }
+    for(let ip=0;ip<params.length;ip++){
+      const { paramName, paramValue } = params[ip];
+      let finalValue: string;
+      if (typeof paramValue === 'object' && paramValue !== null) {
+        finalValue = JSON.stringify(paramValue);
+      } else {
+        finalValue = String(paramValue);
+      }
 
-    urlParams.set(paramName, finalValue);
+      urlParams.set(paramName, finalValue);
+    }
+    
 
     if (arrayPropsForUnset.length > 0) {
       arrayPropsForUnset.forEach((prop) => {
@@ -30,8 +40,13 @@ export function updateUrlParam() {
 
     const newUrl = `${pathname}?${urlParams.toString()}`;
 
-    // Updates the URL and fetches server data quietly in the background
-    router.replace(newUrl, { scroll: false });
-    // router.refresh();
+    if(onlyUpdateTheLink){
+      window.history.replaceState({}, '', newUrl);
+    }
+    else{
+      // Updates the URL and fetches server data quietly in the background
+      router.replace(newUrl, { scroll: false });
+      // router.refresh();
+    }
   };
 }

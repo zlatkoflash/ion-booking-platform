@@ -39,12 +39,16 @@ export const getApiData = async <T = any>(
     method,
     headers: {
       "X-Client-Info": "supabase-js-my-app",
+      // 🛡️ Attach your server-only secret key here
+    "x-app-key": process.env.WIT_SECRETE_APP_KEY!,
     },
   };
 
   try {
     // 3. Handle Authentication
     const anonKey = (zconfig.supabase.anon || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+
+
     let authHeaderValue = anonKey;
 
     if (authorize === "authorize") {
@@ -54,10 +58,13 @@ export const getApiData = async <T = any>(
       }
     }
 
+
     // @ts-ignore - Dynamic headers assignment
     options.headers["apikey"] = anonKey;
     // @ts-ignore
-    options.headers["Authorization"] = `Bearer ${authHeaderValue}`;
+    if (authorize === "authorize") {
+      (options.headers as Record<string, string>)["Authorization"] = `Bearer ${authHeaderValue}`;
+    }
 
     // 4. Handle Body
     if (method !== "GET" && method !== "DELETE") {

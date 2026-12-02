@@ -70,7 +70,7 @@ export const setupCustomerPaymentMethod_card = async (
 
 
 export const getCustomerIntent = async (
-  payWith: "debit-credit-card" | "paypal" | "apple-pay",
+  payWith: "debit-credit-card" | "paypal" | "apple-google-pay",
   stripe_customer_id: string
 ): Promise<{ ok: boolean, message: string, clientSecret: string }> => {
   const customerIntentDetails = await getApiData<{
@@ -84,7 +84,7 @@ export const getCustomerIntent = async (
         return "card";
       } else if (payWith === "paypal") {
         return "paypal";
-      } else if (payWith === "apple-pay") {
+      } else if (payWith === "apple-google-pay") {
         return "apple_pay";
       }
     })(),
@@ -111,7 +111,7 @@ export const getCustomerIntent = async (
 
 export const setupCustomerPaymentMethod_paypal = async (
   stripe: Stripe,
-  // payWith: "paypal" | "apple-pay",
+  // payWith: "paypal" | "apple-google-pay",
   return_url: string,
   elements: StripeElements | null,
   customerIntent: {

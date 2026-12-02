@@ -1,21 +1,22 @@
 import HeaderHome from "@/components/headers/HeaderHome";
 import BookingAndRefundsHeading from "../Client/BookingsAndRefunds/components/BookingAndRefundsHeading";
 import TourContainerX2Columns from "@/components/sections/TourContainerX2Columns";
-import { getApiData } from "@/utils/api";
+// import { getApiData } from "@/utils/api";
 import { getLoggedUser } from "@/utils/supabaseServer";
-import { EBookingStatus, IDBBookingDetails, IDBTourIncludeDetails } from "@/utils/interface-database";
+// import { EBookingStatus, IDBBookingDetails, IDBTourIncludeDetails } from "@/utils/interface-database";
 import NoContentIllustration from "../Client/BookingsAndRefunds/components/NoContentIllustration";
-import CartItemsWrap from "./components/CartItem";
-import { ISingleActivityPrice } from "@/redux/booking/bookingSlice";
-import BookingPendingCounter from "../booking/[booking_id]/details/BookingPendingCounter";
-import FormSectionChecksItems from "../tour/[slug]/FormSectionChecksItemst";
-import BookingFormTotalPanel from "./components/BookingFormTotalPanel";
+// import CartItemsWrap from "./components/CartItem";
+// import { ISingleActivityPrice } from "@/redux/booking/bookingSlice";
+// import BookingPendingCounter from "../booking/[booking_id]/details/BookingPendingCounter";
+// import FormSectionChecksItems from "../tour/[slug]/FormSectionChecksItemst";
+// import BookingFormTotalPanel from "./components/BookingFormTotalPanel";
 import { getTranslations } from "next-intl/server";
-import { IBokunCart } from "@/utils/interface-bokun";
+// import { IBokunCart } from "@/utils/interface-bokun";
 import { getCartSessionId } from "@/utils/cart-server";
 import { getCartDetails } from "@/utils/cart";
 import CartItems from "./components/CartItems";
 import BookingFormCartItems from "./components/BookingFormCartItems";
+import FormSectionChecksItems from "../tour-old/[slug]/FormSectionChecksItemst";
 
 export default async function ShoppingCart(
   {
@@ -47,12 +48,7 @@ export default async function ShoppingCart(
   console.log("bookingReserved details:", details);*/
 
   const cart_session_id = await getCartSessionId();
-  /*const cartDetails = await getApiData<{
-    ok: boolean,
-    detailsCart: IBokunCart
-  }>('/booking-public/get-cart-details', "POST", {
-    sessionId: cart_session_id
-  }, "not-authorize", "application/json");*/
+  
   const cartDetails = await getCartDetails(cart_session_id);
 
   // console.log("cartDetails:::", cartDetails);
@@ -75,7 +71,10 @@ export default async function ShoppingCart(
     </>
   }
 
-  if (cartDetails.ok === false || cartDetails.detailsCart.activityBookings.length === 0) {
+  if (
+    cartDetails.ok === false 
+    // || cartDetails.detailsCart.activityBookings.length === 0
+    ) {
     return <>
       <HeaderHome />
 

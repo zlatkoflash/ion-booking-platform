@@ -337,5 +337,6 @@
     "title2": "An unexpected error occurred",
     "paragraph": "We hit a snag loading this page. Please try again or head back home.",
     "button": "Click Here To Reload Page"
-  }
+  },
+  "emptyFields": "Champ vide"
 }

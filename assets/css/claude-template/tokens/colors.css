@@ -1,0 +1,85 @@
+/* ============================================================
+   Walks in Town — Color tokens
+   Brand: warm golden yellow + confident royal navy.
+   Imagery is warm and sunlit; UI surfaces are clean & airy.
+   ============================================================ */
+:root {
+  /* ---- Brand: Yellow (energy, sunshine, the "smile") ---- */
+  --wit-yellow-50:  #FFFBEA;
+  --wit-yellow-100: #FFF3C4;
+  --wit-yellow-200: #FCE588;
+  --wit-yellow-300: #FADB5F;
+  --wit-yellow-400: #F8CF2E;
+  --wit-yellow-500: #F7C518;  /* PRIMARY brand yellow (logo) */
+  --wit-yellow-600: #E6B00C;  /* hover / deeper */
+  --wit-yellow-700: #C2900A;
+
+  /* ---- Brand: Navy (trust, depth, the wordmark) ---- */
+  --wit-navy-50:  #EAF1F9;
+  --wit-navy-100: #CBDDF0;
+  --wit-navy-200: #9CBADF;
+  --wit-navy-300: #5E89C2;
+  --wit-navy-400: #2C5C9C;
+  --wit-navy-500: #16467F;
+  --wit-navy-600: #0E3A6B;  /* PRIMARY navy (logo wordmark, primary actions) */
+  --wit-navy-700: #0C2F57;
+  --wit-navy-800: #0A2547;  /* footer / deepest surface */
+  --wit-navy-900: #071B36;
+
+  /* ---- Neutrals (cool-leaning slate) ---- */
+  --wit-white:    #FFFFFF;
+  --wit-gray-50:  #F8FAFC;
+  --wit-gray-100: #F1F4F8;
+  --wit-gray-200: #E5EAF1;
+  --wit-gray-300: #D3DBE6;
+  --wit-gray-400: #AEB9C8;
+  --wit-gray-500: #7C8AA0;
+  --wit-gray-600: #5A6679;
+  --wit-gray-700: #3E4859;
+  --wit-gray-800: #28303E;
+  --wit-gray-900: #161C27;
+
+  /* ---- Cream (promo / warm wash sections) ---- */
+  --wit-cream-50: #FFFCF4;
+  --wit-cream:    #FFF7E8;   /* "Ready to Walk?" & private-tour blocks */
+  --wit-cream-100:#FDEFD2;
+
+  /* ---- Semantic status ---- */
+  --wit-success:      #16A957;  /* Confirmed, No fees, savings */
+  --wit-success-bg:   #E7F7EE;
+  --wit-success-text: #0E7C3E;
+  --wit-danger:       #E0202E;  /* Cancel booking, destructive */
+  --wit-danger-bg:    #FCEAEC;
+  --wit-warning:      #F59E0B;  /* urgency: "Only X spots left" — icons/bg accents only */
+  --wit-warning-text: #8A5C00;  /* AA-safe urgency TEXT on white and warning-bg */
+  --wit-warning-bg:   #FFF3DA;
+  --wit-info:         #2C5C9C;
+
+  /* ============================================================
+     Semantic aliases — reference these in components
+     ============================================================ */
+  --color-bg:            var(--wit-white);
+  --color-bg-subtle:     var(--wit-gray-50);
+  --color-bg-warm:       var(--wit-cream);
+  --color-surface:       var(--wit-white);
+  --color-surface-2:     var(--wit-gray-50);
+
+  --color-text:          var(--wit-navy-800);   /* primary copy */
+  --color-text-muted:    var(--wit-gray-600);   /* secondary copy */
+  --color-text-subtle:   var(--wit-gray-600);   /* meta / captions — AA on white (gray-500 failed) */
+  --color-text-inverse:  var(--wit-white);
+  --color-heading:       var(--wit-navy-700);
+
+  --color-primary:       var(--wit-navy-600);   /* primary buttons / links */
+  --color-primary-hover: var(--wit-navy-700);
+  --color-accent:        var(--wit-yellow-500); /* highlight CTA / brand */
+  --color-accent-hover:  var(--wit-yellow-600);
+  --color-accent-text:   var(--wit-navy-800);   /* text on yellow */
+
+  --color-border:        var(--wit-gray-200);
+  --color-border-strong: var(--wit-gray-300);
+  --color-ring:          var(--wit-navy-400);
+
+  --color-star:          var(--wit-yellow-500);
+  --color-link:          var(--wit-navy-600);
+}

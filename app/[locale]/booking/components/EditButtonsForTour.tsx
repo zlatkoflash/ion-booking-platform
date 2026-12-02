@@ -4,12 +4,12 @@ import IconText from "@/components/buttons/IconText";
 import ZIcon from "@/components/icons/ZIcon";
 import { useAppSelector } from "@/redux/hooks";
 import { formatDateStart_plus_duration, formatLongDate, formatTo12HourTime, supabaseDateToYYYMMDD } from "@/utils/dates-times";
-import SelectorDate from "@/app/[locale]/tour/[slug]/SelectorDate";
-import SelectorTime from "@/app/[locale]/tour/[slug]/SelectorTime";
+import SelectorDate from "@/app/[locale]/tour-old/[slug]/SelectorDate";
+import SelectorTime from "@/app/[locale]/tour-old/[slug]/SelectorTime";
 import { IBookingTimeActivitySlot } from "@/utils/interface-booking";
 import { useState } from "react";
-import SelectorParticipants from "@/app/[locale]/tour/[slug]/SelectorParticipants";
-import { getTotalCountFromParticipantObject } from "@/utils/booking-client";
+import SelectorParticipants from "@/app/[locale]/tour-old/[slug]/SelectorParticipants";
+import { participantsCount } from "@/utils/booking-client";
 import { IBookingParticipants } from "@/redux/booking/bookingSlice";
 import { useTranslations } from "next-intl";
 import { EBookingStatus } from "@/utils/interface-database";
@@ -74,7 +74,7 @@ export default function EditButtonsForTour(
       booked_product.status === EBookingStatus.RESERVED ||
       booked_product.status === EBookingStatus.CONFIRMED
     )) {
-    max_participants = activeTimeSlot.availabilityCount + getTotalCountFromParticipantObject(booked_product.count_participants);
+    max_participants = activeTimeSlot.availabilityCount + participantsCount(booked_product.count_participants);
   }
   else if (activeTimeSlot !== null) {
     max_participants = activeTimeSlot.availabilityCount;

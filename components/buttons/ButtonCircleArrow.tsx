@@ -11,16 +11,16 @@ export default function ButtonCircleArrow({
   disabled = false,
   iconType = "arrow-right",
   className = "",
-  type="default"
+  type = "default",
   // icon,
 }: {
   onClick?: () => void;
   variant?: ButtonVariant;
   orientation?: "orientation-right" | "orientation-left";
   disabled?: boolean;
-  iconType?: ZIconType
-  className?: string,
-  type?: "default" | "big-for-gallery-navigation"
+  iconType?: ZIconType;
+  className?: string;
+  type?: "default" | "big-for-gallery-navigation";
   // icon?: ZICon
 }) {
   return (
@@ -32,6 +32,7 @@ export default function ButtonCircleArrow({
         disabled={disabled}
         onClick={(e) => {
           // e.preventDefault();
+          // console.log(ButtonCircleArrow.name, "onClick");
           onClick && onClick();
         }}
       >

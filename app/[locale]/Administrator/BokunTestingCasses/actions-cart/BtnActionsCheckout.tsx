@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components-tailwind/shared";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import { useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
@@ -34,9 +35,11 @@ function BtnGetCheckoutOptions() {
     console.log("result: ", result);
   }
   return <>
-    <ButtonDefault label="Get Checkout Shopping Cart Options" onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >
+      Get Checkout Shopping Cart Options
+    </Button>
   </>
 }
 
@@ -114,9 +117,11 @@ function DoCheckoutSubmit() {
   }
 
   return <>
-    <ButtonDefault label="Do Checkout Submit" onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >
+      Do Checkout Submit
+    </Button>
   </>
 }
 
@@ -136,9 +141,11 @@ function BtnConfirmReservation() {
   }
 
   return <>
-    <ButtonDefault label={`Confirm The Reservation ${confirmationCode}`} onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >
+      Confirm The Reservation {confirmationCode}
+    </Button>
   </>
 }
 
@@ -219,8 +226,10 @@ function DoCheckoutSubmitWithoutContactDetails() {
   }
 
   return <>
-    <ButtonDefault label="Do Checkout Submit Without Customer Details" onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >
+      Do Checkout Submit Without Customer Details
+    </Button>
   </>
 }

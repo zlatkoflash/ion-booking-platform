@@ -38,7 +38,9 @@ export type IUpdateCityInput = Partial<ICreateCityInput> & Pick<ICity, 'id'>;
 export interface IDBUser {
   id: string;
   email: string | null;
-  name: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  phone: string | null;
   credits_balance?: number;
   wallet_address?: string | null;
   created_at?: string;
@@ -72,6 +74,22 @@ export interface IAgendaLocation {
   wholeAddress: string;
 }
 
+export interface IAgendaItemPhoto {
+  id: number;
+  flags: string[];
+  width: string;
+  height: string;
+  derived: {
+    url: string;
+    name: "thumbnail" | "preview" | "large" | (string & {});
+    cleanUrl: string;
+  }[];
+  fileName: string;
+  description: string | null;
+  originalUrl: string;
+  alternateText: string | null;
+}
+
 export interface IAgendaItem {
   id: number;
   index: number;
@@ -82,23 +100,25 @@ export interface IAgendaItem {
   flags: string[]; // Adjust type if flags contain concrete objects later
   location: IAgendaLocation;
   address: string | null;
-  keyPhoto: {
-    id: number;
-    originalUrl: string;
-    description: string | null;
-    alternateText: string | null;
-    height: string;
-    width: string;
-    fileName: string;
-    flags: string[];
-    derived: {
-      name: string;
-      url: string;
-      cleanUrl: string;
-    }[];
-  } | null; // Adjust type if keyPhoto structure is defined elsewhere
-  photos: string[]; // Adjust type if photos array contains nested objects
+  keyPhoto: IAgendaItemPhoto | null; // Adjust type if keyPhoto structure is defined elsewhere
+  photos: IAgendaItemPhoto[]; // Adjust type if photos array contains nested objects
 }
+
+export enum ETourCategory {
+  ART="art",
+  FOOD="food",
+  HISTORY="history",
+  VIEWS="views",
+}
+
+export interface IDBTourGalleryItem{
+  description: string;
+  thumbnail: string;
+  preview: string;
+  large: string;
+  originalUrl: string;
+}
+
 export interface IDBTour {
   id: string;
   title: string | null;
@@ -127,21 +147,35 @@ export interface IDBTour {
   slug: string;
   api_ref_sync: string;
 
-  pricing_categories: {
+  /*pricing_categories: {
     id: number,
     title: string,
     fullTitle: string,
-  }[];
+  }[];*/
 
   city_slug: string;
   country_slug: string;
 
   discount: number;
   agenda_items: IAgendaItem[];
-  what_is_included: string[];
-  what_is_included_description: string;
+  /*what_is_included: {
+    label:string;
+    included: boolean;
+  }[];
+  what_is_included_description: string; // this is depracated*/
 
   duration: ITourDuration;
+
+  gallery: IDBTourGalleryItem[];
+
+  key_photo: IKeyPhoto,
+  
+  category: ETourCategory;
+
+  good_to_know: string[];
+  highlights: string[];
+  included: string[];
+  not_included: string[];
 }
 
 export enum ETypeTourInclusion {
@@ -190,11 +224,14 @@ export interface ICustomerDetails {
   second_name: string;
   email_address: string;
   phone_number: string;
+  phone_country_code: string;
   address: string;
   country: string;
   city: string;
   x3_code: string;
+  subscribeToNewsletter: boolean;
 }
+
 
 
 export enum EBookingStatus {
@@ -202,7 +239,7 @@ export enum EBookingStatus {
   ERROR_CREATING_BOKUN_RESERVATION = 'ERROR_CREATING_BOKUN_RESERVATION',
   // 1. Local Checkout Layer (The 15-minute buffer)
   PENDING_HOLD = 'PENDING_HOLD',   // User clicked checkout, seats are temporarily locked in Supabase
-  // EXPIRED = 'EXPIRED',             // 15-minute countdown ran out; seats are automatically freed
+  // EXPIRED = 'EXPIRED',             // 30-minute countdown ran out; seats are automatically freed
 
   // 2. Operational Lifecycle Layer
   RESERVED = 'RESERVED',           // "Reserve Now & Pay Later" path (Bokun hold active, unpaid)
@@ -212,7 +249,15 @@ export enum EBookingStatus {
   CANCELLED = 'CANCELLED',         // Booking cancelled by user or operator
 
   TIMEOUT = 'TIMEOUT',
+
+  COMPLETED = 'COMPLETED',
+
+  CART = "CART",
+
+  ABORTED = "ABORTED",
+
 }
+
 
 export enum EBookingCancellationReason {
   TRIP_CANCELLED = "TRIP_CANCELLED",
@@ -268,6 +313,7 @@ export interface IDBBooking {
   date_tour_start: string;
   date_tour_start_zone_0: string;
   time_slot_id: number;
+  rate_id: number;
   start_time_label?: string;
   count_participants: IBookingParticipants;
   time_tour_start_string: string;
@@ -279,6 +325,10 @@ export interface IDBBooking {
   count_max_edits: number;
   confirmation_code_product: string;
   product_type: EBookingProductType;
+  price_cents_info: number;
+
+  booking_type: EBookingTypeKind;
+  booking_type_details: IBookingTypeDetails;
 }
 
 export interface IDBBookingDetails extends IDBBooking {
@@ -301,6 +351,18 @@ export interface IDBBookingDetails extends IDBBooking {
   x24_hours_period_expired: boolean;
   to_start_the_event_we_have_72hours_or_more: boolean;
   initial_payment_is_done: boolean;
+  reservation_is_active: boolean;
+  tour_key_photo: IKeyPhoto;
+}
+
+export interface IKeyPhoto{
+  alternateText: string;
+  description: string;
+  originalUrl: string;
+  
+  thumbnail: string;
+  preview: string;
+  large: string;
 }
 
 
@@ -349,12 +411,19 @@ export interface IStripePaymentMethod {
     };
     wallet: any | null;
   };
+
+  paypal:{
+    country: string;
+    payer_id: string;
+    payer_email: string;
+  };
+
   created: number;
   customer: string | null;
   customer_account: string | null;
   livemode: boolean;
   shared_payment_granted_token: string | null;
-  type: "card";
+  type: "card" | "paypal";
 }
 
 export interface IPaymentMethodRecord {
@@ -452,4 +521,77 @@ export interface IBlueprintEmail {
   error_message: string;
   metadata: Record<string, any>;
   sent_at: string; // ISO 8601 timestamp
+}
+
+
+
+
+export interface ILeadBespoke {
+  imagining: string;
+  when: string;
+  for_whom: string;
+  guests_number: string;
+  where: string[];
+  we_arange: string[];
+  we_should_know: string;
+  budget_range: string;
+  name: string;
+  email: string;
+  phone_whatsapp: string;
+}
+
+export interface ILeadAdvisor {
+  yourFullName: string;
+  agencyName: string;
+  workEmail: string;
+  country: string;
+  website: string;
+  agencyCredential: string;
+  volume: string;
+  specialisation: string;
+  termsAccepted: boolean;
+}
+
+
+export enum ELeadType {
+  BESPOKE = "bespoke",
+  ADVISOR = "advisor"
+};
+export interface IDBLead {
+  id?: number;
+  created_at?: string; // Supabase returns timestamps as ISO strings in the client SDK
+  data?: Record<string, any> | null; // Or replace Record<string, any> with a specific interface for your JSON object
+  type?: ELeadType;
+}
+export interface IDBLeadView {
+  data_bespoke: ILeadBespoke;
+  data_advisor: any;
+}
+
+
+export enum IBookingTypeCalculation{
+  PER_PERSON="pp",
+  FLAT="flat"
+}
+export enum EBookingTypeKind{
+  DEFAULT="default",
+  SMALL="small",
+  VIP="vip",
+  PRIVATE="private"
+}
+export interface IBookingTypeDetails{
+    id: EBookingTypeKind;         // JSON identifier ('default', 'small', 'vip', 'private')
+    name: string;
+    note: string;
+    kind: IBookingTypeCalculation;
+    add: number;
+    langs: string[];
+    cap?: number;
+    price?: number;
+    tiers?: [number, number][];
+  }
+export interface IBookingType {
+  id: number;           // Database primary key (bigint)
+  created_at: string;   // Database timestamp
+  details: IBookingTypeDetails;
 }

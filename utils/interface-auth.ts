@@ -39,6 +39,7 @@ export interface ISupabaseUserMetadata {
   phone_verified: boolean;
   role: 'client' | 'administrator';
   sub: string;
+  full_name: string;
   [key: string]: any;
 }
 

@@ -34,7 +34,11 @@ export default function MainIconsInfo(
 
   return <>
     <IconsTextInlineGroup type="for-tour-stats" gridType="x3-in-a-row">
-      <IconText type="for-tour-stat" iconType="location-on-pin" text={tCommon("place")} subText={bookedActivity.activity.googlePlace.name} href={generateGoogleMapLink(bookedActivity.activity.googlePlace.geoLocationCenter.lat, bookedActivity.activity.googlePlace.geoLocationCenter.lng, true)} hrefTarget="_blank" />
+      <IconText type="for-tour-stat" iconType="location-on-pin" 
+      text={tCommon("place")} 
+      // subText={bookedActivity.activity.googlePlace.name} 
+      // href={generateGoogleMapLink(bookedActivity.activity.googlePlace.geoLocationCenter.lat, bookedActivity.activity.googlePlace.geoLocationCenter.lng, true)}
+       hrefTarget="_blank" />
       <IconText type="for-tour-stat" iconType="calendar-check-outline" text={tCommon("booking_date")} subText={`${bookedActivity.dateString}`} />
       <IconText type="for-tour-stat" iconType="people" text={tForms("participants")}
         // subText={getParticipantsLabel(booking.count_participants, tForms.raw("participantsObjectTranslation"))}

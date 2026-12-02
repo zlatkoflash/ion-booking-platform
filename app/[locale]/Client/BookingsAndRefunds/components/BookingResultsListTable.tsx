@@ -10,7 +10,7 @@ import BookingCounterIconText from "@/app/[locale]/booking/[booking_id]/details/
 import { EBookingStatus, IDBBookingDetails } from "@/utils/interface-database";
 import { useSearchParams } from "next/navigation";
 import { formatTo12HourTime, longDateTimeForBookingItem, supabaseDateToDayOfWeekMonthDD } from "@/utils/dates-times";
-import { getTotalCountFromParticipantObject } from "@/utils/booking-client";
+import { participantsCount } from "@/utils/booking-client";
 import { useRouter } from "@/translations-engine/routing";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
@@ -100,7 +100,7 @@ function BookingTableItem(
 
   // 2. Use it in your component
   const titleParts = getHighlightedTitle(item.tour_title, search);
-  const totalCountParticipants = getTotalCountFromParticipantObject(item.count_participants);
+  const totalCountParticipants = participantsCount(item.count_participants);
 
   const redirectToBookingPage = (booking: IDBBookingDetails) => {
     router.push(`/Client/ViewBookingTicket/${booking.id}/${window.innerWidth > 768 ? 'tour-detail' : 'booking-status'}?productCode=${booking.confirmation_code_product}`);

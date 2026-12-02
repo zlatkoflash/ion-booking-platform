@@ -1,14 +1,18 @@
 "use client";
 
+import { Button } from "@/components-tailwind/shared";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import { useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
+import { getCartDetails } from "@/utils/cart";
 // import { getCartSessionId } from "@/utils/cart-server";
 
 export default function BtnCartGetContent() {
   return <>
     <BtnGetContent />
-    <BtnAddActivity />
+    {
+      <BtnAddActivity />
+    }
     <BtnRemoveProoduct />
   </>
 }
@@ -21,16 +25,18 @@ function BtnGetContent() {
   const cart = useAppSelector((state) => state.booking.cart)
 
   const action = async () => {
-    const result = await getApiData(`/administrator/test-get-cart-content`, "POST", {
+    /*const result = await getApiData(`/administrator/test-get-cart-content`, "POST", {
       sessionId: cart.cart_session_id
     }, "authorize", "application/json");
+    console.log("result: ", result);*/
+    const result = await getCartDetails(cart.cart_session_id)
     console.log("result: ", result);
   }
 
   return <>
-    <ButtonDefault label="Get Cart Content" onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >Get Cart Content</Button>
   </>
 }
 function BtnAddActivity() {
@@ -50,12 +56,17 @@ function BtnAddActivity() {
         */
         rateId: 1762438,
         startTimeId: 3218822,
-        date: "2026-11-10",
+        date: "2026-12-20",
+        participants:{
+          adults: 1,
+          children: 0,
+          infants: 0
+        },
 
         "passengers": [
           {
             "pricingCategoryId": 753166,
-            quantity: 5,
+            // quantity: 5,
             // "groupSize": 20,
           },
           {
@@ -81,9 +92,9 @@ function BtnAddActivity() {
   }
 
   return <>
-    <ButtonDefault label="Add Activity To Cart" onClick={() => {
+    <Button  onClick={() => {
       action();
-    }} />
+    }} >Add Activity To Cart</Button>
   </>
 }
 
@@ -104,8 +115,8 @@ function BtnRemoveProoduct() {
 
   return <>
 
-    <ButtonDefault label="Remove Product From Cart" onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >Remove Product From Cart</Button>
   </>
 }

@@ -6,22 +6,26 @@ import {
 // import "./globals.css";
 
 // Import Bootstrap Style
-import "bootstrap/dist/css/bootstrap.min.css";
+// import "bootstrap/dist/css/bootstrap.min.css";
 
 // Import Swiper styles
-import "swiper/css";
-import "swiper/css/pagination";
+// import "swiper/css";
+// import "swiper/css/pagination";
 
 // Import Main Style
-import "@/assets/css/Style.scss";
+// import "@/assets/css/Style.scss";
+
+import "@/assets/css/claude-template/StyleUpdates.scss";
+import "@/assets/css/claude-template/StyleUpdatesZ.scss";
+import "@/assets/css/claude-template/globals-tailwind.css";
 
 import ScrollListener from "@/client-events/ScrollListener";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 // import { StoreProvider } from "@/providers/StoreProvider";
-import AuthInitializer from "@/providers/AuthInit";
-import ModalAuth from "@/components/modals/ModalAuth";
-import { getLoggedUser } from "@/utils/supabaseServer";
+import ClientInitializer from "@/providers/ClientInitializer";
+import ModalAuth, { ModalAuthTemplate } from "@/components/modals/ModalAuth";
+import { getLoggedUser, getLoggedUserDB } from "@/utils/supabaseServer";
 import StoreProvider from "@/providers/StoreProvider";
 import { getApiData } from "@/utils/api";
 import ServerIsDown from "./ServerStatusScreens/ServerIsDown";
@@ -30,6 +34,9 @@ import LogoutTimer from "@/components/LogoutTimer/LogoutTimer";
 import { initialState } from "@/redux/booking/bookingSlice";
 import { getCartSessionId, getCartSessionId_single_product_check_price } from "@/utils/cart-server";
 import { getCartDetails } from "@/utils/cart";
+import { IUserStatsSlice } from "@/redux/auth/userStatsSlice";
+import { SearchSheetWrap } from "@/components-tailwind/filters/search-activities";
+import { NoResultsServerDown } from "@/components-tailwind/cards/experiences";
 
 /*const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -74,6 +81,7 @@ export default async function RootLayout({
   const messages = await getMessages();
   // console.log("Layout init: messages", messages);
   const authUser = await getLoggedUser();
+  const authUserDB = await getLoggedUserDB();
 
   // console.log("Layout init: authUser", authUser);
   console.log("Layout, Before serverStatus....");
@@ -89,16 +97,26 @@ export default async function RootLayout({
 
   const cart_session_id = await getCartSessionId();
   const cart_session_id_single_product_check_price = await getCartSessionId_single_product_check_price();
-  const cartDetails = await getCartDetails(cart_session_id);
+
+  const userStats = await getApiData<{
+    ok: boolean;
+    message: string;
+    stats: IUserStatsSlice
+  }>("/booking-public/get-user-stats", "POST", {
+    cartSession: cart_session_id
+  }, authUser === null ? "not-authorize" : "authorize", "application/json");
+
+  // console.log("userStats:::", userStats);
 
   // Build the exact initial state structure
   const preloadedState = {
+
     auth: {
       user: authUser,
       loading: false, // We already have the answer, so loading is done!
       error: null,
       browser_user_id: null, // Will be set by AuthInitializer
-      modalAuth: { show: false, contentType: "" as const }
+      modalAuth: { show: false, contentType: "login" as const }
     },
 
     booking: {
@@ -106,39 +124,70 @@ export default async function RootLayout({
       cart: {
         cart_session_id: cart_session_id,
         cart_session_id_single_product_check_price: cart_session_id_single_product_check_price,
-        cartDetails: cartDetails.ok ? cartDetails.detailsCart : null
+        // cartDetails: cartDetails.ok ? cartDetails.detailsCart : null
       }
-    }
+    },
 
+    userStats: {
+      ...userStats.stats
+    }
     // You can initialize booking state here too if needed
     // booking: { /* ... */ }
   };
 
+  const key = authUser !== null ? `user-${authUser.id}` : `guest`;
+  console.log("key of the storeProvider:::", key);
+
   return (
     <html lang={locale} className={`${inter.variable} `}>
       <body>
-        <NextIntlClientProvider messages={messages}>
-          {
-            !serverStatus.ok && <>
-              <StoreProvider preloadedState={preloadedState}>
-                <ServerIsDown />
-              </StoreProvider>
-            </>
-          }
-          {
-            serverStatus.ok && <>
-              <StoreProvider preloadedState={preloadedState}>
-                <AuthInitializer initialUser={authUser}>
-                  {children}
-                </AuthInitializer>
-                <ModalAuth />
-                <ZToasterGlobal />
-                <LogoutTimer />
-              </StoreProvider>
-            </>
-          }
-        </NextIntlClientProvider>
-        <ScrollListener />
+        <div id="root" key={key}>
+          <NextIntlClientProvider
+            messages={messages}
+          >
+            {
+              !serverStatus.ok && <>
+                <StoreProvider
+                  key={key}
+                  preloadedState={preloadedState}
+                >
+                  {
+                    // <ServerIsDown />
+                  }
+                  <NoResultsServerDown />
+                </StoreProvider>
+              </>
+            }
+            {
+              serverStatus.ok && <>
+                <StoreProvider
+                  key={key}
+                  // key={authUser !== null ? `user-${authUser.id}` : "guest"}
+                  // key={Math.random()}
+                  preloadedState={preloadedState}>
+                  <ClientInitializer
+                    key={key}
+                    initialUser={authUser} 
+                    initialUserDB={authUserDB}
+                    initialStats={preloadedState.userStats}>
+                    {children}
+                  </ClientInitializer>
+
+                  {
+                    // <ModalAuth />
+                  }
+                  <ModalAuthTemplate />
+                  <ZToasterGlobal />
+                  <LogoutTimer />
+
+                  <SearchSheetWrap />
+
+                </StoreProvider>
+              </>
+            }
+          </NextIntlClientProvider>
+          <ScrollListener />
+        </div>
       </body>
     </html>
   );

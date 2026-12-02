@@ -337,5 +337,6 @@
     "title2": "Ein unerwarteter Fehler ist aufgetreten",
     "paragraph": "Wir hatten Schwierigkeiten, diese Seite zu laden. Bitte versuche es erneut oder gehe zurück zur Startseite.",
     "button": "Klicke hier, um die Seite neu zu laden"
-  }
+  },
+  "emptyFields": "Leere Felder"
 }

@@ -337,5 +337,6 @@
     "title2": "Si è verificato un errore imprevisto",
     "paragraph": "Abbiamo riscontrato un problema durante il caricamento di questa pagina. Riprova o torna alla home page.",
     "button": "Clicca qui per ricaricare la pagina"
-  }
+  },
+  "emptyFields": "Campi vuoti"
 }

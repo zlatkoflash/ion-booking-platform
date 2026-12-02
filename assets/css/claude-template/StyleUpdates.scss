@@ -1,0 +1,196 @@
+/* ---- real-device shell: no bezel, no fake status bar, one scroll ---- */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #0A2547;
+  min-height: 100dvh;
+  height: 100dvh;
+  // height: auto;
+  /*overflow: hidden;*/
+  /* app owns the viewport; screens scroll internally */
+  // position: fixed;
+  inset: 0;
+  width: 100%;
+  /* iOS: block body rubber-band revealing off-screen sheets */
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  /* no double-tap zoom delay; pinch still works */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* crawler/AI-readable content injected by seo.js — visually hidden, machine-readable */
+.seo-content {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#root {
+  height: 100%;
+  background: #fff;
+  position: relative;
+}
+
+/* ---- responsive layer (RESPONSIVE-SPEC.md) — one tree, layout rules by breakpoint ---- */
+/* secondary pages: inline-styled sections read as a centred column from md up;
+     full-bleed chrome (sticky headers, bands, footer) opts out with .wit-bleed */
+@media (min-width: 768px) {
+  #root [data-scroll="column"]> :not(.wit-bleed) {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #root [data-scroll="wide"]> :not(.wit-bleed) {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #root [data-scroll] {
+    scrollbar-width: thin;
+  }
+}
+
+@media (min-width: 1440px) {
+  #root [data-scroll="wide"]> :not(.wit-bleed) {
+    max-width: 1320px;
+  }
+}
+
+/* bottom-sheet panels centre as a 560px card from md (BookingSheet does this with md:w-[560px]) */
+@media (min-width: 768px) {
+  #root .wit-sheet {
+    width: 560px;
+    max-width: calc(100% - 48px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* horizontal card rails become grids at lg (Tailwind equivalent: flex lg:grid lg:grid-cols-4) */
+@media (min-width: 1024px) {
+  .wit-rail {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+    overflow: visible !important;
+    scroll-snap-type: none !important;
+  }
+
+  .wit-rail>* {
+    width: auto !important;
+    min-width: 0;
+  }
+
+  .wit-rail-cities {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+/* vertical result lists become 2 → 3 column grids */
+@media (min-width: 640px) {
+  .wit-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .wit-cards>* {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wit-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1920px) {
+  .wit-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* two-up review grid widens */
+@media (min-width: 1024px) {
+  .wit-reviews {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wit-reviews {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+#root [data-scroll] {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* prevent iOS auto-zoom on input focus */
+input,
+select,
+textarea {
+  font-size: 16px !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--wit-navy-400);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wit-press {
+  transition: transform .12s ease;
+}
+
+.wit-press:active {
+  transform: scale(.975);
+}
+
+a {
+  color: var(--wit-navy-600);
+}
+
+a:hover {
+  color: var(--wit-navy-700);
+}
+
+@keyframes wit-screen {
+  from {
+    opacity: 0;
+    transform: translateY(6px)
+  }
+
+  to {
+    opacity: 1;
+    transform: none
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="wit-screen"] {
+    animation: none !important;
+  }
+}

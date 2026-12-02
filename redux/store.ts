@@ -3,6 +3,10 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { bookingSlice } from './booking/bookingSlice';
 import { authSlice } from './auth/authSlice';
 import { controlsSlice } from './controls/controlsSlice';
+import { userStatsSlice } from './auth/userStatsSlice';
+import { chatBotSlice } from './chat-bot/chatBotSlice';
+import { tourSlice } from './tour/tourSlice';
+import { checkoutSlice } from './booking/checkoutSlice';
 
 /*export const store = configureStore({
   reducer: {
@@ -42,6 +46,10 @@ const rootReducer = combineReducers({
   booking: bookingSlice.reducer,
   auth: authSlice.reducer,
   controls: controlsSlice.reducer,
+  userStats: userStatsSlice.reducer,
+  chatBot: chatBotSlice.reducer,
+  tour: tourSlice.reducer,
+  checkout: checkoutSlice.reducer,
 });
 
 // 2. Derive RootState

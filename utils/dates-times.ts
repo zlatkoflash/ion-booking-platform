@@ -322,3 +322,79 @@ export function DateTimeIntegerToDateStringWithTime(date_time_interger: number, 
     hour12: true,
   })}`;
 }
+
+
+/**
+ * Converts a UTC epoch millisecond timestamp into a formatted local date-time label
+ * such as `Wed, Nov 25 at 17:00` (for English) or a localized equivalent.
+ *
+ * @param ms - Epoch timestamp in milliseconds (or `null`/`undefined`).
+ * @param locale - BCP 47 locale tag for formatting (defaults to `'en'`).
+ * @param timeZone - Optional IANA timezone override; defaults to the runtime/browser local timezone.
+ * @returns Formatted date-time string, or `null` if the timestamp is missing or invalid.
+ */
+export function formatWeekdayMonthDayTime(
+  ms: number | null | undefined,
+  locale: string = 'en',
+  timeZone?: string
+): string | null {
+  if (ms === null || ms === undefined || Number.isNaN(ms)) {
+    return null;
+  }
+
+  const date = new Date(ms);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  const datePart = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    ...(timeZone ? { timeZone } : {}),
+  }).format(date);
+
+  const timePart = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    ...(timeZone ? { timeZone } : {}),
+  }).format(date);
+
+  const separator = locale.toLowerCase().startsWith('en') ? ' at ' : ' ';
+  return `${datePart}${separator}${timePart}`;
+}
+
+
+export const DateMSIsToday = (ms: number | null | undefined): boolean => {
+  if (ms === null || ms === undefined || Number.isNaN(ms)) {
+    return false;
+  }
+  const date = new Date(ms);
+  if (Number.isNaN(date.getTime())) {
+    return false;
+  }
+  const today = new Date();
+  return date.getDate() === today.getDate() &&
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear();
+}
+
+
+export function isTimestampStartingTodayMs(
+  startMs: number,
+  nowMs: number = Date.now()
+): boolean {
+  if (!Number.isFinite(startMs) || startMs <= 0 || !Number.isFinite(nowMs)) {
+    return false;
+  }
+
+  const startDate = new Date(startMs);
+  const nowDate = new Date(nowMs);
+
+  return (
+    startDate.getFullYear() === nowDate.getFullYear() &&
+    startDate.getMonth() === nowDate.getMonth() &&
+    startDate.getDate() === nowDate.getDate()
+  );
+}

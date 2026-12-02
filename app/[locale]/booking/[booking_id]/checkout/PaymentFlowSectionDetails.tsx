@@ -98,6 +98,9 @@ export default function PaymentFlowSectionDetails(
         address,
         city,
         country,
+        phone_country_code: "",
+        x3_code: "",
+        subscribeToNewsletter: false
       },
       booking_order?.id,
       userAuth

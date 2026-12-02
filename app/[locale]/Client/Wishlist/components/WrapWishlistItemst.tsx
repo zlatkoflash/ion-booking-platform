@@ -37,7 +37,13 @@ export default function WrapWishlistItems(
                     value: string | number,
                     object: { value: string | number; label: string; } | null
                   ) => {
-                    updateUrlParamFor("orderType", value as string);
+                    updateUrlParamFor(
+                      // "orderType", value as string
+                      [{
+                        paramName: 'orderType',
+                        paramValue: value as string
+                      }]
+                    );
                   }}
                   size="size-small"
                   options={[

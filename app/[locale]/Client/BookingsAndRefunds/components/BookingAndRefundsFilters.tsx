@@ -54,8 +54,11 @@ export default function BookingAndRefundFilters() {
     if (valueToSet !== currentParam) {
       console.log("Updating URL with:", valueToSet);
       updateURLParamRef(
-        "search",
-        valueToSet,
+        // "search",valueToSet,
+        [{
+          paramName: 'search',
+          paramValue: valueToSet
+        }],
         ['page'] // unset page number
       );
     }
@@ -92,7 +95,14 @@ export default function BookingAndRefundFilters() {
                 initialValue={statusValueGet}
                 onChange={(value: any) => {
                   console.log("value:", value)
-                  updateURLParamRef('status', value, ['page'])
+                  updateURLParamRef(
+                    // 'status', value, 
+                    [{
+                      paramName: 'status',
+                      paramValue: value
+                    }],
+                    ['page']
+                  )
                 }}
               />
 
@@ -102,10 +112,21 @@ export default function BookingAndRefundFilters() {
                   console.log("datesString:", datesString);
                   console.log("datesObjects:", datesObjects);
                   if (datesString === null) {
-                    updateURLParamRef('dateTourStartRange', "None", ['page']);
+                    updateURLParamRef(
+                      // 'dateTourStartRange', "None", 
+                      [{paramName: 'dateTourStartRange', paramValue: "None"}],
+                      ['page']
+                    );
                   }
                   else {
-                    updateURLParamRef('dateTourStartRange', datesString.join('-to-'), ['page']);
+                    updateURLParamRef(
+                      // 'dateTourStartRange', datesString.join('-to-'), ['page']
+                      [{
+                        paramName: 'dateTourStartRange',
+                        paramValue: datesString.join('-to-')
+                      }],
+                      ['page']
+                    );
                   }
                 }} />
             </div>

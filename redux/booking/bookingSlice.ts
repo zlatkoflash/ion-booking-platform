@@ -1,8 +1,9 @@
 import { IBookingTimeActivitySlot } from "@/utils/interface-booking";
-import { IDBBookingDetails, IDBTour, IDBTourIncludeDetails } from "@/utils/interface-database"
+import { IBookingTypeDetails, EBookingTypeKind, IDBBookingDetails, IDBTour, IDBTourIncludeDetails } from "@/utils/interface-database"
 import { createSlice } from "@reduxjs/toolkit"
 import { fetchLivePrice } from "./bookingTunk";
-import { IBokunCart } from "@/utils/interface-bokun";
+import { IBokunBookingStartTime, IBokunCart } from "@/utils/interface-bokun";
+import { IBooking, ICartFrontend, IFrontendAvailabilitySlot, IFrontendRate, IFrontendRateWithPrices, ITourThumbnail } from "@/utils/interface-frontend";
 
 
 
@@ -54,20 +55,28 @@ export interface ISearchFilters {
   price_range: string;
   duration: string;
   city: string;
-  selectedDates: string[];
+  labeldDate?: string;
+  date: string | null;
+  selectedDates?: string[];
   participantsCount: IBookingParticipants;
   timeSlot?: string | number;
 }
-
-export type TPayWithMethod = "apple-pay" | "debit-credit-card" | "paypal";
 
 interface IBookingSlice {
 
   tour: IDBTourIncludeDetails | null,
 
-  whenToPay: "payment-type-pay-now" | "payment-later-reserve-now",
+  /*whenToPay: "payment-type-pay-now" | "payment-later-reserve-now",
   payWith: TPayWithMethod,
-  cardHolderName: string,
+  cardHolderName: string,*/
+
+  search_activities: {
+    open: boolean;
+    filters: ISearchFilters;
+    filters_additional: {
+      opened: boolean
+    }
+  },
 
   filters: ISearchFilters;
 
@@ -82,7 +91,57 @@ interface IBookingSlice {
   cart: {
     cart_session_id: string;
     cart_session_id_single_product_check_price: string;
-    cartDetails: IBokunCart | null
+    cartDetails: IBokunCart | null; // bokun cart details
+    details: ICartFrontend | null; // frontend cart details
+  },
+
+  voucher: {
+    showPopup: boolean;
+    showSheet: boolean;
+    booking: IBooking | null;
+    tour: ITourThumbnail | null;
+  },
+
+  manageBooking: {
+
+    showSheet: boolean;
+    booking: IBooking | null;
+    tour: ITourThumbnail | null;
+    // showCancelScreen: boolean;
+    cancelling: boolean;
+    errorMessage: string;
+    view: "main" | "cancel" | "move";
+    saved: "cancelled" | "moved" | "party" | "error-cancelling" | null;
+    cancelled_bookings_ids: string[];
+
+    panelSelectingTime:{
+      date:string;
+      rate: IFrontendRate | null;
+      time: number;
+      times: IBokunBookingStartTime[];
+      // selectedDate: string;
+      selectedTime: number | null;
+      // option: EBookingTypeKind;
+      bookingTypes: IBookingTypeDetails[];
+      selectedType: EBookingTypeKind;
+      rates: IFrontendRate[];
+      selectedRateId: number | null;
+      prices: IFrontendRateWithPrices[];
+      /*price: IFrontendRateWithPrices | null;
+      priceAdult: number;
+      priceChild: number;
+      priceInfant: number;*/
+      participants: IBookingParticipants;
+      availableTimes: IFrontendAvailabilitySlot[];
+      booking_id_for_editing: string | null;
+    }
+
+    popupAfterAddingActivityToCart: {
+      open: boolean;
+      cart: ICartFrontend | null;
+      pair: ITourThumbnail | null;
+    }
+
   }
 
 }
@@ -95,10 +154,33 @@ export const initialState: IBookingSlice = {
 
   booked_product: null,
 
-  whenToPay: "payment-type-pay-now",
+  // whenToPay: "payment-type-pay-now",
   // payWith: "debit-credit-card",
-  payWith: "apple-pay",
-  cardHolderName: "",
+  // payWith: "apple-google-pay",
+  // cardHolderName: "",
+
+  search_activities: {
+    open: false,
+    filters: {
+      availability: "",
+      category: "",
+      price_range: "",
+      duration: "",
+      city: "Florence",
+      selectedDates: [],
+      labeldDate: "Any date",
+      date: null,
+      participantsCount: {
+        adults: 2,
+        children: 0,
+        infants: 0
+      },
+      timeSlot: ""
+    },
+    filters_additional: {
+      opened: false
+    }
+  },
 
   // filters
   filters: {
@@ -116,7 +198,8 @@ export const initialState: IBookingSlice = {
     price_range: "",
     duration: "",
 
-    timeSlot: ""
+    timeSlot: "",
+    date: null
   },
 
   activeTimeSlot: null,
@@ -166,8 +249,62 @@ export const initialState: IBookingSlice = {
   cart: {
     cart_session_id: "",
     cart_session_id_single_product_check_price: "",
-    cartDetails: null
+    cartDetails: null,
+    details: null
+  },
+
+  voucher: {
+    showPopup: false,
+    showSheet: false,
+    booking: null,
+    tour: null
+  },
+
+  manageBooking: {
+    showSheet: false,
+    booking: null,
+    tour: null,
+    // showCancelScreen: false,
+    cancelling: false,
+    errorMessage: "",
+    view: "main",
+    saved: null,
+    cancelled_bookings_ids: [],
+
+    panelSelectingTime: {
+      date: "",
+      rate: null,
+      time: 0,
+      // option: EBookingTypeKind.DEFAULT,
+      times: [],
+      // selectedDate: "",
+      selectedTime: null, // example: "14:00"
+      bookingTypes: [],
+      selectedType: EBookingTypeKind.DEFAULT,
+      rates: [],
+      selectedRateId: null,
+      prices: [],
+      availableTimes:[],
+      /*price: null,
+      priceAdult: 0,
+      priceChild: 0,
+      priceInfant: 0,*/
+      participants:{
+        adults: 2,
+        children: 0,
+        infants: 0
+      },
+      booking_id_for_editing: null
+    },
+
+    popupAfterAddingActivityToCart: {
+      open: false,
+      cart: null,
+      pair: null
+    }
+
   }
+
 }
 
 export const bookingSlice = createSlice({
@@ -192,7 +329,7 @@ export const bookingSlice = createSlice({
     },
 
     // paymet start
-    setWhenToPay: (state, action) => {
+    /*setWhenToPay: (state, action) => {
       state.whenToPay = action.payload
     },
     setPayWith: (state, action) => {
@@ -200,7 +337,7 @@ export const bookingSlice = createSlice({
     },
     setCardHolderName: (state, action) => {
       state.cardHolderName = action.payload
-    },
+    },*/
     // payment end
 
 
@@ -271,11 +408,13 @@ export const bookingSlice = createSlice({
     // active time slot end
 
 
+
+
     // Resetting slice
     doResetOfTheSlice: (state) => {
       state.tour = initialState.tour;
-      state.whenToPay = initialState.whenToPay;
-      state.payWith = initialState.payWith;
+      // state.whenToPay = initialState.whenToPay;
+      // state.payWith = initialState.payWith;
       state.filters = initialState.filters;
       state.activeTimeSlot = initialState.activeTimeSlot;
       state.price_active_product = initialState.price_active_product;
@@ -295,6 +434,212 @@ export const bookingSlice = createSlice({
       }
     }) => {
       state.cart.cartDetails = action.payload.cart
+    },
+
+    setCartDetailsFrontend: (state, action: {
+      payload: {
+        details: ICartFrontend | null
+      }
+    }) => {
+      state.cart.details = action.payload.details
+    },
+
+    setSearchActivitiesOpen: (state, action) => {
+      state.search_activities.open = action.payload;
+    },
+
+    setSearchParticipants: (state, action: { payload: IBookingParticipants }) => {
+      state.search_activities.filters.participantsCount = action.payload;
+    },
+    setSearchDateAndDateLabel: (state, action: { payload: { date: string | null, labeldDate: string } }) => {
+      state.search_activities.filters.date = action.payload.date;
+      state.search_activities.filters.labeldDate = action.payload.labeldDate;
+    },
+    setSearchCity: (state, action: { payload: string }) => {
+      state.search_activities.filters.city = action.payload;
+    },
+
+    setSearchAdditionalFiltersOpened: (state, action: { payload: boolean }) => {
+      state.search_activities.filters_additional.opened = action.payload;
+    },
+
+
+    // Voucher reducers
+    setVoucherPopup: (state, action: {
+      payload: {
+        showPopup?: boolean;
+        showSheet?: boolean;
+        booking?: IBooking | null;
+        tour?: ITourThumbnail | null;
+      }
+    }) => {
+      if (action.payload.showPopup !== undefined) {
+        state.voucher.showPopup = action.payload.showPopup;
+      }
+      if (action.payload.showSheet !== undefined) {
+        state.voucher.showSheet = action.payload.showSheet;
+      }
+      if (action.payload.booking !== undefined) {
+        state.voucher.booking = action.payload.booking;
+      }
+      if (action.payload.tour !== undefined) {
+        state.voucher.tour = action.payload.tour;
+      }
+    },
+
+    // Manage booking reducers
+    setManageBookingPopup: (state, action: {
+      payload: {
+        showSheet?: boolean;
+        booking?: IBooking | null;
+        tour?: ITourThumbnail | null;
+        // showCancelScreen?: boolean;
+        cancelling?: boolean;
+        errorMessage?: string;
+        view?: "main" | "cancel" | "move";
+        saved?: "cancelled" | "moved" | "party" | "error-cancelling" | null;
+        add_cancelled_bookings_id?: string;
+      }
+    }) => {
+      if (action.payload.showSheet !== undefined) {
+        state.manageBooking.showSheet = action.payload.showSheet;
+      }
+      if (action.payload.booking !== undefined) {
+        state.manageBooking.booking = action.payload.booking;
+      }
+      if (action.payload.tour !== undefined) {
+        state.manageBooking.tour = action.payload.tour;
+      }
+      /*if (action.payload.showCancelScreen !== undefined) {
+        state.manageBooking.showCancelScreen = action.payload.showCancelScreen;
+      }*/
+      if (action.payload.cancelling !== undefined) {
+        state.manageBooking.cancelling = action.payload.cancelling;
+      }
+      if (action.payload.errorMessage !== undefined) {
+        state.manageBooking.errorMessage = action.payload.errorMessage;
+      }
+      if (action.payload.view !== undefined) {
+        state.manageBooking.view = action.payload.view;
+      }
+      if (action.payload.saved !== undefined) {
+        state.manageBooking.saved = action.payload.saved;
+      }
+      if (action.payload.add_cancelled_bookings_id !== undefined) {
+        state.manageBooking.cancelled_bookings_ids.push(action.payload.add_cancelled_bookings_id);
+      }
+    },
+
+    setPanelSelectingTime: (state, action: {
+      payload: {
+        times?: IBokunBookingStartTime[];
+        // selectedDate?: string;
+        selectedTime?: number | null;
+        bookingTypes?: IBookingTypeDetails[];
+        selectedType?: EBookingTypeKind;
+        rates?: IFrontendRate[];
+        selectedRateId?: number | null;
+        prices?: IFrontendRateWithPrices[];
+        participantsAdults?: number;
+        participantsChildren?: number;
+        participantsInfants?: number;
+        participants?: IBookingParticipants;
+        availableTimes?: IFrontendAvailabilitySlot[];
+        date?: string;
+        booking_id_for_editing?: string | null;
+      }
+    }) => {
+
+      // console.log not working in redux slice
+      // console.log("action.payload:::", action.payload);
+
+      if (action.payload.times !== undefined) {
+        state.manageBooking.panelSelectingTime.times = action.payload.times;
+      }
+      /*if (action.payload.selectedDate !== undefined) {
+        state.manageBooking.panelSelectingTime.selectedDate = action.payload.selectedDate;
+      }*/
+      if (action.payload.selectedTime !== undefined) {
+        state.manageBooking.panelSelectingTime.selectedTime = action.payload.selectedTime;
+      }
+      if (action.payload.bookingTypes !== undefined) {
+        state.manageBooking.panelSelectingTime.bookingTypes = action.payload.bookingTypes;
+      }
+      if (action.payload.selectedType !== undefined) {
+        state.manageBooking.panelSelectingTime.selectedType = action.payload.selectedType;
+      }
+      if (action.payload.rates !== undefined) {
+        state.manageBooking.panelSelectingTime.rates = action.payload.rates;
+      }
+      if (action.payload.selectedRateId !== undefined) {
+        // console.log("action.payload.selectedRateId:::::", action.payload.selectedRateId);
+        state.manageBooking.panelSelectingTime.selectedRateId = action.payload.selectedRateId;
+        if(action.payload.selectedRateId===null){
+          state.manageBooking.panelSelectingTime.rate = null;
+          /*state.manageBooking.panelSelectingTime.price = null;
+          state.manageBooking.panelSelectingTime.priceAdult = 0;
+          state.manageBooking.panelSelectingTime.priceChild = 0;
+          state.manageBooking.panelSelectingTime.priceInfant = 0;*/
+        }
+        else if(action.payload.selectedRateId!==undefined){
+          // const pricesFor = action.payload.prices!==undefined? action.payload.prices : state.manageBooking.panelSelectingTime.prices;
+          state.manageBooking.panelSelectingTime.rate = state.manageBooking.panelSelectingTime.rates.find((r:IFrontendRate) => r.id === action.payload.selectedRateId) || null;
+          /*const priceFor = state.manageBooking.panelSelectingTime.prices.find((p:IFrontendRateWithPrices) => p.rateId === action.payload.selectedRateId) || null
+          state.manageBooking.panelSelectingTime.price = priceFor;
+
+          state.manageBooking.panelSelectingTime.priceAdult = priceFor?.Price_ADULTS || 0;
+          state.manageBooking.panelSelectingTime.priceChild = priceFor?.Price_CHILDREN || 0;
+          state.manageBooking.panelSelectingTime.priceInfant = priceFor?.Price_INFANTS || 0;*/
+        }
+      }
+      if (action.payload.prices !== undefined) {
+        state.manageBooking.panelSelectingTime.prices = action.payload.prices;
+      }
+
+      if (action.payload.participantsAdults !== undefined) {
+        state.manageBooking.panelSelectingTime.participants.adults = action.payload.participantsAdults;
+      }
+      if (action.payload.participantsChildren !== undefined) {
+        state.manageBooking.panelSelectingTime.participants.children = action.payload.participantsChildren;
+      }
+      if (action.payload.participantsInfants !== undefined) {
+        state.manageBooking.panelSelectingTime.participants.infants = action.payload.participantsInfants;
+      }
+      if (action.payload.participants !== undefined) {
+        state.manageBooking.panelSelectingTime.participants = action.payload.participants;
+      }
+
+      if (action.payload.availableTimes !== undefined) {
+        state.manageBooking.panelSelectingTime.availableTimes = action.payload.availableTimes;
+      }
+
+      if (action.payload.date !== undefined) {
+        state.manageBooking.panelSelectingTime.date = action.payload.date;
+      }
+
+      if (action.payload.booking_id_for_editing !== undefined) {
+        state.manageBooking.panelSelectingTime.booking_id_for_editing = action.payload.booking_id_for_editing;
+      }
+
+
+    },
+
+    setPopupAfterAddingActivityToCart: (state, action: {
+      payload: {
+        open?: boolean;
+        cart?: ICartFrontend | null;
+        pair?: ITourThumbnail | null;
+      }
+    }) => {
+      if (action.payload.open !== undefined) {
+        state.manageBooking.popupAfterAddingActivityToCart.open = action.payload.open;
+      }
+      if (action.payload.cart !== undefined) {
+        state.manageBooking.popupAfterAddingActivityToCart.cart = action.payload.cart;
+      }
+      if (action.payload.pair !== undefined) {
+        state.manageBooking.popupAfterAddingActivityToCart.pair = action.payload.pair;
+      }
     }
 
   },
@@ -319,9 +664,9 @@ export const bookingSlice = createSlice({
 export const {
   setInitialHydratingData,
 
-  setPayWith,
+  /*setPayWith,
   setWhenToPay,
-  setCardHolderName,
+  setCardHolderName,*/
 
   // filters start
   setFilters,
@@ -351,6 +696,24 @@ export const {
 
 
   // cart
-  setCartDetails
+  setCartDetails,
+  setCartDetailsFrontend,
+
+  // search activities
+  setSearchActivitiesOpen,
+  setSearchParticipants,
+  setSearchDateAndDateLabel,
+  setSearchCity,
+
+  // additional filters
+  setSearchAdditionalFiltersOpened,
+
+  // voucher
+  setVoucherPopup,
+
+  // manage
+  setManageBookingPopup,
+  setPanelSelectingTime,
+  setPopupAfterAddingActivityToCart
 
 } = bookingSlice.actions;

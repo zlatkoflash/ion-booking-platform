@@ -7,10 +7,11 @@ import PaymentFormApplePay from "./PaymentFormApplePay";
 import PaymentFormCreditCards from "./PaymentFormCreditCards";
 import PaymentFormPaypal from "./PaymentFormPaypal";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { bookingSlice, IBookedOrderPrice, setPayWith } from "@/redux/booking/bookingSlice";
+import { bookingSlice, IBookedOrderPrice } from "@/redux/booking/bookingSlice";
 import BookingCheckoutFooter from "./BookingCheckoutFooter";
 import { useTranslations } from "next-intl";
 import { IDBBookingDetails } from "@/utils/interface-database";
+import { setPayWith, TPayWithMethod } from "@/redux/booking/checkoutSlice";
 
 // 2. Initialize Stripe outside of your component render tree
 // This ensures you don't recreate the Stripe instance on every state refresh
@@ -28,7 +29,7 @@ export default function PaymentFormX3Options(
   const stripeOptions = {
     mode: "payment" as const,
     currency: "eur",
-    amount: 1099,
+    amount: 0,
     payment_method_types: [
       "card", "paypal",
       // "apple_pay"
@@ -37,7 +38,7 @@ export default function PaymentFormX3Options(
   const stripeOptionsPaypal = {
     mode: "payment" as const,
     currency: "eur",
-    amount: 1099,
+    amount: 0,
     payment_method_types: [
       "paypal"
     ],
@@ -56,15 +57,15 @@ export default function PaymentFormX3Options(
   const tForms = useTranslations("Forms");
 
   // let activePaymentType = "debit-credit-card";
-  // activePaymentType = "apple-pay";
-  const payWith = useAppSelector((state) => state.booking.payWith);
+  // activePaymentType = "apple-google-pay";
+  const payWith = useAppSelector((state) => state.checkout.payWith);
   const dispatch = useAppDispatch();
 
   return (
     <>
 
       {
-        payWith === "apple-pay" && <Elements stripe={stripePromise} options={{
+        payWith === "apple-google-pay" && <Elements stripe={stripePromise} options={{
           ...stripeOptionsApplePay,
           paymentMethodCreation: "manual"
         }}>
@@ -73,14 +74,14 @@ export default function PaymentFormX3Options(
             title={tForms("pay_with")}
             activeRadio={payWith}
             afterChange={(slug: string) => {
-              dispatch(setPayWith(slug))
+              dispatch(setPayWith(slug as TPayWithMethod))
             }}
             panels={[
               {
-                slug: "apple-pay",
+                slug: "apple-google-pay",
                 // leftTitle: tForms("apple_pay"),
                 leftTitle: tForms("express_checkout"),
-                content: payWith === "apple-pay" ? <PaymentFormApplePay /> : null
+                content: payWith === "apple-google-pay" ? <PaymentFormApplePay /> : null
               },
               {
                 slug: "debit-credit-card",
@@ -106,11 +107,11 @@ export default function PaymentFormX3Options(
             title={tForms("pay_with")}
             activeRadio={payWith}
             afterChange={(slug: string) => {
-              dispatch(setPayWith(slug))
+              dispatch(setPayWith(slug as TPayWithMethod))
             }}
             panels={[
               {
-                slug: "apple-pay",
+                slug: "apple-google-pay",
                 leftTitle: tForms("express_checkout"),
                 content: null
               },
@@ -138,11 +139,11 @@ export default function PaymentFormX3Options(
             title={tForms("pay_with")}
             activeRadio={payWith}
             afterChange={(slug: string) => {
-              dispatch(setPayWith(slug))
+              dispatch(setPayWith(slug as TPayWithMethod))
             }}
             panels={[
               {
-                slug: "apple-pay",
+                slug: "apple-google-pay",
                 leftTitle: tForms("express_checkout"),
                 content: null
               },

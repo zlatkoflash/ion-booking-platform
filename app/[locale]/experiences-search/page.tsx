@@ -13,17 +13,25 @@ import photo_people from "@/assets/images/banner-content-picture-happy-people.pn
 import FAQs from "@/components/sections/FAQs";
 import { getApiData } from "@/utils/api";
 import { IBookingParticipants, ISearchFilters } from "@/redux/booking/bookingSlice";
-import { IDBTour, IDBTourIncludeDetails } from "@/utils/interface-database";
+import { ICityCounts, IDBTour, IDBTourIncludeDetails } from "@/utils/interface-database";
 import { ICardExperience } from "@/components/sliders/CardExperience";
 import SliderExperienceNoItems from "./SliderExperienceNoItems";
 import CardExperienceLabels from "@/components/sliders/CardExperienceLabels";
 import { getLoggedUser } from "@/utils/supabaseServer";
 import { getTranslations } from "next-intl/server";
+import { HeaderHomeTemplate } from "@/components-tailwind/headers/HeaderHome";
+import { AdditionalFiltersWrap, BtnSearchExperiencesWrap, FilterSheetWrap, ResultsIntroAndSortingWrap, SearchSheetWrap } from "@/components-tailwind/filters/search-activities";
+import { ExperiencesInSearchResultsWrap, PrivateTourWrap } from "@/components-tailwind/cards/experiences";
+import { FaqWrap, GuidesWrap, ReviewsWrap } from "@/components-tailwind/about/about-sections";
+import { ReadyToWalkExperiencesWrap } from "@/components-tailwind/booking/booking";
+import { NeedHelpWrap } from "@/components-tailwind/booking/need-help";
+import { FooterWrap } from "@/components-tailwind/footers/footer";
+import { ITourThumbnail } from "@/utils/interface-frontend";
 
 // 2. Next.js incoming searchParams type signature
-interface PageProps {
+/*interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
+}*/
 
 
 
@@ -62,23 +70,28 @@ export async function parseServerParams(searchParams: Record<string, any>): Prom
       children: 0,
       infants: 0
     }),
-    timeSlot: getStr("timeSlot")
+    timeSlot: getStr("timeSlot"),
+    date: ""
   };
 }
 
-export default async function PageExperienceSearch({ searchParams }: PageProps) {
+export default async function PageExperienceSearch({ searchParams }: {
+  searchParams: Promise<{
+    city?: string;
+    [key: string]: string | string[] | undefined;
+  }>;
+}) {
   // 1. Await the params from the Next.js server context
   const resolvedParams = await searchParams;
-  const filters = await parseServerParams(resolvedParams);
+  // const filters = await parseServerParams(resolvedParams);
   const loggedUser = await getLoggedUser();
-
   // console.log('filters.participantsCount:', resolvedParams.participantsCount, 'filters.selectedDates:', resolvedParams.selectedDates);
-  const paramsForExperienceAdditional = `?participantsCount=${encodeURIComponent(JSON.stringify(filters.participantsCount))}&selectedDates=${encodeURIComponent(JSON.stringify(filters.selectedDates))}`;
+  // const paramsForExperienceAdditional = `?participantsCount=${encodeURIComponent(JSON.stringify(filters.participantsCount))}&selectedDates=${encodeURIComponent(JSON.stringify(filters.selectedDates))}`;
   // const participantsCount = filters.participantsCount;
 
   // console.log("filters for server:", filters);
 
-  const experiencesData = await getApiData<{
+  /*const experiencesData = await getApiData<{
     ok: boolean,
     experiences: IDBTourIncludeDetails[]
     experiencesOther: IDBTourIncludeDetails[]
@@ -93,10 +106,48 @@ export default async function PageExperienceSearch({ searchParams }: PageProps) 
   //const 
 
   const tTemplateSearch = await getTranslations("TemplateSearch");
-  const tCommon = await getTranslations('Common');
+  const tCommon = await getTranslations('Common');*/
+
+  const pageData = await getApiData<{
+    ok: boolean,
+    message: string,
+    city: ICityCounts,
+    tours_most_loved: ITourThumbnail[],
+    tours_the_rest: ITourThumbnail[]
+  }>(
+    "/booking-public/page-data-search-experience",
+    "POST",
+    {
+      filters: {
+        city: resolvedParams.city
+      }
+    },
+    loggedUser === null ? "not-authorize" : "authorize",
+    "application/json"
+  );
+
+  // console.log("pageData::::", pageData);
 
   return <>
-    <HeaderHome />
+    <HeaderHomeTemplate />
+
+    <div data-scroll="wide">
+      <BtnSearchExperiencesWrap />
+      <ResultsIntroAndSortingWrap />
+      <AdditionalFiltersWrap />
+      <ExperiencesInSearchResultsWrap tours_most_loved={pageData.tours_most_loved} tours_the_rest={pageData.tours_the_rest} />
+      <PrivateTourWrap />
+      <ReviewsWrap />
+      <GuidesWrap />
+      <ReadyToWalkExperiencesWrap />
+      <FaqWrap />
+      <NeedHelpWrap />
+      <FooterWrap />
+    </div>
+
+    <SearchSheetWrap />
+    <FilterSheetWrap />
+    {/*<HeaderHome />
     <HeroSearchExperiences />
 
     {
@@ -126,9 +177,7 @@ export default async function PageExperienceSearch({ searchParams }: PageProps) 
             haveHeart: tour.haveHeart,
             elementForLeftLabelPLace: <CardExperienceLabels bookingDetails={tour} />,
             link: `/tour/${tour.slug}${paramsForExperienceAdditional}`
-            /*onClickHeart(state) {
-              console.log("state", state);
-            },*/
+
           };
 
           // console.log("item: item", item);
@@ -169,14 +218,12 @@ export default async function PageExperienceSearch({ searchParams }: PageProps) 
             haveHeart: tour.haveHeart,
             elementForLeftLabelPLace: <CardExperienceLabels bookingDetails={tour} />,
             link: `/tour/${tour.slug}${paramsForExperienceAdditional}`
-            /*onClickHeart(state) {
-              console.log("state", state);
-            },*/
-          };
+            
+    };
 
-          // console.log("item: item", item);
+    // console.log("item: item", item);
 
-          return item;
+    return item;
         })}
       />
     }
@@ -217,6 +264,6 @@ export default async function PageExperienceSearch({ searchParams }: PageProps) 
 
     <SubscribeBanner />
 
-    <MainFooter />
+    <MainFooter />*/}
   </>
 }

@@ -110,18 +110,11 @@ export interface IBokunBookingCustomer {
 
 // --- 3. PRICING & INVOICE LINE ITEMS ---
 
-/*interface IBokunBookingPricingCategory {
-  id: number;
-  title: 'Adults' | 'Children' | string;
-  ticketCategory: 'ADULT' | 'CHILD' | string;
-  occupancy: number;
-  fullTitle: string;
-  // Reduced for brevity
-}*/
+
 export interface IBokunBookingPricingCategory {
   id: number;
   title: string;
-  ticketCategory: string;
+  ticketCategory: EBokunPersonCategory;
   occupancy: number;
   groupSize: number | null;
   ageQualified: boolean;
@@ -345,9 +338,9 @@ interface IBokunBookingActivityDetail {
   durationText: string;
   difficultyLevel: string;
   activityCategories: string[];
-  description: string;
+  description: string,
   excerpt: string;
-  googlePlace: IBokunBookingGooglePlace
+  pricingCategories: IBokunBookingPricingCategory[];
 }
 
 export interface IBokunBookingActivityBooking {
@@ -379,7 +372,13 @@ export interface IBokunBookingActivityBooking {
 
   rateId: number;
   startTimeId: number;
+}
 
+export interface IBookedPassangersForUpdate{
+  activityBookingId: number;
+  pricingCategoryBookingId: number;
+  titleActivity: string;
+  passengerInfo: Partial<IBokunBookingCustomer>;
 }
 
 
@@ -452,7 +451,7 @@ export interface IBokunRate {
 export interface IBokunPassenger {
   pricingCategoryId: number;
   title: string;
-  ticketCategory: 'ADULT' | 'CHILD' | 'YOUTH' | 'SENIOR' | 'INFANT' | string;
+  ticketCategory: EBokunPersonCategory;
   price: IBokunPriceDetail;
   tieredPrices: any[];
   extras: any[];
@@ -505,6 +504,7 @@ export interface IBokunBookingRoot {
 
 
 export interface IBokunBookingActivity {
+  activity: IBokunBookingActivityDetail; // Full activity details
   bookingId: number;
   parentBookingId: number;
   confirmationCode: string;
@@ -595,8 +595,6 @@ export interface IBokunBookingProductDetails {
   policyTypeEnum: string;
 }*/
 
-
-
 export enum EBokunPersonCategory {
   ADULT = 'ADULT',
   CHILD = 'CHILD',
@@ -619,6 +617,7 @@ export interface IBokunBookingPricingCategoryBooking {
   extras: any[];
   answers: any[];
   flags: any[];
+  // ticketCategory: "ADULT" | "INFANT" | "CHILD" | "SENIOR" | "YOUTH" | string;
   ticketCategory: EBokunPersonCategory
 }
 /*interface IBokunBookingPricingCategoryBooking {
@@ -673,6 +672,24 @@ export interface IBokunBookingNote {
 }*/
 
 
+export interface IBokunDerivedImage {
+  name: 'thumbnail' | 'preview' | 'large';
+  url: string;
+  cleanUrl: string;
+}
+
+export interface IBokunImage {
+  id: number;
+  originalUrl: string;
+  description: string | null;
+  alternateText: string | null;
+  height: number | null;
+  width: number | null;
+  fileName: string;
+  flags: string[];
+  derived: IBokunDerivedImage[];
+}
+
 export interface IBokunBookingActivity {
   id: number;
   externalId: string | null;
@@ -705,8 +722,8 @@ export interface IBokunBookingActivity {
   customFields: any[];
   tagGroups: any[];
   categories: any[];
-  keyPhoto: any | null;
-  photos: any[];
+  keyPhoto: IBokunBookingKeyPhoto;
+  photos: IBokunImage[];
   videos: any[];
   vendor: IBokunBookingVendor;
   boxedVendor: any | null;
@@ -938,7 +955,7 @@ export interface IBokunBookingDisplaySettings {
 export interface IBookedPricingCategory {
   id: number;
   title: string;
-  ticketCategory: string | null;
+  ticketCategory: EBokunPersonCategory;
   occupancy: number;
   groupSize: number;
   ageQualified: boolean;

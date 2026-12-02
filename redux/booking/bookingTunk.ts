@@ -20,7 +20,7 @@ export const fetchLivePrice = createAsyncThunk<
       // (Ensure these fields match your slice structure)
       const payload = {
         tourId: booking.tour?.id,
-        startDate: booking.filters.selectedDates.length > 0 ? booking.filters.selectedDates[0] : "",
+        startDate: booking.filters.selectedDates && booking.filters.selectedDates.length > 0 ? booking.filters.selectedDates[0] : "",
         participants: booking.filters.participantsCount,
         // slotId: booking.filters.timeSlot,
         rateId: booking.activeTimeSlot?.defaultRateId,

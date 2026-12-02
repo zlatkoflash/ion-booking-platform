@@ -45,10 +45,16 @@ export default function BookingFormCartItems(
 
     const details = await ProcessTheCartToReservedBooking(
 
-      userAuth,
+      {
+        userAuth: userAuth,
+        cart_session_id: cart.cart_session_id,
+        locale: locale,
+        browserGuestId: browserGuestId as string
+      }
+      /*userAuth,
       cart.cart_session_id,
       locale,
-      browserGuestId as string
+      browserGuestId as string*/
 
     );
 

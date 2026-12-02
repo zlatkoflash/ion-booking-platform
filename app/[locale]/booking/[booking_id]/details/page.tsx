@@ -6,7 +6,7 @@ import PaymentFlowSectionDetails from "../checkout/PaymentFlowSectionDetails";
 import PaymentFlowSectionPayment from "../checkout/PaymentFlowSectionPayment";
 import IconText from "@/components/buttons/IconText";
 // import FormSelectedValues from "@/app/[locale]/booking/components/FormSelectedValues";
-import FormSectionChecksItems from "@/app/[locale]/tour/[slug]/FormSectionChecksItemst";
+import FormSectionChecksItems from "@/app/[locale]/tour-old/[slug]/FormSectionChecksItemst";
 import PaymentFlowSectionLabel from "../checkout/PaymentFlowSectionLabel";
 import { getApiData } from "@/utils/api";
 import BookingPendingCounter from "./BookingPendingCounter";

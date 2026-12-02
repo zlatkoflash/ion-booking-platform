@@ -1,24 +1,25 @@
 "use client";
 
 
-import IconText from "@/components/buttons/IconText";
+/*import IconText from "@/components/buttons/IconText";
 import CartItemsLines from "@/components/typography/CartItemsLines";
 import SmallDescriptionForTheTour from "@/app/[locale]/tour/[slug]/SmallDescriptionForTheTour";
 import EditButtonsForTour from "@/app/[locale]/booking/components/EditButtonsForTour";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+*/
 import { IBookedItems, IBookingTimeActivitySlot } from "@/utils/interface-booking";
 import { IBookedOrderPrice, IBookingParticipants, ISingleActivityPrice, setActiveTimeSlot, setFilterParticipantsCount, setPrice } from "@/redux/booking/bookingSlice";
-import { updateUrlParam } from "@/utils/navigation";
+/*import { updateUrlParam } from "@/utils/navigation";
 import { getApiData } from "@/utils/api";
 import { useEffect, useState } from "react";
-import { slotDateTimeToSupabaseTimeZone00 } from "@/utils/dates-times";
+import { slotDateTimeToSupabaseTimeZone00 } from "@/utils/dates-times";*/
 import { EBookingStatus, IDBBookingDetails, IDBTourIncludeDetails } from "@/utils/interface-database";
-import { getArrayOfParticipantsForUpdateTheBooking } from "@/utils/booking-client";
-import ZIcon from "@/components/icons/ZIcon";
-import { useTranslations } from "next-intl";
-import BookedProductItem from "../../tour/[slug]/BookedProductItem";
+// import { getArrayOfParticipantsForUpdateTheBooking } from "@/utils/booking-client";
+// import ZIcon from "@/components/icons/ZIcon";
+// import { useTranslations } from "next-intl";
+import BookedProductItem from "../../tour-old/[slug]/BookedProductItem";
 import { useSearchParams } from "next/navigation";
-import BookingTotalPanel from "../../tour/[slug]/BookingTotalPanel";
+import BookingTotalPanel from "../../tour-old/[slug]/BookingTotalPanel";
 
 
 export interface IBookedProductDetails {

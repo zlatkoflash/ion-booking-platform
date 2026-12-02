@@ -6,12 +6,16 @@ import Title from "../typography/Title";
 import ButtonDefault from "../buttons/ButtonDefault";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { logoutAction } from "@/redux/auth/authThunks";
+import { IconButton } from "@/components-tailwind/icons";
+import { Button } from "@/components-tailwind/shared";
 
 
 
 
 export default function LogoutTimer() {
-  const [modalIsOpened, setModalIsOpened] = useState(false);
+  const [modalIsOpened, setModalIsOpened] = 
+    useState(false);  
+    // useState(true);
   const SECONDS_TO_LOGOUT = 2 * 60; // 120 seconds for testing (change as needed)
   const [secondsRemaining, setSecondsRemaining] = useState(SECONDS_TO_LOGOUT);
 
@@ -159,10 +163,16 @@ export default function LogoutTimer() {
     return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
   };
 
+  const modalIsOpenedAndNotUserAuth = 
+    // true;
+   (modalIsOpened && !!userAuth);
+
   return (
     <>
-      <ModalCancelEdit
-        show={modalIsOpened && !!userAuth}
+      
+      {
+        /*<ModalCancelEdit
+        show={show}
         handleClose={handleStayLoggedIn}
         illustration_type="coffee"
         title=""
@@ -191,7 +201,73 @@ export default function LogoutTimer() {
             />
           </>
         }
-      />
+      />*/
+      }
+
+      <div id="modal-auth" aria-hidden={!modalIsOpenedAndNotUserAuth} style={{
+        position: 'fixed', inset: 0, zIndex: 80, pointerEvents: modalIsOpened && !!userAuth ? 'auto' : 'none',
+      }}>
+        <div onClick={() => { }} style={{
+          position: 'absolute', inset: 0, background: 'rgba(10,37,71,.45)',
+          opacity: modalIsOpened ? 1 : 0, transition: 'opacity .3s', backdropFilter: modalIsOpened ? 'blur(3px)' : 'none',
+        }} />
+        <div className="wit-sheet" 
+        // ref={panelRef} 
+        style={{
+          position: 'absolute', left: 0, right: 0, bottom: modalIsOpened ? '50%' : "0px",
+          // maxHeight: '88%', 
+          maxHeight: '100%',
+          display: 'flex', flexDirection: 'column', background: 'var(--color-surface)',
+          borderRadius: '24px',
+          boxShadow: 'var(--shadow-xl)',
+          transform: modalIsOpened ? 'translateY(50%)' : 'translateY(110%)', transition: 'transform .34s cubic-bezier(.22,1,.36,1)',
+        }}>
+
+              <div style={{ flex: 'none', padding: '12px 20px 0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                  <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--wit-navy-800)', margin: 0 }}>
+                    Your session is expiring
+                  </h3>
+                  <IconButton icon="x" label="Close" size="sm" variant="ghost" onClick={handleStayLoggedIn} />
+                </div>
+              </div>
+
+              <div onKeyDown={e => { }} style={{ overflowY: 'auto', overflowX: 'hidden', padding: '0 20px 20px', scrollbarWidth: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <p style={{ lineHeight: 1.5, color: 'var(--color-text-subtle)', margin: 0, marginTop: 8 }}>For your security, you'll be logged out in {formatTime(secondsRemaining)} due to inactivity. Would you like to stay?</p>                
+              </div>
+
+              <div
+                className="flex flex-col sm:grid sm:grid-cols-2 gap-4 border-t border-[var(--color-border)]"
+                style={{
+                  flex: 'none',
+                  padding: '10px 20px calc(20px + env(safe-area-inset-bottom))',
+                }}
+              >
+                <Button
+                  variant="accent"
+                  size="lg"
+                  fullWidth
+                  rightIcon="arrow-right"
+                  type="button"
+                  onClick={handleStayLoggedIn}
+                >
+                  Yes, keep me logged in
+                </Button>
+                <Button
+                  variant="accent"
+                  size="lg"
+                  fullWidth
+                  rightIcon="arrow-right"
+                  type="button"
+                  onClick={handleManualLogout}
+                >
+                  Log out now
+                </Button>
+              </div>
+
+        </div>
+      </div>
+
     </>
   );
 }

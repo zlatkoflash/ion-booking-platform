@@ -1,7 +1,11 @@
 "use client";
 
-import ButtonDefault from "@/components/buttons/ButtonDefault";
+import { Button } from "@/components-tailwind/shared";
+// import ButtonDefault from "@/components/buttons/ButtonDefault";
+import { useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
+import { getReservedBookingDetails } from "@/utils/booking-client";
+import { useLocale } from "next-intl";
 
 export default function BtnsBooking() {
   return <>
@@ -10,6 +14,7 @@ export default function BtnsBooking() {
     <BtnGetBookingSummary />
     <BtnAbortReservedBooking />
     <BtnCancelTheBooking />
+    <BtnGetReservedBookingDetails />
   </>
 }
 
@@ -28,9 +33,11 @@ function BtnFetchBooking() {
   }
 
   return <>
-    <ButtonDefault label={`Fetch Booking ${bookingId}`} onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >
+      Fetch Booking {bookingId}
+    </Button>
   </>
 }
 
@@ -47,9 +54,11 @@ function BtnFetchBookeActivityInfo() {
   }
 
   return <>
-    <ButtonDefault label={`Fetch Booked Activity ${bookingId}`} onClick={() => {
+    <Button onClick={() => {
       action();
-    }} />
+    }} >
+      Fetch Booked Activity {bookingId}
+    </Button>
   </>
 }
 
@@ -68,9 +77,11 @@ function BtnGetBookingSummary() {
 
   return <>
     <div>
-      <ButtonDefault className="d-flex w-100" label={`Get Booking Summary ${bookingId}`} onClick={() => {
+      <Button className="d-flex w-100" onClick={() => {
         action();
-      }} />
+      }}>
+        Get Booking Summary {bookingId}
+      </Button>
       <small>It is returning some encrypted text it is some file</small>
     </div>
   </>
@@ -90,9 +101,11 @@ function BtnAbortReservedBooking() {
 
   return <>
     <div>
-      <ButtonDefault className="d-flex w-100" label={`Abort Reserved Booking ${bookingId}`} onClick={() => {
+      <Button className="d-flex w-100" onClick={() => {
         action();
-      }} />
+      }} >
+        Abort Reserved Booking {bookingId}
+      </Button>
     </div>
   </>
 }
@@ -110,9 +123,41 @@ function BtnCancelTheBooking() {
 
   return <>
     <div>
-      <ButtonDefault className="d-flex w-100" label={`Cancel The Booking ${bookingId}`} onClick={() => {
+      <Button className="d-flex w-100" onClick={() => {
         action();
-      }} />
+      }} >
+        Cancel The Booking {bookingId}
+      </Button>
+    </div>
+  </>
+}
+
+
+function BtnGetReservedBookingDetails() {
+
+  const auth = useAppSelector((state) => state.auth);
+  const locale = useLocale();
+  // const 
+
+  const bookingId = "4e424a4e-e9b2-4da0-9157-704dc330a683";
+
+  const action = async () => {
+    const details = await getReservedBookingDetails({
+      userAuth: auth.user,
+      booking_id: bookingId,
+      locale: locale,
+      browserGuestId: auth.browser_user_id || ""
+    });
+    console.log("details booking: ", details);
+  }
+
+  return <>
+    <div>
+      <Button className="d-flex w-100" onClick={() => {
+        action();
+      }} >
+        Get Reserved Booking Details {bookingId}
+      </Button>
     </div>
   </>
 }
