@@ -7,7 +7,7 @@ import LogoImage from '../../assets/images/logo-for-auth.png';
 import { setSearchActivitiesOpen } from "@/redux/booking/bookingSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setShowModalAuth } from "@/redux/auth/authSlice";
-import { usePathname, useRouter } from "@/translations-engine/routing";
+import { Link, usePathname, useRouter } from "@/translations-engine/routing";
 import { logoutAction } from "@/redux/auth/authThunks";
 
 export default function SiteHeader({
@@ -60,10 +60,13 @@ export default function SiteHeader({
 
             const activePathName = link.split("?")[0];
 
-            return <button key={id} aria-current={active === activePathName ? 'page' : undefined} onClick={() => {
+            /*return <button key={id} aria-current={active === activePathName ? 'page' : undefined} onClick={() => {
               // onGo(id)
               router.push!(link)
-            }} className={cx('cursor-pointer rounded-pill border-0 px-3.5 py-2 text-[14px] font-bold transition-colors hover:bg-slate-100', active === activePathName ? 'bg-navy-50 text-navy-700' : 'bg-transparent text-navy-800')}>{label}</button>;
+            }} className={cx('cursor-pointer rounded-pill border-0 px-3.5 py-2 text-[14px] font-bold transition-colors hover:bg-slate-100', active === activePathName ? 'bg-navy-50 text-navy-700' : 'bg-transparent text-navy-800')}>{label}</button>;*/
+             return <Link key={id} href={link} className={cx('cursor-pointer rounded-pill border-0 px-3.5 py-2 text-[14px] font-bold transition-colors hover:bg-slate-100', active === activePathName ? 'bg-navy-50 text-navy-700' : 'bg-transparent text-navy-800')}>
+              {label}
+             </Link>
           })}
         </nav>
         <button onClick={onSearch} className="ml-auto flex h-11 w-[300px] xl:w-[360px] cursor-pointer items-center gap-2.5 rounded-pill border border-slate-300 bg-slate-50 px-4 text-left shadow-xs hover:border-slate-400">
