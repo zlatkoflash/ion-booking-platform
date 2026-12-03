@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Button, Eyebrow, railProps, railStyle, SectionHead, SwipeTourCard } from "../shared";
 import { WIT_DATA } from "@/utils/template-demo-data";
-import { useRouter } from "@/translations-engine/routing";
+import { Link, useRouter } from "@/translations-engine/routing";
 import { Fragment } from "react/jsx-runtime";
 import { Icon } from "../icons";
 import { ITourThumbnail } from "@/utils/interface-frontend";
@@ -410,7 +410,10 @@ function TourRow({ t, wished, onWishlist, onOpen, city }: {
   const rowTitle = city ? (t.shortTitle || t.title).replace(new RegExp('^' + city + '\\s*[:,\u2013\u2014-]\\s*'), '') : (t.shortTitle || t.title);
   return (
     <div className="explore-more-cell" style={{ position: 'relative' }}>
-      <button onClick={onOpen} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', padding: 11, background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xs)', cursor: 'pointer', textAlign: 'left' }}>
+      <Link 
+        href={`/tour/${t.id}`}
+        // onClick={onOpen} 
+        style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', padding: 11, background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xs)', cursor: 'pointer', textAlign: 'left' }}>
         <div style={{ width: 104, height: 104, flex: 'none', borderRadius: 'var(--radius-md)', background: `url(${t.image}) center/cover` }} />
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4, paddingRight: 22 }}>
           <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--wit-navy-800)', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{rowTitle}</span>
@@ -418,7 +421,7 @@ function TourRow({ t, wished, onWishlist, onOpen, city }: {
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', rowGap: 2 }}>
             <span style={{ fontSize: 14.5, fontWeight: 800, color: 'var(--wit-navy-800)' }}>From {
               // window.WIT_DATA.CUR ? window.WIT_DATA.CUR.fmt(t.price, 0) : '€' + t.price
-              '€' + '669.00'
+              '€' + Number(t.price).toFixed(2)
             }</span>
             {
 
@@ -432,7 +435,7 @@ function TourRow({ t, wished, onWishlist, onOpen, city }: {
           </span>
         </span>
         <Icon name="chevron-right" size={16} color="var(--wit-gray-400)" style={{ flex: 'none' }} />
-      </button>
+      </Link>
       {onWishlist && (
         <button aria-label={wished ? 'Remove from saved' : 'Save walk'} aria-pressed={!!wished} onClick={(e) => { e.stopPropagation(); onWishlist(); }} style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: '50%', border: '1px solid var(--color-border)', background: 'rgba(255,255,255,.9)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
           <Icon name="heart" size={15} color={wished ? 'var(--wit-coral, #e2564d)' : 'var(--wit-navy-600)'} fill={wished ? 'var(--wit-coral, #e2564d)' : 'none'} />

@@ -478,7 +478,11 @@ export default function ConfirmationButtons(
                 {
                   (()=>{
                     if(checkout.existingPaymentMethod.details?.type==="card"){
-                      return `${checkout.existingPaymentMethod.details?.card.brand.toUpperCase()} •••• ${checkout.existingPaymentMethod.details?.card.last4} - Express checkout`
+                      return <span>
+                        <span className="hidden md:inline">{
+                        `${checkout.existingPaymentMethod.details?.card.brand.toUpperCase()}`
+                        }</span>
+                        <span>{` •••• ${checkout.existingPaymentMethod.details?.card.last4} - Express checkout`}</span></span>
                     }
                     return `Express checkout`
                   })()

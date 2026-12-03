@@ -50,10 +50,10 @@ export default function SiteHeader({
     <header className={cx('hidden lg:block flex-none z-chrome border-b', transparent ? 'border-transparent bg-transparent' : 'border-slate-200 bg-white/90 backdrop-blur-md')}>
       <Container className="flex h-[72px] items-center gap-6">
 
-        <button onClick={() => {
+        <Link href="/" onClick={() => {
           // onGo('home')
-          router.push('/')
-        }} aria-label="Walks in Town — home" className="flex-none cursor-pointer border-0 bg-transparent p-0"><img src={logoSrc} alt="Walks in Town" className="block h-11" /></button>
+          // router.push('/')
+        }} aria-label="Walks in Town — home" className="flex-none cursor-pointer border-0 bg-transparent p-0"><img src={logoSrc} alt="Walks in Town" className="block h-11" /></Link>
 
         <nav aria-label="Main" className="flex items-center gap-1">
           {NAV.map(([id, label, link]) => {

@@ -20,7 +20,7 @@ import { IBookingTypeDetails, EBookingTypeKind } from "@/utils/interface-databas
 import { zconfig } from "@/config/config";
 import { IBokunBookingRate, IBokunBookingStartTime } from "@/utils/interface-bokun";
 import { updateUrlParam } from "@/utils/navigation";
-import { IBookingParticipants, setPanelSelectingTime, setPopupAfterAddingActivityToCart } from "@/redux/booking/bookingSlice";
+import { IBookingParticipants, ICartBooking, IPanelSelectingTime, setPanelSelectingTime, setPopupAfterAddingActivityToCart } from "@/redux/booking/bookingSlice";
 import { getPrice } from "@/redux/booking/bookingUtils";
 import { AddActivityToCart, UpdateCartItem } from "@/utils/cart";
 import { useLocale } from "next-intl";
@@ -84,6 +84,36 @@ function StepLabel({ children, hint, sref, style }:{
   );
 }
 
+const addActivityToCartDetails = async (
+  {
+    payload
+  }:{
+    payload: {
+      panelSelectingTime: IPanelSelectingTime;
+      tour: ITourThumbnail;
+      cart: ICartBooking;
+      browserGuestId: string;
+      locale: string;
+    }
+  }
+)=>{
+
+  console.log("payload::::", payload);
+
+    const details = await AddActivityToCart(payload.cart.cart_session_id, {
+      startTimeId: payload.panelSelectingTime.selectedTime || 0,
+      tour_id: payload.tour.id_db,
+      participantsCount: payload.panelSelectingTime.participants,
+      date_start: payload.panelSelectingTime.date,
+      rateId: payload.panelSelectingTime.selectedRateId || 0,
+      booking_type: payload.panelSelectingTime.selectedType,
+      // booking_type_details: panelSelectingTime.bookingTypes.find((bt:IBookingTypeDetails) => bt.id === panelSelectingTime.selectedType) as IBookingTypeDetails,
+      browserGuestId: payload.browserGuestId || "",
+      locale: payload.locale
+    });
+    return details;
+  }
+
 /* ---------- availability sheet ----------
    Order matters: date → language (auto-detected, filters the options) →
    experience (each option carries its OWN departure times — VIP may run 10:30
@@ -94,7 +124,7 @@ function StepLabel({ children, hint, sref, style }:{
    + Add to cart (secondary); pay-later is supporting text only. `editing` =
    re-picking a cart line (single primary: update & return to cart). */
 function AvailabilityPicker({ 
-  open = true, 
+  // open = true, 
   // bookingTypes,
   // selectedType,
   // rates,
@@ -107,7 +137,7 @@ function AvailabilityPicker({
   // selectedDate,
   // selectedTime
 }:{
-  open?: boolean;
+  // open?: boolean;
   // inline?: boolean;
   tour: ITourThumbnail;
   onClose?: () => void;
@@ -242,7 +272,10 @@ function AvailabilityPicker({
 
   /* init on open (sheet) or on mount (inline desktop panel) */
   useEffect(() => {
-    if (open || inline) {
+    if (
+      // open 
+      panelSelectingTime.panelMobileOpened
+      || inline) {
       const dl = detectLang();
       // setDayIdx(0); 
       // setSlotTime(null); 
@@ -469,7 +502,7 @@ function AvailabilityPicker({
   const cart = useAppSelector((state) => state.booking.cart);
   const [loadingAddingActivityOnCart, set_loadingAddingActivityOnCart] = useState(false);
   const [errorMessageWhileAddingActivityToCart, set_errorMessageWhileAddingActivityToCart] = useState<string | null>(null);
-  const addActivityToCartDetails = async ()=>{
+  /*const addActivityToCartDetails = async ()=>{
     const details = await AddActivityToCart(cart.cart_session_id, {
       startTimeId: panelSelectingTime.selectedTime || 0,
       tour_id: tour.id_db,
@@ -482,12 +515,20 @@ function AvailabilityPicker({
       locale: locale
     });
     return details;
-  }
+  }*/
   const addActivityToCart = async ()=>{
     set_loadingAddingActivityOnCart(true)
     set_errorMessageWhileAddingActivityToCart(null)
 
-    const details = await addActivityToCartDetails();
+    const details = await addActivityToCartDetails({
+      payload: {
+        panelSelectingTime,
+        tour,
+        cart,
+        browserGuestId: browserGuestId || "",
+        locale
+      }
+    });
 
     console.log("details::::", details);
 
@@ -578,7 +619,15 @@ function AvailabilityPicker({
       error: null
     }));
     // const activityAddingDetails = await addActivityToCart();
-    const details = await addActivityToCartDetails();
+    const details = await addActivityToCartDetails({
+      payload: {
+        panelSelectingTime,
+        tour,
+        cart,
+        browserGuestId: browserGuestId || "",
+        locale
+      }
+    });
     if(!details.ok){
       dispatch(setReserving30min({
         error: details.message || 'Failed to add activity to cart',
@@ -970,7 +1019,13 @@ function AvailabilityPicker({
   );
   if (inline) return <Fragment>{body}<div className="mt-2 border-t border-slate-200 pt-3">{footer}</div></Fragment>;
   return (
-    <BookingSheet open={open} onClose={onClose} title={editing ? 'Change date, time & guests' : 'Date, time & guests'} sub="Pick a date and language, choose your group and departure time." sheetRef={panelRef} bodyRef={bodyRef} footer={footer}>{body}</BookingSheet>
+    <BookingSheet 
+      // open={open}
+      open={panelSelectingTime.panelMobileOpened}
+      // open={true} 
+      onClose={()=>{
+        dispatch(setPanelSelectingTime({ panelMobileOpened: false }))
+      }} title={editing ? 'Change date, time & guests' : 'Date, time & guests'} sub="Pick a date and language, choose your group and departure time." sheetRef={panelRef} bodyRef={bodyRef} footer={footer}>{body}</BookingSheet>
   );
 }
 
@@ -1296,6 +1351,16 @@ function TourDetail({
   const statsApp = useAppSelector(state=>state.userStats)
   const statsTour = useAppSelector(state=>state.tour)
   const userStats = useAppSelector(state=>state.userStats)
+  const auth = useAppSelector(state=>state.auth)
+  const reserving30min = useAppSelector(state=>state.checkout.reserving30min);
+
+  const cart = useAppSelector((state) => state.booking.cart);
+  const browserGuestId = useAppSelector((state) => state.auth.browser_user_id);
+
+  const panelSelectingTime = useAppSelector((state) => state.booking.manageBooking.panelSelectingTime);
+
+  const locale = useLocale();
+
   const dispatch = useAppDispatch()
   const router = useRouter()
   // statsApp.
@@ -1311,7 +1376,7 @@ function TourDetail({
   // const [saved, setSaved] = useState(() => !!(W && W.has(t.id)));
   const [saved, setSaved] = useState(tour.wished);
   // useEffect(() => (W ? W.subscribe(() => setSaved(W.has(t.id))) : undefined), [t.id]);
-  const [avail, setAvail] = useState(!!openAvail);
+  // const [avail, setAvail] = useState(!!openAvail);
   /* next departure for the sticky bar — same slot engine as the booking sheet */
   const nextAvail = useMemo(() => {
     try {
@@ -1367,49 +1432,6 @@ function TourDetail({
     // try { return !!(window.WIT_CART && window.WIT_CART.hadRecentBooking()); } catch (e) { return false; } 
     return false;
   }, []);
-  /* one curated complement for the added-to-cart popup — never something already charted */
-  /*const pairTour = useMemo(() => {
-    if (!D.pairFor) return null;
-    const inCart = window.WIT_CART ? window.WIT_CART.all().map(i => i.tourId) : [];
-    return D.pairFor(t.id, inCart);
-    return null;
-  }, [t.id, added]);*/
-  const handleConfirm = (booking: any, mode: string) => {
-    // window.WIT_TRACK && window.WIT_TRACK('availability_confirm', { tour: t.title, date: booking.dateLabel, time: booking.time, party: booking.party, lang: booking.lang, option: booking.option, mode });
-    /* setAvail(false);
-    if (mode === 'edit' && editUid && window.WIT_CART) {
-      // re-picked a cart line: swap it in place, back to the cart
-      window.WIT_CART.replace(editUid, booking);
-      onCart && onCart();
-      return;
-    }
-    if (mode === 'checkout') {
-      // Direct checkout NEVER abandons an existing cart — the new walk joins
-         the order and the traveller pays for everything they charted.
-      if (window.WIT_CART && window.WIT_CART.count() > 0) {
-        window.WIT_CART.add(booking);
-        (onCheckoutCart || onBook)(window.WIT_CART.all());
-      } else {
-        onBook(booking);
-      }
-      return;
-    }
-    if (!window.WIT_CART) { onBook(booking); return; }
-    window.WIT_CART.add(booking);
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { setAdded(booking); return; }
-    const to = cartBtnRef.current && cartBtnRef.current.getBoundingClientRect();
-    const vw = window.innerWidth, vh = window.innerHeight;
-    setFly({
-      img: booking.image,
-      from: { x: vw / 2 - 34, y: vh - 190 },
-      to: to ? { x: to.left + to.width / 2 - 34, y: to.top + to.height / 2 - 34 } : { x: vw - 92, y: 26 },
-      go: false,
-    });
-    requestAnimationFrame(() => requestAnimationFrame(() => setFly(f => (f ? { ...f, go: true } : f))));
-    setTimeout(() => { setBump(true); setTimeout(() => setBump(false), 320); }, 600);
-    setTimeout(() => { setFly(null); setAdded(booking); }, 800);*/
-  };
   const goReviews = () => {
     /*window.WIT_TRACK && window.WIT_TRACK('reviews_jump', { tour: t.title });
     const c = scRef.current, el = reviewsRef.current;
@@ -1453,7 +1475,7 @@ function TourDetail({
   // const editing = 
   
   const picker = <AvailabilityPicker 
-    open={avail} 
+    // open={avail} 
     // bookingTypes={bookingTypes}
     // selectedType={selectedType}
     // rates={rates}
@@ -1466,7 +1488,69 @@ function TourDetail({
     tour={t} 
     onClose={() => { 
     // window.WIT_TRACK && window.WIT_TRACK('availability_close', { tour: t.title }); setAvail(false); 
-  }} onConfirm={handleConfirm} />;
+  }} onConfirm={()=>{
+    // handleConfirm
+  }} />;
+
+
+  
+  const reserveTheCart30minDo = async () => {
+    // TODO: Implement reservation logic
+    dispatch(setReserving30min({
+      loading: true,
+      error: null
+    }));
+
+    const details = await ProcessTheCartToReservedBooking(
+      {
+        userAuth: auth.user,
+        browserGuestId: auth.browser_user_id || "",
+        cart_session_id: cart.cart_session_id || "",
+        locale: locale
+      }
+    );
+
+    if(!details.ok){
+      dispatch(setReserving30min({
+        error: details.message
+      }));
+      dispatch(setReserving30min({
+        loading: false,
+        // error: null
+      }));
+    }
+    else{
+      router.push(`/checkout?bid=${details.booking.id}`);
+    }
+
+  }
+
+  
+  const AddItemToCartAndProceedToCheckout = async ()=>{
+    dispatch(setReserving30min({
+      loading: true,
+      error: null
+    }));
+    // const activityAddingDetails = await addActivityToCart();
+    const details = await addActivityToCartDetails({
+      payload: {
+        panelSelectingTime,
+        tour,
+        cart,
+        browserGuestId: browserGuestId || "",
+        locale
+      }
+    });
+    if(!details.ok){
+      dispatch(setReserving30min({
+        error: details.message || 'Failed to add activity to cart',
+        loading: false
+      }));
+    }
+    else{
+      const reserveTheCart30minDoResult = await reserveTheCart30minDo();
+    }
+  }
 
 
 
@@ -1702,6 +1786,8 @@ function TourDetail({
       </div>
       {/* mobile sticky booking bar — ONE primary action; pay-later is supporting text. The policyNote slot renders above the price row when a venue-driven exception applies (empty on standard-policy walks) */}
       <BookingBar 
+        loading={reserving30min.loading}
+        errorMessage={reserving30min.error}
         price={priceStr} 
         priceSuffix={
           // window.WIT_T('pp')
@@ -1716,6 +1802,8 @@ function TourDetail({
           'Book now'
         } onBook={() => { 
           // window.WIT_TRACK && window.WIT_TRACK('availability_open', { src: 'bar', tour: t.title }); setAvail(true); 
+          // AddItemToCartAndProceedToCheckout()
+          dispatch(setPanelSelectingTime({ panelMobileOpened: true }))
         }}
         sub={nextAvail ? <span style={{ color: 'var(--wit-success-text)', fontWeight: 700 }}>Next: {nextAvail}</span> : `Free cancellation up to ${cancelHrs}h before`}
         support={`Free ${cancelHrs}h cancellation · Reserve now, pay later at checkout`} />
@@ -1850,7 +1938,9 @@ export default function TourDetailWrap({tour, bookingTypes, rates, times, select
       // times={times}
       // selectedTime={selectedTime}
       
-      onBack={() => {}} onBook={() => {}} onHelp={() => {}} openAvail={false} 
+      onBack={() => {
+        router.back()
+      }} onBook={() => {}} onHelp={() => {}} openAvail={false} 
       onCart={() => {
         router.push(`/cart`)
       }} 

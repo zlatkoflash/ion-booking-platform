@@ -112,7 +112,7 @@ export default function ConfirmationContent() {
       return `${checkout.existingPaymentMethod?.details?.type.toUpperCase()} - ${checkout.existingPaymentMethod?.details?.card.brand.toUpperCase() || ""} ${checkout.existingPaymentMethod?.details?.card?.last4 || ""}`;
     }
     else if(checkout.existingPaymentMethod?.details?.type === "paypal") {
-      return `${checkout.existingPaymentMethod?.details?.type.toUpperCase()} - ${checkout.existingPaymentMethod?.details?.paypal?.payer_email || ""}`;
+      return `${checkout.existingPaymentMethod?.details?.type.toUpperCase()} - ${checkout.existingPaymentMethod?.details?.paypal?.payer_email.split("@").join(" @ ") || ""}`;
     }
     return "Credit Card";
   })();
@@ -383,6 +383,7 @@ export default function ConfirmationContent() {
                     <Button
                       key={`button-ticket-${index}`}
                       data-button="download-voucher"
+                      className=""
                       variant="accent"
                       size="sm"
                       fullWidth
@@ -400,7 +401,7 @@ export default function ConfirmationContent() {
                         );
                       }}
                     >
-                      Download voucher -{" "}
+                      <span className="hidden md:inline">Download voucher -{" "}</span>
                       {item.booking.confirmation_code_product}
                     </Button>
                   );

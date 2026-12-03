@@ -6,7 +6,29 @@ import { IBokunBookingStartTime, IBokunCart } from "@/utils/interface-bokun";
 import { IBooking, ICartFrontend, IFrontendAvailabilitySlot, IFrontendRate, IFrontendRateWithPrices, ITourThumbnail } from "@/utils/interface-frontend";
 
 
+export interface IPanelSelectingTime {
+      date:string;
+      rate: IFrontendRate | null;
+      time: number;
+      times: IBokunBookingStartTime[];
+      // selectedDate: string;
+      selectedTime: number | null;
+      // option: EBookingTypeKind;
+      bookingTypes: IBookingTypeDetails[];
+      selectedType: EBookingTypeKind;
+      rates: IFrontendRate[];
+      selectedRateId: number | null;
+      prices: IFrontendRateWithPrices[];
+      /*price: IFrontendRateWithPrices | null;
+      priceAdult: number;
+      priceChild: number;
+      priceInfant: number;*/
+      participants: IBookingParticipants;
+      availableTimes: IFrontendAvailabilitySlot[];
+      booking_id_for_editing: string | null;
 
+      panelMobileOpened: boolean;
+    };
 export interface IBookedOrderPrice {
 
   loading: boolean;
@@ -62,6 +84,13 @@ export interface ISearchFilters {
   timeSlot?: string | number;
 }
 
+export interface ICartBooking{
+  cart_session_id: string;
+  cart_session_id_single_product_check_price: string;
+  cartDetails: IBokunCart | null; // bokun cart details
+  details: ICartFrontend | null; // frontend cart details
+}
+
 interface IBookingSlice {
 
   tour: IDBTourIncludeDetails | null,
@@ -88,12 +117,7 @@ interface IBookingSlice {
   booked_product: IDBBookingDetails | null;
 
 
-  cart: {
-    cart_session_id: string;
-    cart_session_id_single_product_check_price: string;
-    cartDetails: IBokunCart | null; // bokun cart details
-    details: ICartFrontend | null; // frontend cart details
-  },
+  cart: ICartBooking,
 
   voucher: {
     showPopup: boolean;
@@ -114,27 +138,7 @@ interface IBookingSlice {
     saved: "cancelled" | "moved" | "party" | "error-cancelling" | null;
     cancelled_bookings_ids: string[];
 
-    panelSelectingTime:{
-      date:string;
-      rate: IFrontendRate | null;
-      time: number;
-      times: IBokunBookingStartTime[];
-      // selectedDate: string;
-      selectedTime: number | null;
-      // option: EBookingTypeKind;
-      bookingTypes: IBookingTypeDetails[];
-      selectedType: EBookingTypeKind;
-      rates: IFrontendRate[];
-      selectedRateId: number | null;
-      prices: IFrontendRateWithPrices[];
-      /*price: IFrontendRateWithPrices | null;
-      priceAdult: number;
-      priceChild: number;
-      priceInfant: number;*/
-      participants: IBookingParticipants;
-      availableTimes: IFrontendAvailabilitySlot[];
-      booking_id_for_editing: string | null;
-    }
+    panelSelectingTime:IPanelSelectingTime;
 
     popupAfterAddingActivityToCart: {
       open: boolean;
@@ -294,7 +298,8 @@ export const initialState: IBookingSlice = {
         children: 0,
         infants: 0
       },
-      booking_id_for_editing: null
+      booking_id_for_editing: null,
+      panelMobileOpened: false
     },
 
     popupAfterAddingActivityToCart: {
@@ -547,6 +552,7 @@ export const bookingSlice = createSlice({
         availableTimes?: IFrontendAvailabilitySlot[];
         date?: string;
         booking_id_for_editing?: string | null;
+        panelMobileOpened?: boolean;
       }
     }) => {
 
@@ -619,6 +625,10 @@ export const bookingSlice = createSlice({
 
       if (action.payload.booking_id_for_editing !== undefined) {
         state.manageBooking.panelSelectingTime.booking_id_for_editing = action.payload.booking_id_for_editing;
+      }
+      
+      if (action.payload.panelMobileOpened !== undefined) {
+        state.manageBooking.panelSelectingTime.panelMobileOpened = action.payload.panelMobileOpened;
       }
 
 

@@ -47,6 +47,10 @@ export async function AddActivityToCart(
   message: string,
   pair: ITourThumbnail
 }> {
+
+  console.log("payload::::", payload);
+  console.log("cart_session_id::::", cart_session_id);
+
   const result = await getApiData<{
     ok: boolean,
     // detailsAddingToCartSC: IBokunCart,

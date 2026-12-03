@@ -230,7 +230,7 @@ export function useBP() {
 
   /* ---------- BookingBar — mobile sticky bottom bar. ONE primary action
      (Book now); pay-later is supporting text, never a second CTA. ---------- */
-  export function BookingBar({ price, priceSuffix, sub, support, policyNote, label, onBook }:{
+  export function BookingBar({ price, priceSuffix, sub, support, policyNote, label, onBook, loading, errorMessage }:{
     price: string;
     priceSuffix: string;
     sub: ReactNode;
@@ -238,6 +238,8 @@ export function useBP() {
     policyNote: string;
     label: string;
     onBook: () => void;
+    loading?: boolean;
+    errorMessage?: string | null;
   }) {
     return (
       <div className="absolute inset-x-0 bottom-0 z-bar border-t border-slate-200 bg-white/92 backdrop-blur-lg shadow-[0_-8px_24px_rgba(14,35,60,.06)] lg:hidden" style={{ padding: '10px 16px calc(10px + env(safe-area-inset-bottom))' }}>
@@ -250,8 +252,14 @@ export function useBP() {
             } </span>{price}<span className="text-[12px] font-semibold text-slate-600"> {priceSuffix}</span></div>
             <div className="mt-0.5 truncate text-[11.5px] font-semibold text-slate-600">{sub}</div>
           </div>
-          <Button variant="accent" size="md" rightIcon="arrow-right" onClick={onBook}>{label}</Button>
+          <Button loading={loading}variant="accent" size="md" rightIcon="arrow-right" onClick={onBook}>{label}</Button>
+          
         </div>
+        {
+            errorMessage && (
+              <div className="text-[11px] font-semibold text-center text-red-600">{errorMessage}</div>
+            )
+          }
         {support && <div className="mt-1.5 text-center text-[11px] font-semibold text-slate-600">{support}</div>}
       </div>
     );
