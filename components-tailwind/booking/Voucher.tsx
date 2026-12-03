@@ -145,7 +145,7 @@ function VoucherRow({
               lineHeight: 1.45,
             }}
           >
-            {sub}
+            <span dangerouslySetInnerHTML={{ __html: sub }} />
           </div>
         )}
       </div>
