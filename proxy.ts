@@ -11,8 +11,8 @@ const intlMiddleware = createMiddleware(routing)
 export default async function proxy(request: NextRequest) {
   // 2. Let next-intl handle the routing/localization setup first
   const response = intlMiddleware(request)
-
-
+  // return response; // debugging
+  // return; // debugging
   // 3. Initialize the server-side Supabase client instance
   // Pass both request and response to allow token cookie syncing
   /*const supabase = await createServerSupabase()
@@ -20,14 +20,12 @@ export default async function proxy(request: NextRequest) {
   // 4. Safely refresh and retrieve the authenticated user session
   const { data: { user } } = await supabase.auth.getUser()
   const userAuth = user as ISupabaseUser | null*/
-  const userAuth = await getLoggedUser();
-  const userRole = userAuth?.user_metadata?.role;
 
   // console.log("Checking supabase user: ", userAuth);
 
   const pathname = request.nextUrl.pathname
 
-  console.log("proxy..... 1");
+  // console.log("proxy..... 1");
 
   // 5. Protected Path Evaluation
   // Since next-intl injects locale prefixes (e.g., /en/User/ManageMyBooking), 
@@ -53,6 +51,10 @@ export default async function proxy(request: NextRequest) {
 
   // 6. Auth Protection Logic Guard Rails
   if (isProtectedRoute) {
+
+    const userAuth = await getLoggedUser();
+    const userRole = userAuth?.user_metadata?.role;
+
     // Case A: Route is protected but no active session is loaded
     if (!userAuth) {
       return redirectToLogin()
