@@ -58,7 +58,7 @@ export default async function Page(
   // data.times[0].;
   // data.availabilities[0];
   // data.rates[0];
-  console.log("data::::", data);
+  // console.log("data::::", data);
 
   // data.availabilities[0].startTimeId
 

@@ -29,7 +29,7 @@ export const getApiData = async <T = any>(
     const cacheURL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/cache/${data.cacheFileName}`;
     const cacheRes = await fetch(cacheURL + '?rc=v4424');
     if (cacheRes.ok) {
-      console.log('Cache Hit:', data.cacheFileName);
+      // console.log('Cache Hit:', data.cacheFileName);
       return await cacheRes.json();
     }
   }
@@ -91,7 +91,7 @@ export const getApiData = async <T = any>(
     }
 
     // 6. Execution
-    console.log("targetRouteUrl:", targetRouteUrl);
+    // console.log("targetRouteUrl:", targetRouteUrl);
     const response = await fetch(targetRouteUrl, options);
 
     // Handle empty or non-json responses gracefully

@@ -329,6 +329,8 @@ export interface IDBBooking {
 
   booking_type: EBookingTypeKind;
   booking_type_details: IBookingTypeDetails;
+
+  cart_session_id: string | null;
 }
 
 export interface IDBBookingDetails extends IDBBooking {

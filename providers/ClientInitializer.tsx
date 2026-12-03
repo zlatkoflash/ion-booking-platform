@@ -3,6 +3,7 @@
 import { setAuthState, setBrowserUserId, setUserDB } from "@/redux/auth/authSlice";
 import { initialState, IUserStatsSlice, setStats } from "@/redux/auth/userStatsSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { getApiData } from "@/utils/api";
 import { getOrGenerateGuestId } from "@/utils/guest";
 import { ISupabaseUser } from "@/utils/interface-auth";
 import { IDBUser } from "@/utils/interface-database";
@@ -11,30 +12,64 @@ import { getLoggedUserDB } from "@/utils/supabaseServer";
 import { useEffect, useLayoutEffect } from "react";
 
 export default function ClientInitializer(
-  { children, initialUser, initialUserDB, initialStats }:
+  { children, initialUser, 
+    // initialUserDB, initialStats 
+  }:
     {
       children: React.ReactNode,
       initialUser: ISupabaseUser | null,
-      initialUserDB: IDBUser | null,
-      initialStats: IUserStatsSlice
+      // initialUserDB: IDBUser | null,
+      // initialStats: IUserStatsSlice
     }) {
   const dispatch = useAppDispatch();
   const supabase = createClient();
   // const authState = useAppSelector(state => state.auth);
+  const auth = useAppSelector(state => state.auth);
+  const cart = useAppSelector(state => state.booking.cart);
 
-  console.log("initialStats:::", initialStats);
+  // console.log("initialStats:::", initialStats);
+
+  const asyncLoadData = async () => {
+    const userStats = await getApiData<{
+      ok: boolean;
+      message: string;
+      stats: IUserStatsSlice;
+    }>(
+      "/booking-public/get-user-stats",
+      "POST",
+      {
+        cartSession: cart.cart_session_id
+      },
+      auth.user === null ? "not-authorize" : "authorize",
+      "application/json"
+    );
+    const userDB = await getLoggedUserDB()
+
+    dispatch(setStats(userStats.stats));
+    dispatch(setUserDB(userDB));
+
+  }
+
+  useEffect(() => {
+    asyncLoadData();
+  }, [auth.user, cart.cart_session_id]);
 
   // 1. Synchronous initialization (No flicker)
   useLayoutEffect(() => {
 
     // dispatch(setAuthState(initialUser)); // this is happening from layout.tsx
     dispatch(setBrowserUserId(getOrGenerateGuestId()));
-    dispatch(setStats(initialStats));
-    dispatch(setUserDB(initialUserDB));
+    /*dispatch(setStats(initialStats));
+    dispatch(setUserDB(initialUserDB));*/
 
     console.log("AuthInitializer useLayoutEffect completed");
 
-  }, [dispatch, initialUser, initialStats, initialUserDB]);
+
+
+  }, [
+    dispatch, initialUser, 
+    // initialStats, initialUserDB
+  ]);
 
   /*useEffect(() => {
     console.log("Use effect:::: initialStats::: ", initialStats);

@@ -9,6 +9,7 @@ import ButtonsForStripeTesting from "./actions-cart/ButtonsForStripeTesting";
 import BtnActivityFunctions from "./actions-cart/BtnActivityFunctions";
 import BtnShoppingCartGetContent from "./actions-cart/BtnShoppingCartGetContent";
 import BtnsProcessesFunctions from "./actions/BtnProcessesFunctions";
+import ActionsCronJobs from "./actions-cart/ActionsCronJobs";
 
 export default function BokunTestingCassesPage() {
   return <>
@@ -22,6 +23,19 @@ export default function BokunTestingCassesPage() {
         </Col>
       </Row>*/
       }
+      <Row>
+        <Col className="">
+
+          <h3>Cron jobs</h3>
+
+          <div className="p-5 d-flex align-items-center flex-wrap gap-2">
+
+            <ActionsCronJobs />
+          </div>
+
+
+        </Col>
+      </Row>
       <Row>
         <Col className="">
 

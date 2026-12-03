@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+/*export default async function RootLayout({
   children,
   params
 }: Readonly<{
@@ -74,6 +74,7 @@ export default async function RootLayout({
 }>) {
 
   // 1. Await the parameters to get the real, active URL token ('it', 'en', etc.)
+  // return <></>
 
   console.log("Layout init...");
   const { locale } = await params;
@@ -106,7 +107,7 @@ export default async function RootLayout({
     cartSession: cart_session_id
   }, authUser === null ? "not-authorize" : "authorize", "application/json");
 
-  // console.log("userStats:::", userStats);
+  console.log("userStats:::", userStats);
 
   // Build the exact initial state structure
   const preloadedState = {
@@ -132,7 +133,7 @@ export default async function RootLayout({
       ...userStats.stats
     }
     // You can initialize booking state here too if needed
-    // booking: { /* ... */ }
+    // booking: {  }
   };
 
   const key = authUser !== null ? `user-${authUser.id}` : `guest`;
@@ -191,8 +192,132 @@ export default async function RootLayout({
       </body>
     </html>
   );
+}*/
+
+
+
+
+export default async function RootLayout({
+  children,
+  params
+}: Readonly<{
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}>) {
+
+  // return <></>
+
+  const [
+    { locale },
+    messages,
+    authUser,
+    // authUserDB,
+    serverStatus,
+    cart_session_id,
+    cart_session_id_single_product_check_price
+  ] = await Promise.all([
+    params,
+    getMessages(),
+    getLoggedUser(),
+    // getLoggedUserDB(),
+    /**/
+    getApiData<{
+      ok: boolean;
+      message: string;
+    }>(
+      "/booking-public/health",
+      "POST",
+      {},
+      "not-authorize",
+      "application/json"
+    ),
+    getCartSessionId(),
+    getCartSessionId_single_product_check_price()
+  ]);
+
+  /*
+  const userStats = await getApiData<{
+    ok: boolean;
+    message: string;
+    stats: IUserStatsSlice;
+  }>(
+    "/booking-public/get-user-stats",
+    "POST",
+    {
+      cartSession: cart_session_id
+    },
+    authUser === null ? "not-authorize" : "authorize",
+    "application/json"
+  );*/
+
+  const preloadedState = {
+    auth: {
+      user: authUser,
+      loading: false,
+      error: null,
+      browser_user_id: null,
+      modalAuth: { show: false, contentType: "login" as const }
+    },
+
+    booking: {
+      ...initialState,
+      cart: {
+        cart_session_id: cart_session_id,
+        cart_session_id_single_product_check_price:
+          cart_session_id_single_product_check_price
+      }
+    },
+
+    /*
+    userStats: {
+      ...userStats.stats
+    }*/
+  };
+
+  const key = authUser !== null ? `user-${authUser.id}` : `guest`;
+
+  return (
+    <html lang={locale} className={`${inter.variable} `}>
+      <body>
+        <div id="root" key={key}>
+          <NextIntlClientProvider messages={messages}>
+            {
+            !serverStatus.ok 
+            // false
+            && (
+              <>
+                <StoreProvider key={key} preloadedState={preloadedState}>
+                  <NoResultsServerDown />
+                </StoreProvider>
+              </>
+            )}
+            {
+            serverStatus.ok 
+            // true 
+            && (
+              <>
+                <StoreProvider key={key} preloadedState={preloadedState}>
+                  <ClientInitializer
+                    key={key}
+                    initialUser={authUser}
+                    // initialUserDB={authUserDB}
+                    // initialStats={preloadedState.userStats}
+                  >
+                    {children}
+                  </ClientInitializer>
+
+                  <ModalAuthTemplate />
+                  <ZToasterGlobal />
+                  <LogoutTimer />
+
+                  <SearchSheetWrap />
+                </StoreProvider>
+              </>
+            )}
+          </NextIntlClientProvider>
+          <ScrollListener />
+        </div>
+      </body>
+    </html>
+  );
 }
-
-
-
-

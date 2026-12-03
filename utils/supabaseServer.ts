@@ -68,7 +68,7 @@ export const getLoggedUserDB = cache(async function getLoggedUserDB(): Promise<I
     .eq('id', authUser.id)
     .maybeSingle();
 
-  console.log("getLoggedUserDB: dbUser::::::::", dbUser, "error::::", dbError, "authUser.id::::", authUser.id);
+  // console.log("getLoggedUserDB: dbUser::::::::", dbUser, "error::::", dbError, "authUser.id::::", authUser.id);
 
   if (dbError || !dbUser) {
     return null;

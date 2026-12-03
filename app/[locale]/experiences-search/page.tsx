@@ -85,28 +85,7 @@ export default async function PageExperienceSearch({ searchParams }: {
   const resolvedParams = await searchParams;
   // const filters = await parseServerParams(resolvedParams);
   const loggedUser = await getLoggedUser();
-  // console.log('filters.participantsCount:', resolvedParams.participantsCount, 'filters.selectedDates:', resolvedParams.selectedDates);
-  // const paramsForExperienceAdditional = `?participantsCount=${encodeURIComponent(JSON.stringify(filters.participantsCount))}&selectedDates=${encodeURIComponent(JSON.stringify(filters.selectedDates))}`;
-  // const participantsCount = filters.participantsCount;
-
-  // console.log("filters for server:", filters);
-
-  /*const experiencesData = await getApiData<{
-    ok: boolean,
-    experiences: IDBTourIncludeDetails[]
-    experiencesOther: IDBTourIncludeDetails[]
-  }>(
-    "/booking-public/get-experiences-by-filters", "POST", {
-    filters: filters
-  },
-    loggedUser === null ? "not-authorize" : "authorize",
-    "application/json"
-  );
-  // console.log("experiencesData:", experiencesData);
-  //const 
-
-  const tTemplateSearch = await getTranslations("TemplateSearch");
-  const tCommon = await getTranslations('Common');*/
+  
 
   const pageData = await getApiData<{
     ok: boolean,
