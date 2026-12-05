@@ -11,11 +11,13 @@ import { SaveStateHeart } from "@/components/buttons/ButtonAddHeart";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setShowModalAuth } from "@/redux/auth/authSlice";
 
-export function Trending({ wish, toggle, onTour, onWishlistChange, tours }: {
+export function Trending({ wish, toggle, onTour, 
+  // onWishlistChange, 
+  tours }: {
   wish: any;
   toggle: (id: string) => void;
   onTour: (tour: any) => void;
-  onWishlistChange: (tour: ITourThumbnail) => void;
+  // onWishlistChange: (tour: ITourThumbnail) => void;
   tours: ITourThumbnail[];
 }) {
 
@@ -41,15 +43,17 @@ export function Trending({ wish, toggle, onTour, onWishlistChange, tours }: {
                 // DZ ? 218 : 256 
                 256
             }}>
-              <SwipeTourCard t={t} wished={
+              <SwipeTourCard t={t} 
+                /*wished={
                 // !!wish[t.id]
                 t.wished
-              } onWishlist={() => {
+              }*/ 
+              /*onWishlist={() => {
                 // toggle(t.id)
                 // onWishlist()
                 // t.wished = !t.wished;
                 onWishlistChange(t)
-              }} onOpen={() => onTour(t)} ctaLabel="View details" />
+              }}*/ onOpen={() => onTour(t)} ctaLabel="View details" />
             </div>
           ))}
       </div>
@@ -61,7 +65,7 @@ export function TrendingWrap({ tours }: { tours: ITourThumbnail[] }) {
 
   const router = useRouter();
 
-  const dispatch = useAppDispatch();
+  /*const dispatch = useAppDispatch();
   const user = useAppSelector(state => state.auth.user);
 
   const SaveStateHeart_do = async (tour: ITourThumbnail) => {
@@ -71,7 +75,7 @@ export function TrendingWrap({ tours }: { tours: ITourThumbnail[] }) {
       like_type: "heart"
     })
     console.log("details adding - removing cart:", details);
-  }
+  }*/
 
   return <>
     <Trending
@@ -84,7 +88,7 @@ export function TrendingWrap({ tours }: { tours: ITourThumbnail[] }) {
         console.log("On tour toggle::::");
       }}
       wish={{}}
-      onWishlistChange={(tour: ITourThumbnail) => {
+      /*onWishlistChange={(tour: ITourThumbnail) => {
         if (user === null) {
           dispatch(setShowModalAuth({
             show: true,
@@ -94,7 +98,7 @@ export function TrendingWrap({ tours }: { tours: ITourThumbnail[] }) {
         else {
           SaveStateHeart_do(tour)
         }
-      }}
+      }}*/
     />
   </>
 }
@@ -267,12 +271,15 @@ export function ExperiencesInSearchResults({ tours_most_loved, tours_the_rest, o
       <section style={{ paddingTop: 16 }}>
         <div className="wit-cards" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '0 20px' }}>
           {sortedResults.map(t => (
-            <SwipeTourCard key={t.id} t={t} fluid wished={
+            <SwipeTourCard key={t.id} t={t} 
+            fluid 
+            /*wished={
               // !!wish[t.id]
               true
-            } onWishlist={() => {
+            }*/ 
+            /*onWishlist={() => {
               // toggle(t.id)
-            }} onOpen={() => {
+            }}*/ onOpen={() => {
               onTour(t)
             }} ctaLabel="View details" />
           ))}
@@ -323,12 +330,13 @@ export function ExperiencesInSearchResults({ tours_most_loved, tours_the_rest, o
                       <Icon name="heart" size={12} color="var(--wit-yellow-600)" />{canon}'s most-loved walks
                     </div>
                   )*/}
-                        <SwipeTourCard t={t} fluid wished={
+                        <SwipeTourCard t={t} fluid 
+                        /*wished={
                           // !!wish[t.id]
                           true
-                        } onWishlist={() => {
+                        }*/ /*onWishlist={() => {
                           // toggle(t.id)
-                        }} onOpen={() => {
+                        }}*/ onOpen={() => {
                           onTour(t)
                         }} ctaLabel="View details" />
                       </div>

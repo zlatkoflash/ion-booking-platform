@@ -27,7 +27,7 @@ import {
 import { useRouter } from "@/translations-engine/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { setGlobalToaster } from "@/redux/controls/controlsSlice";
-import { LoadTheSlotsForTheDate } from "@/utils/booking-server";
+import { LoadSlots } from "@/utils/booking-server";
 
 export default function FormSelectedValuesClient(
   {
@@ -112,13 +112,14 @@ export default function FormSelectedValuesClient(
       },
       "not-authorize"
     );*/
-    const slots = await LoadTheSlotsForTheDate({
+    const slots = await LoadSlots({
       date: date,
-      activeTimeSlot: activeTimeSlot,
-      experience_id: booking?.api_experience_id.toString() as string
+      // activeTimeSlot: activeTimeSlot,
+      // experience_id: booking?.api_experience_id.toString() as string
+      tourSlug: booking?.tour_slug as string
     });
     console.log("New loaded slots 2:", slots);
-    setLocalSlots(slots.slots);
+    setLocalSlots(slots.availabilities as IBookingTimeActivitySlot[]);
     setLoading(false);
   }
 

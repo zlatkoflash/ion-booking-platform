@@ -14,6 +14,8 @@ import { ITourThumbnail } from "@/utils/interface-frontend";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setWishListCount } from "@/redux/auth/userStatsSlice";
 import { Link } from "@/translations-engine/routing";
+import { SaveStateHeart } from "@/components/buttons/ButtonAddHeart";
+import { setShowModalAuth } from "@/redux/auth/authSlice";
 
 export const railStyle = {
   display: 'flex', gap: 12, overflowX: 'auto', padding:
@@ -699,16 +701,24 @@ function CardTap({ onOpen, style, children }: { onOpen: () => void; style: any; 
   );
 }
 
-export function SwipeTourCard({ t, wished, onWishlist, onOpen, ctaLabel = 'View details', fluid = false }: {
+export function SwipeTourCard({ t, 
+  // wished, 
+  // onWishlist, 
+  onOpen, ctaLabel = 'View details', fluid = false }: {
   t: ITourThumbnail;
-  wished: boolean;
-  onWishlist: () => void;
+  // wished: boolean;
+  // onWishlist: () => void;
   onOpen: () => void;
   ctaLabel?: string;
   fluid?: boolean;
 }) {
   // const TourCard = (window.WIT_LAYOUT && window.WIT_LAYOUT.TourCard) || window.DesignSystem_1bc41e.TourCard;
-  const [wishedLocal, setWishedLocal] = useState<boolean>(wished === true);
+  // t.wished
+
+
+  
+
+  const [wishedLocal, setWishedLocal] = useState<boolean>(t.wished === true);
   const [hov, setHov] = useState(false);
   const [slide, setSlide] = useState(0);
   const frosted = (t.badge && (t.badge.tone || 'onImage') === 'onImage')
@@ -721,6 +731,17 @@ export function SwipeTourCard({ t, wished, onWishlist, onOpen, ctaLabel = 'View 
 
   // console.log("tour ::::::", t);
 
+  
+  const SaveStateHeart_do = async (tour: ITourThumbnail) => {
+    const details = await SaveStateHeart({
+      subject_id: tour.id_db,
+      target_type: "experience",
+      like_type: "heart"
+    })
+    console.log("details adding - removing cart:", details);
+  }
+
+
   return (
     <CardTap onOpen={() => {
       onOpen();
@@ -728,7 +749,11 @@ export function SwipeTourCard({ t, wished, onWishlist, onOpen, ctaLabel = 'View 
       <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}>
         <TourCard
           // {...cardProps(t)} 
-          fluid={fluid} badge={undefined} wishlisted={wished} onWishlist={onWishlist} onClick={() => {
+          fluid={fluid} badge={undefined} wishlisted={wishedLocal} 
+          // onWishlist={onWishlist} 
+          onWishlist={()=>{
+          }}
+          onClick={() => {
             onOpen();
           }} ctaLabel={ctaLabel}
           privateOption={true}
@@ -759,14 +784,27 @@ export function SwipeTourCard({ t, wished, onWishlist, onOpen, ctaLabel = 'View 
               // wished
               wishedLocal
             } onClick={() => {
-              onWishlist()
+              // onWishlist()
 
-              if (user === null) return;
+              
+              if (user === null) {
+                dispatch(setShowModalAuth({
+                  show: true,
+                  contentType: "login"
+                }))
+              }
+              else {
+                SaveStateHeart_do(t)
+                setWishedLocal(!wishedLocal)
+                const newStateWished = !wishedLocal;
+                const new_wishListCount = wishListCount + (newStateWished === true ? 1 : -1);
+                dispatch(setWishListCount(new_wishListCount))
 
-              setWishedLocal(!wishedLocal)
-              const newStateWished = !wishedLocal;
-              const new_wishListCount = wishListCount + (newStateWished === true ? 1 : -1);
-              dispatch(setWishListCount(new_wishListCount))
+              }
+
+
+
+
             }} />
           </div>
         </div>

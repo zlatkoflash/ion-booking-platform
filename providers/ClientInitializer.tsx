@@ -8,16 +8,17 @@ import { getOrGenerateGuestId } from "@/utils/guest";
 import { ISupabaseUser } from "@/utils/interface-auth";
 import { IDBUser } from "@/utils/interface-database";
 import { createClient } from "@/utils/supabaseClient";
-import { getLoggedUserDB } from "@/utils/supabaseServer";
+import { getLoggedUser, getLoggedUserDB } from "@/utils/supabaseServer";
 import { useEffect, useLayoutEffect } from "react";
 
 export default function ClientInitializer(
-  { children, initialUser, 
+  { children, 
+    // initialUser, 
     // initialUserDB, initialStats 
   }:
     {
       children: React.ReactNode,
-      initialUser: ISupabaseUser | null,
+      // initialUser: ISupabaseUser | null,
       // initialUserDB: IDBUser | null,
       // initialStats: IUserStatsSlice
     }) {
@@ -30,6 +31,9 @@ export default function ClientInitializer(
   // console.log("initialStats:::", initialStats);
 
   const asyncLoadData = async () => {
+
+    const userAuth = await getLoggedUser();
+
     const userStats = await getApiData<{
       ok: boolean;
       message: string;
@@ -40,19 +44,30 @@ export default function ClientInitializer(
       {
         cartSession: cart.cart_session_id
       },
-      auth.user === null ? "not-authorize" : "authorize",
+      userAuth === null ? "not-authorize" : "authorize",
       "application/json"
     );
-    const userDB = await getLoggedUserDB()
+    /*const [
+      // userDB, 
+      userAuth
+    ] = await Promise.all([
+      // getLoggedUserDB(),
+      getLoggedUser(),
+    ]);*/
 
     dispatch(setStats(userStats.stats));
-    dispatch(setUserDB(userDB));
+    dispatch(setAuthState(userAuth));
+    // dispatch(setUserDB(userDB));
 
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     asyncLoadData();
-  }, [auth.user, cart.cart_session_id]);
+    console.log("useEffect:::: auth.user, cart.cart_session_id, auth.userDB", auth.user, cart.cart_session_id, auth.userDB);
+  }, [
+    // auth.user, cart.cart_session_id, auth.userDB
+    dispatch
+  ]);
 
   // 1. Synchronous initialization (No flicker)
   useLayoutEffect(() => {
@@ -67,7 +82,10 @@ export default function ClientInitializer(
 
 
   }, [
-    dispatch, initialUser, 
+    dispatch, 
+    auth.userDB,
+    auth.user,
+    // initialUser, 
     // initialStats, initialUserDB
   ]);
 

@@ -16,9 +16,11 @@ export function SavedScreen({ onBack, onTour, onExplore, tabbed, tours }: {
 }) {
   const D = WIT_DATA;
   // const { wish, toggle, count } = useWishlist();
-  const { wish, toggle, count } = {
+  const { wish, 
+    // toggle, 
+    count } = {
     wish: {},
-    toggle: (t: ITourThumbnail) => { },
+    // toggle: (t: ITourThumbnail) => { },
     count: 0
   };
   // const tours = Object.keys(wish).filter(id => wish[id]).map(id => D.ALL_TOURS[id]).filter(Boolean);
@@ -58,13 +60,16 @@ export function SavedScreen({ onBack, onTour, onExplore, tabbed, tours }: {
                   onOpen={() => {
                     // onTour(t)
                   }}
-                  wished={true}
+                  // wished={true}
+                  // wished={t.wished}
                   // {...cardProps(t)} 
                   // badge={signal(t)} 
                   // badge={{}}
                   // wishlisted={!!wish[t.id]} 
 
-                  onWishlist={() => toggle(t)}
+                  /*onWishlist={() => {
+                    // toggle(t)
+                  }}*/
                   // onClick={() => onTour(t)} 
                   ctaLabel="View details"
                 />

@@ -65,134 +65,6 @@ export const metadata: Metadata = {
   },
 };
 
-/*export default async function RootLayout({
-  children,
-  params
-}: Readonly<{
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}>) {
-
-  // 1. Await the parameters to get the real, active URL token ('it', 'en', etc.)
-  // return <></>
-
-  console.log("Layout init...");
-  const { locale } = await params;
-  console.log("Layout init: locale", locale);
-  const messages = await getMessages();
-  // console.log("Layout init: messages", messages);
-  const authUser = await getLoggedUser();
-  const authUserDB = await getLoggedUserDB();
-
-  // console.log("Layout init: authUser", authUser);
-  console.log("Layout, Before serverStatus....");
-  const serverStatus = await getApiData<{
-    ok: boolean;
-    message: string;
-  }>(
-    "/booking-public/health", "POST", {},
-    "not-authorize", "application/json"
-  );
-  console.log("after serverStatus:", serverStatus);
-  console.log("server status is working.... ");
-
-  const cart_session_id = await getCartSessionId();
-  const cart_session_id_single_product_check_price = await getCartSessionId_single_product_check_price();
-
-  const userStats = await getApiData<{
-    ok: boolean;
-    message: string;
-    stats: IUserStatsSlice
-  }>("/booking-public/get-user-stats", "POST", {
-    cartSession: cart_session_id
-  }, authUser === null ? "not-authorize" : "authorize", "application/json");
-
-  console.log("userStats:::", userStats);
-
-  // Build the exact initial state structure
-  const preloadedState = {
-
-    auth: {
-      user: authUser,
-      loading: false, // We already have the answer, so loading is done!
-      error: null,
-      browser_user_id: null, // Will be set by AuthInitializer
-      modalAuth: { show: false, contentType: "login" as const }
-    },
-
-    booking: {
-      ...initialState,
-      cart: {
-        cart_session_id: cart_session_id,
-        cart_session_id_single_product_check_price: cart_session_id_single_product_check_price,
-        // cartDetails: cartDetails.ok ? cartDetails.detailsCart : null
-      }
-    },
-
-    userStats: {
-      ...userStats.stats
-    }
-    // You can initialize booking state here too if needed
-    // booking: {  }
-  };
-
-  const key = authUser !== null ? `user-${authUser.id}` : `guest`;
-  console.log("key of the storeProvider:::", key);
-
-  return (
-    <html lang={locale} className={`${inter.variable} `}>
-      <body>
-        <div id="root" key={key}>
-          <NextIntlClientProvider
-            messages={messages}
-          >
-            {
-              !serverStatus.ok && <>
-                <StoreProvider
-                  key={key}
-                  preloadedState={preloadedState}
-                >
-                  {
-                    // <ServerIsDown />
-                  }
-                  <NoResultsServerDown />
-                </StoreProvider>
-              </>
-            }
-            {
-              serverStatus.ok && <>
-                <StoreProvider
-                  key={key}
-                  // key={authUser !== null ? `user-${authUser.id}` : "guest"}
-                  // key={Math.random()}
-                  preloadedState={preloadedState}>
-                  <ClientInitializer
-                    key={key}
-                    initialUser={authUser} 
-                    initialUserDB={authUserDB}
-                    initialStats={preloadedState.userStats}>
-                    {children}
-                  </ClientInitializer>
-
-                  {
-                    // <ModalAuth />
-                  }
-                  <ModalAuthTemplate />
-                  <ZToasterGlobal />
-                  <LogoutTimer />
-
-                  <SearchSheetWrap />
-
-                </StoreProvider>
-              </>
-            }
-          </NextIntlClientProvider>
-          <ScrollListener />
-        </div>
-      </body>
-    </html>
-  );
-}*/
 
 
 
@@ -210,7 +82,7 @@ export default async function RootLayout({
   const [
     { locale },
     messages,
-    authUser,
+    // authUser,
     // authUserDB,
     serverStatus,
     cart_session_id,
@@ -218,7 +90,7 @@ export default async function RootLayout({
   ] = await Promise.all([
     params,
     getMessages(),
-    getLoggedUser(),
+    // getLoggedUser(),
     // getLoggedUserDB(),
     /**/
     getApiData<{
@@ -252,7 +124,7 @@ export default async function RootLayout({
 
   const preloadedState = {
     auth: {
-      user: authUser,
+      // user: authUser,
       loading: false,
       error: null,
       browser_user_id: null,
@@ -274,19 +146,23 @@ export default async function RootLayout({
     }*/
   };
 
-  const key = authUser !== null ? `user-${authUser.id}` : `guest`;
+  // const key = authUser !== null ? `user-${authUser.id}` : `guest`;
 
   return (
     <html lang={locale} className={`${inter.variable} `}>
       <body>
-        <div id="root" key={key}>
+        <div id="root" 
+        // key={key}
+        >
           <NextIntlClientProvider messages={messages}>
             {
             !serverStatus.ok 
             // false
             && (
               <>
-                <StoreProvider key={key} preloadedState={preloadedState}>
+                <StoreProvider 
+                  // key={key} 
+                  preloadedState={preloadedState}>
                   <NoResultsServerDown />
                 </StoreProvider>
               </>
@@ -296,10 +172,12 @@ export default async function RootLayout({
             // true 
             && (
               <>
-                <StoreProvider key={key} preloadedState={preloadedState}>
+                <StoreProvider 
+                  // key={key} 
+                  preloadedState={preloadedState}>
                   <ClientInitializer
-                    key={key}
-                    initialUser={authUser}
+                    // key={key}
+                    // initialUser={authUser}
                     // initialUserDB={authUserDB}
                     // initialStats={preloadedState.userStats}
                   >

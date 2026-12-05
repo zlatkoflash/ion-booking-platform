@@ -1863,9 +1863,13 @@ function TourDetail({
 }
 
 
-export default function TourDetailWrap({tour, bookingTypes, rates, times, selectedRateId, selectedType, selectedDate, selectedTime, prices, participants, availabilities, booking_id_for_editing}:{
+export default function TourDetailWrap({tour, 
+  // bookingTypes, 
+  rates, times, selectedRateId, selectedType, selectedDate, selectedTime, prices, participants, 
+  // availabilities, 
+  booking_id_for_editing}:{
   tour: ITourThumbnail;
-  bookingTypes: IBookingTypeDetails[];
+  // bookingTypes: IBookingTypeDetails[];
   rates: IFrontendRate[];
   times: IBokunBookingStartTime[];
   selectedRateId: number | null;
@@ -1874,7 +1878,7 @@ export default function TourDetailWrap({tour, bookingTypes, rates, times, select
   selectedTime: number | null;
   prices: IFrontendRateWithPrices[];
   participants: IBookingParticipants;
-  availabilities: IFrontendAvailabilitySlot[];
+  // availabilities: IFrontendAvailabilitySlot[];
   booking_id_for_editing: string | null;
 }){
 
@@ -1901,12 +1905,12 @@ export default function TourDetailWrap({tour, bookingTypes, rates, times, select
       selectedRateId: selectedRateId,
       // selectedDate: selectedDate,
       selectedTime: selectedTime,
-      bookingTypes: bookingTypes,
+      // bookingTypes: bookingTypes,
       rates: rates,
       times: times,
       prices: prices,
       participants: participants,
-      availableTimes:availabilities,
+      // availableTimes:availabilities,
       date:selectedDate,
       booking_id_for_editing:booking_id_for_editing
     }));
@@ -1915,12 +1919,12 @@ export default function TourDetailWrap({tour, bookingTypes, rates, times, select
     selectedRateId,
     selectedDate,
     selectedTime,
-    bookingTypes,
+    // bookingTypes,
     rates,
     times,
     prices,
     participants,
-    availabilities,
+    // availabilities,
   ]);
 
   if (!refInitialized) {
@@ -1930,13 +1934,6 @@ export default function TourDetailWrap({tour, bookingTypes, rates, times, select
   return <>
     <TourDetail 
       tour={tour} 
-      // bookingTypes={bookingTypes}
-      // selectedType={selectedType}
-      // rates={rates}
-      // selectedRateId={selectedRateId}
-      // selectedDate={selectedDate}
-      // times={times}
-      // selectedTime={selectedTime}
       
       onBack={() => {
         router.back()

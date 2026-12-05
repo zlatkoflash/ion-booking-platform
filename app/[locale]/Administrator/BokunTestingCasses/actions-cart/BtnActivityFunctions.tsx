@@ -3,7 +3,9 @@
 import { Button } from "@/components-tailwind/shared";
 // import ButtonDefault from "@/components/buttons/ButtonDefault"
 import { getApiData } from "@/utils/api"
-import { LoadTheSlotsForTheDate } from "@/utils/booking-server";
+import { LoadSlots, 
+  // LoadTheSlotsForTheDate 
+} from "@/utils/booking-server";
 
 export default function BtnActivityFunctions() {
   return <>
@@ -76,12 +78,11 @@ function BtnGetAvailabilitySlots() {
 
   const action = async () => {
     
-    const slots = await LoadTheSlotsForTheDate({
-      activeTimeSlot: null,
-      experience_id: availabilityId,
+    const DataSlots = await LoadSlots({
+      tourSlug: "test---duomo-area-tour-with-brunelleschis-dome-climb-ticket",
       date: forDate
     });
-    console.log(slots)
+    console.log(DataSlots)
   }
 
   return <>

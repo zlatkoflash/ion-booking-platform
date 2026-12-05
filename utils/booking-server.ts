@@ -1,32 +1,41 @@
 import { getApiData } from "./api";
 import { IBookingTimeActivitySlot } from "./interface-booking";
-import { IDBBookingDetails } from "./interface-database";
+import { IBookingTypeDetails, IDBBookingDetails } from "./interface-database";
+import { IFrontendAvailabilitySlot } from "./interface-frontend";
 
-export const LoadTheSlotsForTheDate = async (
+// export const LoadTheSlotsForTheDate = async (
+export const LoadSlots = async (
   payload:{
     date: string;
-    activeTimeSlot: IBookingTimeActivitySlot
-     | null;
-    experience_id: string;
+    tourSlug: string;
+    // activeTimeSlot: IBookingTimeActivitySlot | null;
+    // experience_id: string;
   }
-) => {
+): Promise<{
+  ok: boolean;
+  message: string;
+  bookingTypes: IBookingTypeDetails[];
+  availabilities: IFrontendAvailabilitySlot[];
+}> => {
     // setLoading(true);
-    const slots = await getApiData<{
+    const Data = await getApiData<{
       ok: boolean;
-      slots: IBookingTimeActivitySlot[];
       message: string;
+      bookingTypes: IBookingTypeDetails[];
+      availabilities: IFrontendAvailabilitySlot[];
     }>(
       '/booking-public/get-availabilities',
       "POST",
-      {
+      /*{
         dateFor: payload.date,
         api_experience_id: payload.experience_id,
         defaultRateId: payload.activeTimeSlot?.defaultRateId
-      },
+      },*/
+      payload,
       "not-authorize"
     );
     // console.log("New loaded slots:", slots);
     // setLocalSlots(slots.slots);
     // setLoading(false);
-    return slots;
+    return Data;
   }

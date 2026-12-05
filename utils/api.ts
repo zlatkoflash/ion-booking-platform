@@ -13,8 +13,13 @@ export const getApiData = async <T = any>(
   data: any = {},
   authorize: "not-authorize" | "authorize" = "not-authorize",
   contentType: "application/json" | "multipart/form-data" = "application/json",
-  searchParams: any = {}
+  searchParams: {
+    'clear-cache'?: string
+  } = {"clear-cache": "false"}
 ): Promise<T> => {
+
+
+  console.log("getApiData called with:", { slug, method, authorize, contentType, searchParams });
 
   // 1. Setup Base URL
   // Priority: zconfig.supabase.url -> Environment Variable -> Fallback
@@ -23,9 +28,14 @@ export const getApiData = async <T = any>(
   const normalizedSlug = slug.startsWith("/") ? slug : `/${slug}`;
   const targetRouteUrl = `${zconfig.supabase.api_link}${normalizedSlug}`;
 
+
+
   // 2. Custom Storage Cache Check (Bypass API if file exists)
   const isClearCache = searchParams['clear-cache'] === "true";
   if (data.cacheFileName && !isClearCache) {
+
+    console.log("CASHE LOADIN.....");
+
     const cacheURL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/cache/${data.cacheFileName}`;
     const cacheRes = await fetch(cacheURL + '?rc=v4424');
     if (cacheRes.ok) {
@@ -77,18 +87,18 @@ export const getApiData = async <T = any>(
     }
 
     // 5. Next.js Cache Tagging logic
-    const cacheTags: Record<string, string> = {
+    /*const cacheTags: Record<string, string> = {
       'get-main-categories-and-subcategories': 'main-categories-and-subcategories',
       'get-categories-for-browser-covers-menu': 'get-categories-for-browser-covers-menu',
       'templates': 'templates'
-    };
+    };*/
 
-    for (const [key, tag] of Object.entries(cacheTags)) {
+    /*for (const [key, tag] of Object.entries(cacheTags)) {
       if (slug.includes(key)) {
         options.next = { revalidate: false, tags: [tag] };
         break;
       }
-    }
+    }*/
 
     // 6. Execution
     // console.log("targetRouteUrl:", targetRouteUrl);
@@ -128,5 +138,30 @@ export const getApiData = async <T = any>(
       status: 501,
       message: error.message || "Internal network error",
     } as T;
+  }
+};
+
+
+export const LoadJSONCache = async <T = unknown>(
+  path: string,
+  type: "tours"
+): Promise<T | null> => {
+  const cleanPath = `${path.replace(/^\/+|\/+$/g, "")}.json`;
+  if (!cleanPath.toLowerCase().endsWith(".json")) {
+    return null;
+  }
+
+  const cacheURL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/public-assets/cache/${type}/${cleanPath}`;
+  console.log("cacheURL::::", cacheURL);
+
+  try {
+    const cacheRes = await fetch(cacheURL);
+    if (!cacheRes.ok) {
+      return null;
+    }
+
+    return (await cacheRes.json()) as T;
+  } catch {
+    return null;
   }
 };

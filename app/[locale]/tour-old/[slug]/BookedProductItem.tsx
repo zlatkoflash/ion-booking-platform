@@ -21,7 +21,7 @@ import IconText from "@/components/buttons/IconText";
 import { EBookingStatus, IDBBookingDetails, IDBTourIncludeDetails } from "@/utils/interface-database";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import { IBookedProductDetails } from "../../booking/components/BookingItemsCheckout";
-import { LoadTheSlotsForTheDate } from "@/utils/booking-server";
+import { LoadSlots } from "@/utils/booking-server";
 
 export default function BookedProductItem(
   {
@@ -242,13 +242,14 @@ export default function BookedProductItem(
       },
       "not-authorize"
     );*/
-    const slots = await LoadTheSlotsForTheDate({
+    const slots = await LoadSlots({
       date: date,
-      activeTimeSlot: activeTimeSlot,
-      experience_id: booking?.api_experience_id.toString() as string
+      // activeTimeSlot: activeTimeSlot,
+      // experience_id: booking?.api_experience_id.toString() as string
+      tourSlug: booking?.tour_slug as string
     });
     // console.log("New loaded slots:", slots);
-    setLocalSlots(slots.slots);
+    setLocalSlots(slots.availabilities as IBookingTimeActivitySlot[]);
     setLoading(false);
   }
   const updateDateTimeForBooking = async (newSlot: IBookingTimeActivitySlot) => {

@@ -1,4 +1,5 @@
 "use client"
+import { Button } from "@/components-tailwind/shared";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import { getApiData } from "@/utils/api";
 import { useState } from "react";
@@ -19,9 +20,13 @@ export default function ButtonSyncExperiences() {
 
   return (
     <>
-      <ButtonDefault label="Sync Experiences" loading={loading} onClick={() => {
+      <Button 
+      // label="Sync Experiences" 
+      loading={loading} onClick={() => {
         syncTheExperiences();
-      }} />
+      }} >
+        Sync Experiences
+      </Button>
     </>
   )
 }

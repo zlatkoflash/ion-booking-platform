@@ -4,9 +4,10 @@ import { WIT_DATA } from "@/utils/template-demo-data";
 import { Container, cx } from "../grid";
 import { Icon } from "../icons";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import logoLight from "@/assets/images/logo-for-footer.png";
-import { Link, useRouter } from "@/translations-engine/routing";
+import { Link, usePathname, useRouter } from "@/translations-engine/routing";
+import { useParams } from "next/navigation";
 
 /* ---------- Footer — one component, 1 → 4 columns ---------- */
 export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string }) {
@@ -15,12 +16,27 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
   const D = typeof WIT_DATA !== 'undefined' ? WIT_DATA : {};
   const [pref, setPref] = useState(false);
   const prefs = { lang: 'English', cur: 'EUR €' };
-  const lang = prefs.lang || 'English';
+  // const lang = prefs.lang || 'English';
   const cur = prefs.cur || 'EUR €';
 
-  const set = (k: string, v: string) => {
-    /* Handle preference change */
-  };
+  const local = useLocale();
+  const languages = [
+                    // 'English', 'Italiano', 'Español', 'Français'
+                    {label: 'English', value: 'en'},
+                    {label: 'Italiano', value: 'it'},
+                    {label: 'Español', value: 'es'},
+                    {label: 'Français', value: 'fr'},
+                  ];
+
+  
+  const pathname = usePathname();
+  const params = useParams();
+  function handleChange(nextLocale: string) {
+    router.replace(pathname, { locale: nextLocale });
+  }
+
+  /*const set = (k: string, v: string) => {
+  };*/
 
   const router = useRouter();
 
@@ -50,9 +66,9 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
       'explore',
       [
         ['florence_walks', '/experiences-search?city=Florence'],
-        ['private_and_bespoke', '/bespoke'],
+        ['private_and_bespoke', '/private-and-bespoke'],
         ['saved_walks', '/account/saved-walks'],
-        ['about_us', '/about'],
+        ['about_us', '/about-us'],
       ],
     ],
     [
@@ -60,7 +76,7 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
       [
         ['manage_booking', 'account'],
         ['contact', 'help'],
-        ['travel_advisors', 'agents'],
+        ['travel_advisors', 'travel-advisors'],
       ],
     ],
     [
@@ -99,7 +115,7 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
                 )}
               >
                 <Icon name="globe" size={16} color="#fff" />
-                {lang} · {cur.split(' ')[1]}
+                {languages.find((l) => l.value === local)?.label} · {cur.split(' ')[1]}
                 <Icon
                   name="chevron-down"
                   size={14}
@@ -126,8 +142,11 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
                   {tTranslation('language')}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {['English', 'Italiano', 'Español', 'Français'].map((l) => (
-                    <Chip key={l} on={lang === l} label={l} onPick={() => set('lang', l)} />
+                  {languages.map((l) => (
+                    <Chip key={l.value} on={local === l.value} label={l.label} onPick={() => {
+                      // set('lang', l)
+                      handleChange(l.value);
+                    }} />
                   ))}
                 </div>
                 <div className="mb-2 mt-3 text-[11px] font-bold uppercase tracking-[.07em] text-white/55">
@@ -135,13 +154,15 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {['EUR €', 'USD $', 'GBP £'].map((c) => (
-                    <Chip key={c} on={cur === c} label={c} onPick={() => set('cur', c)} />
+                    <Chip key={c} on={cur === c} label={c} onPick={() => {
+                      // set('cur', c)
+                    }} />
                   ))}
                 </div>
-                {(cur !== 'EUR €' || lang !== 'English') && (
+                {(cur !== 'EUR €' || local!=="en") && (
                   <div className="mt-2.5 text-[11.5px] leading-normal text-white/55">
                     {cur !== 'EUR €' ? 'Prices show at an indicative rate — you’ll always be charged in euro. ' : ''}
-                    {lang !== 'English'
+                    {local !== 'en'
                       ? 'Interface translation arrives at launch — your walk’s language is chosen at booking.'
                       : ''}
                   </div>

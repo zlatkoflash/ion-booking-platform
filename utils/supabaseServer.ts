@@ -3,7 +3,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { zconfig } from '@/config/config'
-import { ISupabaseUser } from './interface-auth'
+import { ISupabaseAppMetadata, ISupabaseUser, ISupabaseUserMetadata } from './interface-auth'
 import { cache } from 'react'
 import { IDBUser } from './interface-database'
 
@@ -44,15 +44,51 @@ export async function createServerSupabase() {
   return userAuth;
 }*/
 
+/**/
 export const getLoggedUser = cache(async function getLoggedUser(): Promise<ISupabaseUser | null> {
   const supabase = await createServerSupabase();
 
+  const claims = await supabase.auth.getClaims();
+  console.log("claims:::::", claims);
   // Safely refresh and retrieve the authenticated user session
+  if(claims.data===null)return null
+  if(claims.data.claims===null)return null
+
+  console.log("claims.data.claims:::::", claims.data.claims);
+
+
+  // return userAuth;
+  return {
+    app_metadata: claims.data.claims.app_metadata! as ISupabaseAppMetadata,
+    aud: claims.data.claims.aud! as string,
+    confirmation_sent_at: claims.data.claims.confirmation_sent_at,
+    confirmed_at: claims.data.claims.confirmed_at,
+    created_at: claims.data.claims.created_at,
+    email: claims.data.claims.email!,
+    email_confirmed_at: claims.data.claims.email_confirmed_at,
+    id: claims.data.claims.sub,
+    last_sign_in_at: claims.data.claims.last_sign_in_at,
+    phone: claims.data.claims.phone!,
+    role: claims.data.claims.role!,
+    updated_at: claims.data.claims.updated_at,
+    user_metadata: claims.data.claims.user_metadata! as ISupabaseUserMetadata,
+    identities: claims.data.claims.identities!,
+    is_anonymous: claims.data.claims.is_anonymous!,
+    recovery_sent_at: claims.data.claims.recovery_sent_at!,
+
+  };
+});
+
+
+/*export const getLoggedUser = cache(async function getLoggedUser(): Promise<ISupabaseUser | null> {
+  const supabase = await createServerSupabase();
+
   const { data: { user } } = await supabase.auth.getUser();
   const userAuth = user as ISupabaseUser | null;
 
   return userAuth;
-});
+});*/
+
 
 export const getLoggedUserDB = cache(async function getLoggedUserDB(): Promise<IDBUser | null> {
 
