@@ -2,6 +2,7 @@ import { getApiData } from "./api";
 import { IBookingTimeActivitySlot } from "./interface-booking";
 import { IBookingTypeDetails, IDBBookingDetails } from "./interface-database";
 import { IFrontendAvailabilitySlot } from "./interface-frontend";
+import { getLoggedUser } from "./supabaseServer";
 
 // export const LoadTheSlotsForTheDate = async (
 export const LoadSlots = async (
@@ -17,6 +18,9 @@ export const LoadSlots = async (
   bookingTypes: IBookingTypeDetails[];
   availabilities: IFrontendAvailabilitySlot[];
 }> => {
+
+    const user = await getLoggedUser()
+
     // setLoading(true);
     const Data = await getApiData<{
       ok: boolean;
@@ -32,7 +36,7 @@ export const LoadSlots = async (
         defaultRateId: payload.activeTimeSlot?.defaultRateId
       },*/
       payload,
-      "not-authorize"
+      user ? "authorize" : "not-authorize"
     );
     // console.log("New loaded slots:", slots);
     // setLocalSlots(slots.slots);

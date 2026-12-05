@@ -56,7 +56,8 @@ export const getApiData = async <T = any>(
 
   try {
     // 3. Handle Authentication
-    const anonKey = (zconfig.supabase.anon || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+    // const anonKey = (zconfig.supabase.anon || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
+    const anonKey = "";
 
 
     let authHeaderValue = anonKey;

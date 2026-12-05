@@ -7,6 +7,8 @@ import { ISupabaseAppMetadata, ISupabaseUser, ISupabaseUserMetadata } from './in
 import { cache } from 'react'
 import { IDBUser } from './interface-database'
 
+// createServerClient()
+
 // 1. Make the function ASYNC
 export async function createServerSupabase() {
   // 2. AWAIT the cookies

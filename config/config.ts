@@ -19,7 +19,7 @@ export const zconfig: {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL as string,
     api_link: process.env.NEXT_PUBLIC_SUPABASE_EDGE_API as string,
     isForLive: process.env.NODE_ENV === "production",
-    anon: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string,
+    anon: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string,
     // api_key: process.env.NEXT_PUBLIC_SUPABASE_API_KEY as string
   },
   stripe: {

@@ -39,8 +39,8 @@ import { getLoggedUser } from "@/utils/supabaseServer";
 
 export default async function Home() {
 
-  const tHome = await getTranslations("TemplateHome");
-  const tCommon = await getTranslations("Common");
+  // const tHome = await getTranslations("TemplateHome");
+  // const tCommon = await getTranslations("Common");
   const userAuth = await getLoggedUser()
   // const tCommon = (s: string) => { return "" }
 
