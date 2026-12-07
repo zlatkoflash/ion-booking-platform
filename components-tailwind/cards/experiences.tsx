@@ -10,6 +10,10 @@ import { ITourThumbnail } from "@/utils/interface-frontend";
 import { SaveStateHeart } from "@/components/buttons/ButtonAddHeart";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setShowModalAuth } from "@/redux/auth/authSlice";
+import { GetPriceByCurrency } from "@/utils/strings";
+import { useSearchParams } from "next/navigation";
+import { FilteredToursByAdditionalFilters } from "@/redux/booking/bookingUtils";
+import { EBookingSorting } from "@/redux/booking/bookingSlice";
 
 export function Trending({ wish, toggle, onTour, 
   // onWishlistChange, 
@@ -394,12 +398,48 @@ export function ExperiencesInSearchResultsWrap(
 
   const router = useRouter();
 
+  const searchParams = useSearchParams();
+  const date = searchParams.get("date");
+  const cadults = searchParams.get("cadults");
+  const cchildren = searchParams.get("cchildren");
+  const cinfants = searchParams.get("cinfants");
+
+  const sorting = useAppSelector((state) => state.booking.search_activities.sorting);
+
+  const params = new URLSearchParams({
+    date: date || new Date().toISOString().split('T')[0],
+    cadults: cadults || '2',
+    cchildren: cchildren || '0',
+    cinfants: cinfants || '0',
+  });
+
+  const filtersAdditional = useAppSelector((state) => state.booking.search_activities.filters_additional);
+  let toursMostLovedFiltered = FilteredToursByAdditionalFilters(filtersAdditional.fitlers, tours_most_loved);
+  let toursTheRestFiltered = FilteredToursByAdditionalFilters(filtersAdditional.fitlers, tours_the_rest);
+
+  /*if(sorting !== EBookingSorting.RECOMMENDED){
+    toursTheRestFiltered = [...toursMostLovedFiltered, ...toursTheRestFiltered];
+    toursMostLovedFiltered = [];
+  }*/
+  if(sorting === EBookingSorting.RATING_DESCENDING){
+    toursMostLovedFiltered = toursMostLovedFiltered.sort((a, b) => Number(b.rating.score) - Number(a.rating.score));
+    toursTheRestFiltered = toursTheRestFiltered.sort((a, b) => Number(b.rating.score) - Number(a.rating.score));
+  }
+  else if(sorting === EBookingSorting.PRICE_ASCENDING){
+    toursMostLovedFiltered = toursMostLovedFiltered.sort((a, b) => Number(a.price) - Number(b.price));
+    toursTheRestFiltered = toursTheRestFiltered.sort((a, b) => Number(a.price) - Number(b.price));
+  }
+  else if(sorting === EBookingSorting.PRICE_DESCENDING){
+    toursMostLovedFiltered = toursMostLovedFiltered.sort((a, b) => Number(b.price) - Number(a.price));
+    toursTheRestFiltered = toursTheRestFiltered.sort((a, b) => Number(b.price) - Number(a.price));
+  }
+
   return <>
     <ExperiencesInSearchResults 
-      tours_most_loved={tours_most_loved} 
-      tours_the_rest={tours_the_rest}
+      tours_most_loved={toursMostLovedFiltered} 
+      tours_the_rest={toursTheRestFiltered}
       onTour={(t)=>{
-        router.push(`/tour/${t.id}`);
+        router.push(`/tour/${t.id}?${params.toString()}`);
       }}
       />
   </>
@@ -415,6 +455,14 @@ function TourRow({ t, wished, onWishlist, onOpen, city }: {
   onOpen: () => void;
   city: string;
 }) {
+
+  const rateState = useAppSelector((state) => state.controls.rate);
+  const priceDetails = GetPriceByCurrency({
+    priceEuros: Number(t.price),
+    rate: rateState.selectedRate,
+    decimals: 2
+  });
+
   const rowTitle = city ? (t.shortTitle || t.title).replace(new RegExp('^' + city + '\\s*[:,\u2013\u2014-]\\s*'), '') : (t.shortTitle || t.title);
   return (
     <div className="explore-more-cell" style={{ position: 'relative' }}>
@@ -423,14 +471,20 @@ function TourRow({ t, wished, onWishlist, onOpen, city }: {
         // onClick={onOpen} 
         style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', padding: 11, background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xs)', cursor: 'pointer', textAlign: 'left' }}>
         <div style={{ width: 104, height: 104, flex: 'none', borderRadius: 'var(--radius-md)', background: `url(${t.image}) center/cover` }} />
+        
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4, paddingRight: 22 }}>
           <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--wit-navy-800)', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{rowTitle}</span>
           <span style={{ fontSize: 12.5, color: 'var(--color-text-subtle)' }}>{t.duration} · <span style={{ color: 'var(--wit-yellow-600)', fontWeight: 700 }}>★ {t.rating.score}</span> ({t.rating.count})</span>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', rowGap: 2 }}>
-            <span style={{ fontSize: 14.5, fontWeight: 800, color: 'var(--wit-navy-800)' }}>From {
+            
+            
+            <span data-control-type="experience-price" style={{ fontSize: 14.5, fontWeight: 800, color: 'var(--wit-navy-800)' }}>From {
               // window.WIT_DATA.CUR ? window.WIT_DATA.CUR.fmt(t.price, 0) : '€' + t.price
-              '€' + Number(t.price).toFixed(2)
+              // '€' + Number(t.price).toFixed(2)
+              priceDetails.symbolAndPrice
             }</span>
+
+
             {
 
               // t.skipLine
@@ -442,6 +496,7 @@ function TourRow({ t, wished, onWishlist, onOpen, city }: {
               && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, fontWeight: 700, color: 'var(--wit-navy-600)' }}><Icon name="user" size={11} color="var(--wit-navy-600)" />Private available</span>}
           </span>
         </span>
+
         <Icon name="chevron-right" size={16} color="var(--wit-gray-400)" style={{ flex: 'none' }} />
       </Link>
       {onWishlist && (

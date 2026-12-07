@@ -362,6 +362,7 @@ function BookingPayEarlyModal() {
 
   }
 
+  // deprecated
   const LoadBookingPrice = async () => {
     if (showModalForEarlyPayment.booking === null) { return; }
 

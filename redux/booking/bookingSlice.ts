@@ -91,20 +91,28 @@ export interface ICartBooking{
   details: ICartFrontend | null; // frontend cart details
 }
 
+
+export enum EBookingSorting {
+  RECOMMENDED = 'rec',
+  RATING_DESCENDING = 'rating-descending',
+  PRICE_ASCENDING = 'price-ascending',
+  PRICE_DESCENDING = 'price-descending',
+  NEWEST = 'newest'
+}
+
 interface IBookingSlice {
 
   tour: IDBTourIncludeDetails | null,
-
-  /*whenToPay: "payment-type-pay-now" | "payment-later-reserve-now",
-  payWith: TPayWithMethod,
-  cardHolderName: string,*/
 
   search_activities: {
     open: boolean;
     filters: ISearchFilters;
     filters_additional: {
-      opened: boolean
-    }
+      opened: boolean,
+      fitlers: any,
+      tours: ITourThumbnail[]
+    },
+    sorting: EBookingSorting
   },
 
   filters: ISearchFilters;
@@ -182,8 +190,11 @@ export const initialState: IBookingSlice = {
       timeSlot: ""
     },
     filters_additional: {
-      opened: false
-    }
+      opened: false,
+      fitlers: {},
+      tours:[]
+    },
+    sorting: EBookingSorting.RECOMMENDED
   },
 
   // filters
@@ -468,6 +479,27 @@ export const bookingSlice = createSlice({
       state.search_activities.filters_additional.opened = action.payload;
     },
 
+    setSearchAdditionalFilters: (
+      state,
+      action: { payload: string }
+    ) => {
+      const key = action.payload;
+      const filters = state.search_activities.filters_additional.fitlers;
+
+      if (Object.prototype.hasOwnProperty.call(filters, key)) {
+        delete filters[key];
+      } else {
+        filters[key] = true;
+      }
+    },
+    clearAdditionalFilters: (state) => {
+      state.search_activities.filters_additional.fitlers = {};
+    },
+
+    setLoadedToursForAdditionalFilters: (state, action: { payload: ITourThumbnail[] }) => {
+      state.search_activities.filters_additional.tours = action.payload;
+    },
+
 
     // Voucher reducers
     setVoucherPopup: (state, action: {
@@ -650,7 +682,12 @@ export const bookingSlice = createSlice({
       if (action.payload.pair !== undefined) {
         state.manageBooking.popupAfterAddingActivityToCart.pair = action.payload.pair;
       }
-    }
+    },
+
+
+    setBookingSorting: (state, action: { payload: EBookingSorting }) => {
+      state.search_activities.sorting = action.payload;
+    },
 
   },
 
@@ -717,6 +754,10 @@ export const {
 
   // additional filters
   setSearchAdditionalFiltersOpened,
+  setSearchAdditionalFilters,
+  setLoadedToursForAdditionalFilters,
+  clearAdditionalFilters,
+  setBookingSorting,
 
   // voucher
   setVoucherPopup,

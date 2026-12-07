@@ -430,13 +430,13 @@ const featuredFor = (city: string) => {
 const TRENDING = [TOURS[0], FLORENCE_ICONS[0], FLORENCE_MORE[1], FLORENCE_ICONS[1], FLORENCE_MORE[2]];
 
 // Search refine categories (quick intent filters)
-const CATEGORIES = [
+/*const CATEGORIES = [
   { id: 'all', label: 'All walks', icon: 'compass' },
   { id: 'art', label: 'Art & museums', icon: 'image' },
   { id: 'history', label: 'History', icon: 'landmark' },
   { id: 'food', label: 'Food & wine', icon: 'utensils' },
   { id: 'views', label: 'Views', icon: 'mountain' },
-];
+];*/
 
 /* ---------- Availability + honest, slot-level scarcity ----------
      Experiences are perishable and capacity-constrained (guide ratios + permit
@@ -712,12 +712,12 @@ const FAQ = [
   { q: 'Can I book a private or custom experience?', a: 'Most of our published walks can be booked privately — choose the private group at booking. For fully tailor-made days — Tuscany, Amalfi, special access, celebrations — see Private & Bespoke and tell us what you imagine.' },
 ];
 
-export const FILTERS = [
+/*export const FILTERS = [
   { id: 'cancel', label: 'Free cancellation', icon: 'calendar' },
   { id: 'top', label: 'Top rated 4.8+', icon: 'star' },
   { id: 'skip', label: 'Reserved entry', icon: 'ticket' },
   { id: 'small', label: 'Small group', icon: 'users' },
-];
+];*/
 
 const GUIDES = [
   { name: 'Giulia Benedetti', role: 'Renaissance art historian', city: 'Florence', tours: '1,200+ walks', languages: 'IT · EN · FR' },
@@ -826,8 +826,8 @@ export const WIT_DATA = {
   TOUR_REVIEWS,
   PLATFORMS,
   FAQ,
-  CATEGORIES,
-  FILTERS,
+  // CATEGORIES,
+  // FILTERS,
   GUIDES,
   USER,
   BOOKINGS,

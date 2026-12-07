@@ -15,7 +15,7 @@ import { Footer } from "@/components-tailwind/footers/footer";
 import { IFrontendAvailabilitySlot, IFrontendRate, IFrontendRateWithPrices, ITimeSlotForOption, ITourThumbnail } from "@/utils/interface-frontend";
 import { SaveStateHeart } from "@/components/buttons/ButtonAddHeart";
 import { setCartCount, setWishListCount } from "@/redux/auth/userStatsSlice";
-import { resetTour, setLightbox } from "@/redux/tour/tourSlice";
+import { resetTour, setLightbox, setTour, setTourByUser } from "@/redux/tour/tourSlice";
 import { IBookingTypeDetails, EBookingTypeKind } from "@/utils/interface-database";
 import { zconfig } from "@/config/config";
 import { IBokunBookingRate, IBokunBookingStartTime } from "@/utils/interface-bokun";
@@ -30,6 +30,9 @@ import { setReserving30min } from "@/redux/booking/checkoutSlice";
 import RouteMap from "./RouteMap";
 import TitleBlock from "./parts/TitleBlock";
 import MeetingPart from "./parts/MeetingPart";
+import { isUserLoggedIn } from "@/utils/supabaseServer";
+import { LoadTourByUser } from "@/utils/tour-server";
+import { GetPriceByCurrency } from "@/utils/strings";
 
 export function TDSection({ title, children, sref }:{
   title: string;
@@ -160,6 +163,7 @@ function AvailabilityPicker({
   const auth = useAppSelector(state=>state.auth);
   const cartState = useAppSelector(state=>state.booking.cart);
   const checkoutState = useAppSelector(state=>state.checkout);
+  const rateState = useAppSelector(state=>state.controls.rate);
   const dispatch = useAppDispatch();
   const router = useRouter();
 
@@ -197,17 +201,20 @@ function AvailabilityPicker({
   const [month, setMonth] = useState(false);
   const [monthOff, setMonthOff] = useState(0);
 
-  
+  console.log("panelSelectingTime.date:::::", panelSelectingTime.date);
   const chips = D.AVAILABILITY.nextDays(8);
   const today = D.AVAILABILITY.baseToday();
   const selectedDatedObj = new Date(`${panelSelectingTime.date} 00:00:00`);
   // Subtract the dates to get the difference in milliseconds, then convert to days
+  console.log("selectedDatedObj.getTime():::::", selectedDatedObj.getTime(), "today.getTime():::::", today.getTime(), `${panelSelectingTime.date} 00:00:00`);
   const diffInTime = Math.abs(selectedDatedObj.getTime() - today.getTime());
   const diffInDays = Math.ceil(diffInTime / (1000 * 60 * 60 * 24));
-
-  // // console.log("diffInDays::::", diffInDays, "panelSelectingTime.selectedDate:::", panelSelectingTime.selectedDate);
+  console.log("diffInDays::::", diffInDays, "diffInTime::::", diffInTime);
 
   const [dayIdx, setDayIdx] = useState(diffInDays);
+  useEffect(() => {
+    setDayIdx(diffInDays);
+  }, [diffInDays]);
   const [lang, setLang] = useState(detectLang);
   // const [rateId, setRateId] = useState<number>(!isNaN(Number(selectedRateId)) ? Number(panelSelectingTime.selectedRateId) : panelSelectingTime.rates[0].id);
   // const [autoLang, setAutoLang] = useState(true);
@@ -248,9 +255,9 @@ function AvailabilityPicker({
   
   const updateUrlParamFor = updateUrlParam();
 
-  const party = useAppSelector(
+  /*const party = useAppSelector(
     state=>state.booking.search_activities.filters.participantsCount
-  );
+  );*/
 
   // const langOk = (o:any) => !o.langs || o.langs.indexOf(lang) !== -1;
   // const firstFor = (l:any) => panelSelectingTime.bookingTypes.filter((o:IBookingTypeDetails) => !o.langs || o.langs.indexOf(l) !== -1)[0] || null;
@@ -290,7 +297,10 @@ function AvailabilityPicker({
       // const p = party
       // if (p) { setAdults(p.adults || 2); setKids(p.children || 0); setInfants(p.infants || 0); }
     }
-  }, [open, inline]);
+  }, [
+    // open, 
+    inline
+  ]);
 
   const scrollToRef = (ref:any, off:number = 66) => setTimeout(() => {
     const c:any = bodyRef.current, el = ref.current;
@@ -530,7 +540,7 @@ function AvailabilityPicker({
       }
     });
 
-    console.log("details::::", details);
+    // console.log("details::::", details);
 
     if(details.ok) {
       dispatch(setPopupAfterAddingActivityToCart({
@@ -550,6 +560,7 @@ function AvailabilityPicker({
   // const pol = D.policyFor ? D.policyFor(tour) : { cancelHours: 24, payLater: true };
   const pol = { cancelHours: 24, payLater: true };
   const support = `Free cancellation up to ${pol.cancelHours}h before${pol.payLater !== false && !isToday ? ' · Reserve now, pay later at checkout' : ''}`;
+  // const rateState = useAppSelector((state) => state.controls.rate);
 
 
   const [updatingCartItem, setUpdatingCartItem] = useState(false);
@@ -639,9 +650,15 @@ function AvailabilityPicker({
     }
   }
 
+  const totalPriceRate = GetPriceByCurrency({
+    priceEuros: Number(total),
+    rate: rateState.selectedRate,
+    decimals: 2
+  });
+
   const footer = (
     <Fragment>
-      <div className={`availability-picker ${className}`} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
+      <div className={`availability-picker-footer ${className}`} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--wit-navy-800)', lineHeight: 1.35 }}>{partyLabel}{opt ? ` · ${opt.name}` : ''}</div>
           {slot && !slot.soldOut && !slot.departed && <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-subtle)', marginTop: 2 }}>{dateLabel} · {slot.time} · {
@@ -649,7 +666,10 @@ function AvailabilityPicker({
             panelSelectingTime.rate? panelSelectingTime.rate.title : "-"
           }</div>}
         </div>
-        <div style={{ flex: 'none', fontSize: 18, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{D.CUR ? D.CUR.fmt(total) : '€' + total}</div>
+        <div style={{ flex: 'none', fontSize: 18, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{
+          // D.CUR ? D.CUR.fmt(total) : '€' + total
+          totalPriceRate.symbolAndPrice
+        }</div>
       </div>
       {canConfirm ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -776,6 +796,7 @@ function AvailabilityPicker({
             display: 'flex', gap: 9, overflowX: 'auto', paddingBottom: 4, scrollbarWidth: 'none', margin: '0 -20px', padding: '0 20px 4px' }}>
             {chips.map((d, i) => {
               const on = i === dayIdx;
+              console.log("d:::::", d, "i:::::", i, "dayIdx:::::", dayIdx);
               return (
                 <button className="inline-dates" key={d.key} onClick={() => {
                   pickDate(i, d.key)
@@ -870,13 +891,27 @@ function AvailabilityPicker({
               // const on = true;
               const sl = ok ? slotsOf(o) : [];
               const openN = sl.filter(s => !s.soldOut && !s.departed).length;
-              const pp = o.kind === 'pp' ? (
+              
+              const PricePerPerson = o.kind === 'pp' ? (
                 // P.adult
-                 panelSelectingTimePrice.price_adults
-                + (o.add || 0)
+                 (panelSelectingTimePrice.price_adults
+                + (o.add || 0))
               ) : null;
+              const ppWithRate = PricePerPerson?GetPriceByCurrency({
+                decimals:2,
+                priceEuros: PricePerPerson || 0,
+                rate: rateState.selectedRate
+              }): null;
+
+              const oPriceWithRate = GetPriceByCurrency({
+                decimals:2,
+                priceEuros: o.price || 0,
+                rate: rateState.selectedRate
+              });
+              // o.price
+
               return (
-                <div key={o.id} style={{ borderRadius: 'var(--radius-md)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border-strong)', background: on ? 'var(--wit-navy-50)' : 'var(--color-surface)', opacity: ok ? 1 : .55, overflow: 'hidden', transition: 'border-color .15s, background .15s' }}>
+                <div data-control-type="booking-type" key={o.id} style={{ borderRadius: 'var(--radius-md)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border-strong)', background: on ? 'var(--wit-navy-50)' : 'var(--color-surface)', opacity: ok ? 1 : .55, overflow: 'hidden', transition: 'border-color .15s, background .15s' }}>
                   
                   <button onClick={() => {
                     
@@ -900,7 +935,13 @@ function AvailabilityPicker({
                       <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--wit-navy-800)' }}>{o.name}</span>
                       <span style={{ display: 'block', fontSize: 11.5, color: ok ? 'var(--color-text-subtle)' : 'var(--wit-warning-text)' }}>{ok ? `${o.note} · ${openN} time${openN !== 1 ? 's' : ''} on ${dateLabel.split(', ')[1]}` : `Not offered in ${lang} — pick another language`}</span>
                     </span>
-                    <span style={{ flex: 'none', fontSize: 13.5, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{pp == null && o.tiers ? 'From ' : ''}{D.CUR ? D.CUR.fmt(pp != null ? pp : o.price, 0) : '€' + (pp != null ? pp : o.price)}<span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--color-text-subtle)' }}> {pp != null ? 'pp' : '· group'}</span></span>
+                    <span style={{ flex: 'none', fontSize: 13.5, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{ppWithRate == null && o.tiers ? 'From ' : ''}{
+                    // D.CUR ? D.CUR.fmt(pp != null ? pp : o.price, 0) :
+                    (
+                      ppWithRate !== null ? ppWithRate.symbolAndPrice : oPriceWithRate.symbolAndPrice
+                    )
+                     
+                     }<span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--color-text-subtle)' }}> {ppWithRate != null ? 'pp' : '· group'}</span></span>
                   </button>
                   {/* the option's own departure strip — expands when selected */}
                   <div style={{ maxHeight: on ? 320 : 0, overflow: 'hidden', transition: 'max-height .32s cubic-bezier(.22,1,.36,1)' }}>
@@ -1353,6 +1394,8 @@ function TourDetail({
   const userStats = useAppSelector(state=>state.userStats)
   const auth = useAppSelector(state=>state.auth)
   const reserving30min = useAppSelector(state=>state.checkout.reserving30min);
+  // const tour = useAppSelector(state=>state.tour.tour) as ITourThumbnail;
+  const tourByUser = useAppSelector(state=>state.tour.tourByUser);
 
   const cart = useAppSelector((state) => state.booking.cart);
   const browserGuestId = useAppSelector((state) => state.auth.browser_user_id);
@@ -1374,7 +1417,16 @@ function TourDetail({
   const [tab, setTab] = useState('about');
   // const W = window.WIT_WISH;
   // const [saved, setSaved] = useState(() => !!(W && W.has(t.id)));
-  const [saved, setSaved] = useState(tour.wished);
+  const [saved, setSaved] = useState<boolean>(
+    // tour.wished
+    false
+  );
+  useEffect(() => {
+    // console.log("tourByUser::::", tourByUser);
+    if(tourByUser!==null){
+      setSaved(tourByUser.wished);
+    }
+  }, [tourByUser]);
   // useEffect(() => (W ? W.subscribe(() => setSaved(W.has(t.id))) : undefined), [t.id]);
   // const [avail, setAvail] = useState(!!openAvail);
   /* next departure for the sticky bar — same slot engine as the booking sheet */
@@ -1463,13 +1515,20 @@ function TourDetail({
   // const notIncluded = t.notIncluded || DF.notIncluded || [];
   const notIncluded: string[] = t.notIncluded || [];
   const route = t.route || null;
-  console.log("route::::", route);
+  // console.log("route::::", route);
   // const meeting = t.meeting || DF.meeting || {};
   const meeting:any = t.meeting;
   // const policyNote = D.policyFor ? D.policyFor(t).policyNote : null;
-  const policyNote = null;
+  // const policyNote = null;
   // const priceStr = D.CUR ? D.CUR.fmt(t.price, 0) : '€' + t.price;
-  const priceStr = '€' + t.price;
+  // const priceStr = '€' + t.price;
+  const rateState = useAppSelector(state=>state.controls.rate);
+  const priceByRate = GetPriceByCurrency({
+    decimals: 2,
+    priceEuros: Number(t.price),
+    rate: rateState.selectedRate
+  });
+  const priceStr = priceByRate.symbolAndPrice;
   // const cancelHrs = (D.policyFor ? D.policyFor(t) : { cancelHours: 24 }).cancelHours;
   const cancelHrs = 24;
   // const editing = 
@@ -1564,6 +1623,7 @@ function TourDetail({
         <div className="flex gap-2">
 
           <Button 
+            data-type="button-saving-cart-heart"
             variant="secondary" 
             size="sm" leftIcon="heart" 
             type="button"
@@ -1684,9 +1744,13 @@ function TourDetail({
               <span style={{ width: 24, height: 24, flex: 'none', borderRadius: '50%', background: 'var(--wit-yellow-500)', color: 'var(--wit-navy-800)', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>{
                 i+1
                 }</span>
-              <div><div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--wit-navy-800)', display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>{r.name}{r.top && <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--wit-yellow-700)', background: 'var(--wit-yellow-50)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-pill)', padding: '2px 7px', flex: 'none' }}>Don't miss</span>}</div><p style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
-                <span dangerouslySetInnerHTML={{ __html: r.d }} />
-                </p></div>
+              <div><div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--wit-navy-800)', display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>{r.name}{r.top && <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--wit-yellow-700)', background: 'var(--wit-yellow-50)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-pill)', padding: '2px 7px', flex: 'none' }}>Don't miss</span>}</div>
+              
+                <div style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
+                <span dangerouslySetInnerHTML={{ __html: r.d || '' }} />
+                </div>
+
+                </div>
             </div>
           ))}
         </div>
@@ -1765,7 +1829,8 @@ function TourDetail({
       <div className="pt-5 show-only-on-desktop">
           <BookingPanel 
 
-            price={priceStr} priceSuffix={
+            price={priceStr} 
+            priceSuffix={
             // window.WIT_T('pp')
             'pp'
             } nextAvail={
@@ -1885,6 +1950,7 @@ export default function TourDetailWrap({tour,
 
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const tourState = useAppSelector(state=>state.tour.tour);
 
   useEffect(() => {
     
@@ -1914,6 +1980,11 @@ export default function TourDetailWrap({tour,
       date:selectedDate,
       booking_id_for_editing:booking_id_for_editing
     }));
+
+    
+
+    LoadTourByUserDo()
+    // dispatch(setTour(tour));
   }, [
     selectedType,
     selectedRateId,
@@ -1924,12 +1995,29 @@ export default function TourDetailWrap({tour,
     times,
     prices,
     participants,
+    // tour
+    // tour
     // availabilities,
   ]);
 
-  if (!refInitialized) {
-    return null;
+  const LoadTourByUserDo = async () => {
+    // const tour = await
+    /**
+     * We are trying to load the tour by user if is logged in
+     */
+    // console.log("LoadTourByUserDo:::", tour?.id_db);
+    
+    const tourForUser = await LoadTourByUser(tour?.id_db || "")
+    if(tourForUser!==null){
+      dispatch(setTourByUser(tourForUser));
+    }
+    // console.log("LoadTourByUserDo result:::", tourForUser);
+
   }
+
+  /*if (!refInitialized) {
+    return null;
+  }*/
 
   return <>
     <TourDetail 

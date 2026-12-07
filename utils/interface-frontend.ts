@@ -1,5 +1,5 @@
 import { IBookingParticipants } from "@/redux/booking/bookingSlice";
-import { EBookingStatus, EBookingTypeKind, ETourCategory, IKeyPhoto } from "./interface-database";
+import { EBookingStatus, EBookingTypeKind, ECurrency, ETourCategory, IKeyPhoto } from "./interface-database";
 import { IBookedPassangersForUpdate } from "./interface-bokun";
 
 export interface ICityThumbnail {
@@ -54,6 +54,12 @@ export interface ITourThumbnail {
   };
   wished: boolean;
   category: ETourCategory;
+  
+  free_cancellation: boolean;
+  reserved_entry: boolean;
+  small_group: boolean;
+  vip_group: boolean;
+  private_group: boolean;
 }
 
 
@@ -172,4 +178,15 @@ export interface ICartFrontend{
   items: ICartListItemFrontend[];
   total: number;
   lastItem: ICartListItemFrontend | null;
+}
+
+
+
+
+
+export interface ICurrencyRateItem {
+  date: string;
+  base: ECurrency;
+  quote: ECurrency;
+  rate: number;
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import MainFooter from "@/components/footers/MainFooter";
+/*import MainFooter from "@/components/footers/MainFooter";
 import HeaderHome from "@/components/headers/HeaderHome";
 // import HeroHome from "@/components/heroes/HeroHome";
 import HeroSearchExperiences from "@/components/heroes/HeroSearchExperiences";
@@ -10,15 +10,15 @@ import photo_for_yello_banner from "@/assets/images/illustrations-cards-search-r
 import TravellersStories from "@/components/sections/TravellersStories";
 import ContentPhoto from "@/components/sections/ContentPhoto";
 import photo_people from "@/assets/images/banner-content-picture-happy-people.png";
-import FAQs from "@/components/sections/FAQs";
+import FAQs from "@/components/sections/FAQs";*/
 import { getApiData } from "@/utils/api";
 import { IBookingParticipants, ISearchFilters } from "@/redux/booking/bookingSlice";
 import { ICityCounts, IDBTour, IDBTourIncludeDetails } from "@/utils/interface-database";
-import { ICardExperience } from "@/components/sliders/CardExperience";
+/*import { ICardExperience } from "@/components/sliders/CardExperience";
 import SliderExperienceNoItems from "./SliderExperienceNoItems";
-import CardExperienceLabels from "@/components/sliders/CardExperienceLabels";
+import CardExperienceLabels from "@/components/sliders/CardExperienceLabels";*/
 import { getLoggedUser } from "@/utils/supabaseServer";
-import { getTranslations } from "next-intl/server";
+// import { getTranslations } from "next-intl/server";
 import { HeaderHomeTemplate } from "@/components-tailwind/headers/HeaderHome";
 import { AdditionalFiltersWrap, BtnSearchExperiencesWrap, FilterSheetWrap, ResultsIntroAndSortingWrap, SearchSheetWrap } from "@/components-tailwind/filters/search-activities";
 import { ExperiencesInSearchResultsWrap, PrivateTourWrap } from "@/components-tailwind/cards/experiences";
@@ -98,7 +98,8 @@ export default async function PageExperienceSearch({ searchParams }: {
     "POST",
     {
       filters: {
-        city: resolvedParams.city
+        city: resolvedParams.city,
+        category: resolvedParams.category || "all"
       }
     },
     loggedUser === null ? "not-authorize" : "authorize",
@@ -108,6 +109,7 @@ export default async function PageExperienceSearch({ searchParams }: {
   // console.log("pageData::::", pageData);
 
   return <>
+
     <HeaderHomeTemplate />
 
     <div data-scroll="wide">
@@ -125,7 +127,7 @@ export default async function PageExperienceSearch({ searchParams }: {
     </div>
 
     <SearchSheetWrap />
-    <FilterSheetWrap />
+    <FilterSheetWrap tours={[...pageData.tours_most_loved, ...pageData.tours_the_rest]} />
     {/*<HeaderHome />
     <HeroSearchExperiences />
 

@@ -1,7 +1,7 @@
 import { IBookingTimeActivitySlot } from "@/utils/interface-booking";
 import { IDBTourIncludeDetails } from "@/utils/interface-database";
 import { RootState } from "../store";
-import { IFrontendRateWithPrices } from "@/utils/interface-frontend";
+import { IFrontendRateWithPrices, ITourThumbnail } from "@/utils/interface-frontend";
 import { createSelector } from "@reduxjs/toolkit";
 
 // ⚡️ Shared helper that processes both Slot rules and Database Tour configurations
@@ -73,3 +73,32 @@ export const getPrice = createSelector(
     return { price_adults: 0, price_children: 0, price_infants: 0, price: null };
   }
 );
+
+
+    
+export const FilteredToursByAdditionalFilters = (active:{[key:string]:boolean}, tours:ITourThumbnail[]):ITourThumbnail[]=>{
+  const filteredTours = tours.filter((tour: ITourThumbnail) => {
+    
+    if(active['top'] && tour.rating.score < 4.8) {
+      return false;
+    }
+    if(active['cancel'] && tour.free_cancellation!==true) {
+      return false;
+    }
+    if(active['skip'] && tour.reserved_entry!==true) {
+      return false;
+    }
+    if(active['small'] && tour.small_group!==true) {
+      return false;
+    }
+    if(active['vip'] && tour.vip_group!==true) {
+      return false;
+    }
+    if(active['private'] && tour.private_group!==true) {
+      return false;
+    }
+    return true;
+    // return filterChecked;
+  });
+  return filteredTours;
+}

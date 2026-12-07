@@ -35,6 +35,13 @@ export type ICreateCityInput = Omit<ICity, 'id' | 'created_at'>;
 export type IUpdateCityInput = Partial<ICreateCityInput> & Pick<ICity, 'id'>;
 
 
+export enum ECurrency{
+  EUR = "EUR",
+  USD = "USD",
+  GBP = "GBP",
+  // Add more currencies as needed
+}
+
 export interface IDBUser {
   id: string;
   email: string | null;
@@ -45,7 +52,8 @@ export interface IDBUser {
   wallet_address?: string | null;
   created_at?: string;
   keyForLogin10letters?: string;
-  role?: string;
+  role?: string; // it is comming from user meta
+  currency: ECurrency;
 }
 
 
@@ -176,6 +184,13 @@ export interface IDBTour {
   highlights: string[];
   included: string[];
   not_included: string[];
+
+  rating: number;
+  free_cancellation: boolean;
+  reserved_entry: boolean;
+  small_group: boolean;
+  vip_group: boolean;
+  private_group: boolean;
 }
 
 export enum ETypeTourInclusion {

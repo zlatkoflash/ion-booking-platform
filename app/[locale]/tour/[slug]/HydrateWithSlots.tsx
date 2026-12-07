@@ -21,11 +21,12 @@ export default function HydrateWithSlots(
       tourSlug
     });
 
-    console.log("details::::", details);
+    // console.log("details::::", details);
 
     dispatch(setPanelSelectingTime({
       bookingTypes: details.bookingTypes,
-      availableTimes: details.availabilities
+      availableTimes: details.availabilities,
+      // date: "2026-12-10"
     }))
 
   }

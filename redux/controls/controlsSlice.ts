@@ -1,3 +1,5 @@
+
+
 interface IControlSlice {
   mobileMenuIsOpened: boolean;
   modalFiltersShow: boolean;
@@ -11,6 +13,11 @@ interface IControlSlice {
     message: string;
     title: string;
     type: "info" | "success" | "warning" | "danger";
+  },
+
+  rate:{
+    rates:ICurrencyRateItem[],
+    selectedRate:ICurrencyRateItem
   }
 }
 
@@ -27,10 +34,21 @@ const initialState: IControlSlice = {
     message: "",
     title: "",
     type: "info"
+  },
+
+  rate:{
+    rates:[],
+    selectedRate:{
+      date:"-",
+      base:ECurrency.EUR,
+      quote:ECurrency.EUR,
+      rate:1.0
+    }
   }
 }
 
-import { IDBBookingDetails } from "@/utils/interface-database";
+import { ECurrency, IDBBookingDetails } from "@/utils/interface-database";
+import { ICurrencyRateItem } from "@/utils/interface-frontend";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export const controlsSlice = createSlice({
@@ -51,9 +69,27 @@ export const controlsSlice = createSlice({
     },
     setGlobalToaster(state, action: PayloadAction<{ show: boolean, message: string, title: string, type: "info" | "success" | "warning" | "danger" }>) {
       state.globalToaster = action.payload;
+    },
+
+
+    // rates reducers
+    setRates(state, action: PayloadAction<ICurrencyRateItem[]>) {
+      state.rate.rates = action.payload;
+    },
+    setSelectedRate(state, action: PayloadAction<ECurrency>) {
+      const rate = state.rate.rates.find(r=>r.quote===action.payload);
+      if(rate){
+        state.rate.selectedRate = rate;
+      }
+      else{
+        state.rate.selectedRate = initialState.rate.selectedRate;
+      }
+      // state.rate.selectedRate = action.payload;
     }
+
+
   },
 });
 
 export default controlsSlice.reducer;
-export const { setMobileMenuIsOpened, setModalFiltersShow, setTourMobileSectionActive, setShowModalForEarlyPayment, setGlobalToaster } = controlsSlice.actions;
+export const { setMobileMenuIsOpened, setModalFiltersShow, setTourMobileSectionActive, setShowModalForEarlyPayment, setGlobalToaster, setRates, setSelectedRate } = controlsSlice.actions;

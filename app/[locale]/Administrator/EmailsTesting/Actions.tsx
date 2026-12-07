@@ -207,8 +207,16 @@ export enum EMAIL_TEMPLATE_TYPE {
 
   CONTACT_EMAIL = 'contact-email',
 
+  /**
+   * Notification 72 hours before activity info that client will be charged
+   * 96 hours = 4 days will be 
+   */
   CHARGING_NOTIFICATION_72HOURS_BEFORE_ACTIVITY = 'charging-notification-72hours-before-activity',
 
+  /**
+   * Notification 48 hours before activity info that client will be charged
+   * charging mail should be done 72 hours before the activity
+   */
   CHARGING_NOTIFICATION_48HOURS_BEFORE_ACTIVITY_SUCCESS = 'charging-notification-48hours-before-activity-success',
   CHARGING_NOTIFICATION_48HOURS_BEFORE_ACTIVITY_FAILED = 'charging-notification-48hours-before-activity-failed',
 

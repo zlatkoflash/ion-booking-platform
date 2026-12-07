@@ -16,6 +16,7 @@ import { setWishListCount } from "@/redux/auth/userStatsSlice";
 import { Link } from "@/translations-engine/routing";
 import { SaveStateHeart } from "@/components/buttons/ButtonAddHeart";
 import { setShowModalAuth } from "@/redux/auth/authSlice";
+import { GetPriceByCurrency } from "@/utils/strings";
 
 export const railStyle = {
   display: 'flex', gap: 12, overflowX: 'auto', padding:
@@ -656,6 +657,14 @@ function TourCard({ image, badge, location, rating, title, shortTitle, duration,
     [key: string]: any;
   }) {
   const displayTitle = shortTitle || title;
+
+  const rateState = useAppSelector((state) => state.controls.rate);
+  const fromPrice = GetPriceByCurrency({
+    priceEuros: price || 0,
+    rate: rateState.selectedRate,
+    decimals: 2
+  });
+
   return (
     <article className={cx('group flex h-full flex-col overflow-hidden rounded-[var(--card-radius)] border border-slate-200 bg-white shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-within:ring-2 focus-within:ring-navy-400', className ? className : '')} style={style} {...rest}>
 
@@ -677,11 +686,21 @@ function TourCard({ image, badge, location, rating, title, shortTitle, duration,
           {privateOption && <span title="Private option available" className="inline-flex items-center gap-1"><Icon name="user" size={12} color="var(--wit-gray-500)" />Private available</span>}
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 pt-1.5">
-          <div className="flex flex-none items-baseline gap-1 whitespace-nowrap">
+          
+          <div className="flex flex-none items-baseline gap-1 whitespace-nowrap" data-component-type="from-value-price">
             <span className="text-[10.5px] font-semibold text-slate-600">from</span>
             {originalPrice && <span className="text-[11.5px] text-slate-600 line-through">{currency}{originalPrice}</span>}
-            <span className={cx('text-[16.5px] font-extrabold tracking-[-0.01em]', originalPrice ? 'text-success-text' : 'text-navy-700')}>{currency}{price}</span>
+            <span className={cx('text-[16.5px] font-extrabold tracking-[-0.01em]', originalPrice ? 'text-success-text' : 'text-navy-700')}>
+              {
+              // currency
+              }{
+                // price
+                }
+                {fromPrice.symbolAndPrice}
+
+            </span>
           </div>
+
           {soldOut ? <Button variant="secondary" size="xs" disabled>Sold out</Button> : 
           <Button link={`/tour/${id}`} variant={ctaVariant} size="xs" onClick={()=>{
              // onClick

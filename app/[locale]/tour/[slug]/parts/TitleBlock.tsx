@@ -295,7 +295,7 @@ export function getWalkAvailabilityMessage(
   if (!Array.isArray(startTimes) || !Array.isArray(slots)) return "";
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
 
-  console.log("selectedTimeId:::", selectedTimeId);
+  // console.log("selectedTimeId:::", selectedTimeId);
 
   const normalizedRate = rate ?? null;
   const normalizedTimeId = typeof selectedTimeId === "number" ? selectedTimeId : null;

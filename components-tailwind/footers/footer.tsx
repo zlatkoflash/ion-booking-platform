@@ -3,21 +3,79 @@
 import { WIT_DATA } from "@/utils/template-demo-data";
 import { Container, cx } from "../grid";
 import { Icon } from "../icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import logoLight from "@/assets/images/logo-for-footer.png";
 import { Link, usePathname, useRouter } from "@/translations-engine/routing";
 import { useParams } from "next/navigation";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { setSelectedRate } from "@/redux/controls/controlsSlice";
+import { ECurrency } from "@/utils/interface-database";
+import { UpdateUserDetails } from "@/utils/supabaseServer";
 
 /* ---------- Footer — one component, 1 → 4 columns ---------- */
 export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string }) {
-  const tTranslation = useTranslations("TemplateClaude");
 
-  const D = typeof WIT_DATA !== 'undefined' ? WIT_DATA : {};
+  const tTranslation = useTranslations("TemplateClaude");
+  const dispatch = useAppDispatch();
+  const userDB = useAppSelector((state) => state.auth.userDB);
+  // const userAuth = useAppSelector((state) => state.auth.user);
+  // const authState = useAppSelector((state) => state.auth);
+  // console.log('>>>>>:', userDB, userAuth, authState);
+
+  // const D = typeof WIT_DATA !== 'undefined' ? WIT_DATA : {};
   const [pref, setPref] = useState(false);
-  const prefs = { lang: 'English', cur: 'EUR €' };
+  // const prefs = { lang: 'English', cur: 'EUR €' };
   // const lang = prefs.lang || 'English';
-  const cur = prefs.cur || 'EUR €';
+  // const cur = prefs.cur || 'EUR €';
+  const alowedRates:{label:string, value:ECurrency}[] = [
+                    {label: 'EUR €', value: ECurrency.EUR}, 
+                    {label: 'USD $', value: ECurrency.USD}, 
+                    {label: 'GBP £', value: ECurrency.GBP}
+                  ];
+  const currencies: Record<string, string> = {
+    EUR: '€',
+    USD: '$',
+    GBP: '£',
+  };
+  const rateState = useAppSelector((state) => state.controls.rate);
+  const selectedRate = rateState.selectedRate;
+  const cur = alowedRates.find((r) => r.value === selectedRate?.quote) || alowedRates[0];
+  const currencySymbol = currencies[cur.value];
+
+  useEffect(() => {
+    console.log("userDB::::::", userDB);
+    if(userDB!==null && userDB.currency.toString() !== "" && userDB.currency!==null){
+      dispatch(setSelectedRate(userDB.currency));
+    }
+  }, [userDB]);
+
+  const ChangeCurrency = async (currency: ECurrency) => {
+    dispatch(setSelectedRate(currency));
+    console.log("userDB::::::", userDB);
+    if(userDB!==null){
+      await UpdateUserDetails({
+        details: {
+          currency: currency
+        },
+        id: userDB.id
+      });
+    }
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("currency", currency);
+    }
+
+  };
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedCurrency = localStorage.getItem("currency");
+      if (savedCurrency && !userDB) {
+        dispatch(setSelectedRate(savedCurrency as ECurrency));
+      }
+    }
+  }, []);
 
   const local = useLocale();
   const languages = [
@@ -115,7 +173,10 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
                 )}
               >
                 <Icon name="globe" size={16} color="#fff" />
-                {languages.find((l) => l.value === local)?.label} · {cur.split(' ')[1]}
+                {languages.find((l) => l.value === local)?.label} · {
+                  // cur.split(' ')[1]
+                  currencySymbol
+                }
                 <Icon
                   name="chevron-down"
                   size={14}
@@ -152,16 +213,19 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
                 <div className="mb-2 mt-3 text-[11px] font-bold uppercase tracking-[.07em] text-white/55">
                   {tTranslation('currency')}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {['EUR €', 'USD $', 'GBP £'].map((c) => (
-                    <Chip key={c} on={cur === c} label={c} onPick={() => {
+                <div className="flex flex-wrap gap-2" data-type-control="currency-changer">
+                  {alowedRates.map((c) => (
+                    <Chip key={c.value} on={cur.value === c.value} label={c.label} onPick={() => {
                       // set('cur', c)
+                      // dispatch(setSelectedRate(c.value));
+                      ChangeCurrency(c.value)
                     }} />
                   ))}
                 </div>
-                {(cur !== 'EUR €' || local!=="en") && (
+                {}
+                {(cur.value !== 'EUR' || local!=="en") && (
                   <div className="mt-2.5 text-[11.5px] leading-normal text-white/55">
-                    {cur !== 'EUR €' ? 'Prices show at an indicative rate — you’ll always be charged in euro. ' : ''}
+                    {cur.value !== 'EUR' ? 'Prices show at an indicative rate — you’ll always be charged in euro. ' : ''}
                     {local !== 'en'
                       ? 'Interface translation arrives at launch — your walk’s language is chosen at booking.'
                       : ''}

@@ -6,9 +6,14 @@ import { Icon, IconButton } from "../icons";
 import { Button, DateChips, ISearchItem, PartyPicker, partySummary, PlaceField, SheetGrip } from "../shared";
 import { WIT_DATA } from "@/utils/template-demo-data";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { setSearchActivitiesOpen, setSearchAdditionalFiltersOpened, setSearchCity, setSearchDateAndDateLabel, setSearchParticipants } from "@/redux/booking/bookingSlice";
+import { clearAdditionalFilters, EBookingSorting, setBookingSorting, setLoadedToursForAdditionalFilters, setSearchActivitiesOpen, setSearchAdditionalFilters, setSearchAdditionalFiltersOpened, setSearchCity, setSearchDateAndDateLabel, setSearchParticipants } from "@/redux/booking/bookingSlice";
 import { useRouter } from "@/translations-engine/routing";
 import { participantsCount } from "@/utils/booking-client";
+import { updateUrlParam } from "@/utils/navigation";
+import { useSearchParams } from "next/navigation";
+import { ITourThumbnail } from "@/utils/interface-frontend";
+import { FilteredToursByAdditionalFilters } from "@/redux/booking/bookingUtils";
+import { SortDropdown } from "./DropdownSort";
 
 
 /**
@@ -230,9 +235,16 @@ export function SearchSheetWrap() {
 
       router.push(`/experiences-search/?${new URLSearchParams({
         date: search_activities.filters.date === null ? "" : search_activities.filters.date,
-        participants: JSON.stringify(search_activities.filters.participantsCount),
+        // participants: JSON.stringify(search_activities.filters.participantsCount),
+        cadults: search_activities.filters.participantsCount.adults.toString(),
+        cchildren: search_activities.filters.participantsCount.children.toString(),
+        cinfants: search_activities.filters.participantsCount.infants.toString(),
         city: search_activities.filters.city
       }).toString()}`);
+
+      dispatch(
+        setSearchActivitiesOpen(false)
+      )
 
     }} onTour={(searchItem: ISearchItem) => {
 
@@ -266,7 +278,9 @@ export function BtnSearchExperiences() {
         dispatch(setSearchActivitiesOpen(true));
       }} className="flex h-12 w-full max-w-[640px] cursor-pointer items-center gap-3 rounded-pill border border-slate-300 bg-slate-50 px-4 text-left shadow-xs hover:border-slate-400">
         <Icon name="search" size={17} color="var(--wit-navy-600)" />
-        <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-navy-800">{canon}<span className="font-semibold text-slate-600"> · {filters.labeldDate || 'Any date'} · {participantsCount(filters.participantsCount)} guest{participantsCount(filters.participantsCount) !== 1 ? 's' : ''}{activeCount ? ` · ${activeCount} filter${activeCount > 1 ? 's' : ''}` : ''}</span></span>
+        <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-navy-800">{canon}<span className="font-semibold text-slate-600"> · {filters.labeldDate || 'Any date'} · {participantsCount(filters.participantsCount)} guest{participantsCount(filters.participantsCount) !== 1 ? 's' : ''}{
+        // activeCount ? ` · ${activeCount} filter${activeCount > 1 ? 's' : ''}` : ''
+          }</span></span>
         <span className="flex-none text-[12.5px] font-bold text-navy-600 underline">Edit</span>
       </button>
     </div>
@@ -284,6 +298,8 @@ export function BtnSearchExperiencesWrap() {
 export function ResultsIntroAndSorting() {
 
   const filters = useAppSelector(state => state.booking.search_activities.filters);
+  const sorting = useAppSelector(state => state.booking.search_activities.sorting);
+  const dispatch = useAppDispatch();
 
   const canon = filters.city || 'Florence';
   const results = [1, 2, 3, 4];
@@ -302,11 +318,23 @@ export function ResultsIntroAndSorting() {
           <div style={{ fontSize: 21, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--wit-navy-800)' }}>Walks in {canon}</div>
           <div style={{ fontSize: 13, color: 'var(--color-text-subtle)', marginTop: 2 }}>{results.length} {results.length === 1 ? 'walk' : 'walks'}{filtering ? ' match your filters' : ' · free cancellation'}</div>
         </div>
-        <button onClick={() => {
+        
+        
+        
+        {
+          /*<button onClick={() => {
           // cycleSort
         }} aria-label={'Sort — now: ' + sortLabel + '. Tap to change'} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 'var(--radius-pill)', border: sort !== 'rec' ? '1.5px solid var(--wit-navy-800)' : '1px solid var(--color-border-strong)', background: sort !== 'rec' ? 'var(--wit-navy-800)' : 'var(--color-surface)', color: sort !== 'rec' ? '#fff' : 'var(--wit-navy-800)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', marginBottom: 2 }}>
           <Icon name="chevron-down" size={13} color={sort !== 'rec' ? '#fff' : 'var(--wit-navy-600)'} />{sortLabel}
-        </button>
+        </button>*/
+        }
+        <SortDropdown 
+          sort={sorting} 
+          onChange={(v:string) => {
+            dispatch(setBookingSorting(v as EBookingSorting));
+          }} />
+
+
       </div>
       {viaSight && !bestMatch && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 10, padding: '9px 12px', background: 'var(--wit-yellow-50)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-md)' }}>
@@ -329,8 +357,20 @@ export function ResultsIntroAndSortingWrap() {
 export function AdditionalFilters() {
 
   const activeCount = 0;
-  const D = WIT_DATA;
-  const [cat, setCat] = useState("all");
+  // const D = WIT_DATA;
+  // const urlParams
+  const searchParams = useSearchParams();
+  const category = searchParams.get("category"); // string | null
+  const [cat, setCat] = useState(category || "all");
+  const updateUrlParamFor = updateUrlParam();
+
+  const CATEGORIES = [
+    { id: 'all', label: 'All walks', icon: 'compass' },
+    { id: 'art', label: 'Art & museums', icon: 'image' },
+    { id: 'history', label: 'History', icon: 'landmark' },
+    // { id: 'food', label: 'Food & wine', icon: 'utensils' },
+    { id: 'views', label: 'Views', icon: 'mountain' },
+  ];
 
   const dispatch = useAppDispatch();
 
@@ -344,10 +384,17 @@ export function AdditionalFilters() {
         }} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 'var(--radius-pill)', border: activeCount ? '1.5px solid var(--wit-navy-800)' : '1px solid var(--color-border-strong)', background: activeCount ? 'var(--wit-navy-800)' : 'var(--color-surface)', color: activeCount ? '#fff' : 'var(--wit-navy-800)', fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
           <Icon name="filter" size={14} color={activeCount ? '#fff' : 'var(--wit-navy-600)'} />Filters{activeCount ? ` · ${activeCount}` : ''}
         </button>
-        {D.CATEGORIES.map(c => {
+        {
+        // D.CATEGORIES.map(c => {
+        CATEGORIES.map(c=>{
           const on = cat === c.id;
           return (
-            <button key={c.id} aria-pressed={on} onClick={() => setCat(c.id)} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 'var(--radius-pill)', border: on ? '1.5px solid var(--wit-yellow-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-yellow-50)' : 'var(--color-surface)', color: 'var(--wit-navy-800)', fontSize: 13, fontWeight: on ? 700 : 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            <button key={c.id} aria-pressed={on} onClick={() => {
+              setCat(c.id);
+              updateUrlParamFor(
+                [{paramName: 'category', paramValue: c.id}]
+              );
+            }} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 'var(--radius-pill)', border: on ? '1.5px solid var(--wit-yellow-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-yellow-50)' : 'var(--color-surface)', color: 'var(--wit-navy-800)', fontSize: 13, fontWeight: on ? 700 : 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
               <Icon name={c.icon} size={14} color={on ? 'var(--wit-yellow-700)' : 'var(--wit-navy-600)'} />{c.label}
             </button>
           );
@@ -367,7 +414,14 @@ export function AdditionalFiltersWrap() {
 
 
 /* ---------- filters bottom sheet (booleans moved off the results header) ---------- */
-function FilterSheet({ open, active, count, onToggle, onClear, onClose }: {
+function FilterSheet({
+  open,
+  active,
+  count,
+  onToggle,
+  onClear,
+  onClose,
+}: {
   open: boolean;
   active: {
     [key: string]: boolean;
@@ -377,51 +431,236 @@ function FilterSheet({ open, active, count, onToggle, onClear, onClose }: {
   onClear: () => void;
   onClose: () => void;
 }) {
-  const panelRef = useRef(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const loadedTours = useAppSelector((state) => state.booking.search_activities.filters_additional.tours);
 
-  const FILTERS = WIT_DATA.FILTERS;
-  // useSheetHistory(open, onClose);
+  const FILTERS = [
+    { id: "cancel", label: "Free cancellation", icon: "calendar" },
+    { id: "top", label: "Top rated 4.8+", icon: "star" },
+    { id: "skip", label: "Reserved entry", icon: "ticket" },
+    { id: "small", label: "Small group", icon: "users" },
+    { id: "vip", label: "VIP group", icon: "users" },
+    { id: "private", label: "Private group", icon: "users" },
+  ];
+
+  const updateUrlParamFor = updateUrlParam();
+
+  const filteredTours = FilteredToursByAdditionalFilters(
+    active,
+    loadedTours
+  )
+
+  /*const filteredTours = loadedTours.filter((tour: ITourThumbnail) => {
+    
+    if(active['top'] && tour.rating.score < 4.8) {
+      return false;
+    }
+    if(active['cancel'] && tour.free_cancellation!==true) {
+      return false;
+    }
+    if(active['skip'] && tour.reserved_entry!==true) {
+      return false;
+    }
+    if(active['small'] && tour.small_group!==true) {
+      return false;
+    }
+    if(active['vip'] && tour.vip_group!==true) {
+      return false;
+    }
+    if(active['private'] && tour.private_group!==true) {
+      return false;
+    }
+    return true;
+    // return filterChecked;
+  });*/
 
   return (
-    <div aria-hidden={!open} style={{ position: 'fixed', inset: 0, zIndex: 82, pointerEvents: open ? 'auto' : 'none' }}>
-      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(10,37,71,.45)', opacity: open ? 1 : 0, transition: 'opacity .3s', backdropFilter: open ? 'blur(3px)' : 'none' }} />
-      <div className="wit-sheet" ref={panelRef} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, background: 'var(--color-surface)', borderRadius: '24px 24px 0 0', boxShadow: 'var(--shadow-xl)', transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform .34s cubic-bezier(.22,1,.36,1)' }}>
-        <div style={{ padding: '12px 20px 4px' }}>
+    <div
+      aria-hidden={!open}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 82,
+        pointerEvents: open ? "auto" : "none",
+      }}
+    >
+      <div
+        onClick={onClose}
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(10,37,71,.45)",
+          opacity: open ? 1 : 0,
+          transition: "opacity .3s",
+          backdropFilter: open ? "blur(3px)" : "none",
+        }}
+      />
+
+      <div
+        className="wit-sheet"
+        ref={panelRef}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: "var(--color-surface)",
+          borderRadius: "24px 24px 0 0",
+          boxShadow: "var(--shadow-xl)",
+          transform: open ? "translateY(0)" : "translateY(110%)",
+          transition: "transform .34s cubic-bezier(.22,1,.36,1)",
+        }}
+      >
+        <div style={{ padding: "12px 20px 4px" }}>
           <SheetGrip onClose={onClose} sheetRef={panelRef} />
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--wit-navy-800)', margin: 0 }}>Filters</h3>
-            <IconButton icon="x" label="Close" size="sm" variant="ghost" onClick={onClose} />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <h3
+              style={{
+                fontSize: 20,
+                fontWeight: 800,
+                color: "var(--wit-navy-800)",
+                margin: 0,
+              }}
+            >
+              Filters
+            </h3>
+            <IconButton
+              icon="x"
+              label="Close"
+              size="sm"
+              variant="ghost"
+              onClick={onClose}
+            />
           </div>
         </div>
-        <div style={{ padding: '8px 20px 4px', display: 'flex', flexDirection: 'column' }}>
+
+        <div
+          style={{
+            padding: "8px 20px 4px",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
           {FILTERS.map((f, i) => {
             const on = !!active[f.id];
             return (
-              <div key={f.id} role="switch" aria-checked={on} tabIndex={0} onClick={() => onToggle(f.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(f.id); } }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 0', borderTop: i ? '1px solid var(--color-border)' : 'none', cursor: 'pointer' }}>
+              <div
+                key={f.id}
+                role="switch"
+                aria-checked={on}
+                tabIndex={0}
+                onClick={() => onToggle(f.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onToggle(f.id);
+                  }
+                }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "14px 0",
+                  borderTop: i ? "1px solid var(--color-border)" : "none",
+                  cursor: "pointer",
+                }}
+              >
                 <Icon name={f.icon} size={18} color="var(--wit-navy-600)" />
-                <span style={{ flex: 1, fontSize: 15, fontWeight: 700, color: 'var(--wit-navy-800)' }}>{f.label}</span>
-                <span style={{ width: 26, height: 26, flex: 'none', borderRadius: 8, border: `2px solid ${on ? 'var(--wit-navy-600)' : 'var(--color-border-strong)'}`, background: on ? 'var(--wit-navy-600)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  {on && <Icon name="check" size={15} color="#fff" strokeWidth={3} />}
+                <span
+                  style={{
+                    flex: 1,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color: "var(--wit-navy-800)",
+                  }}
+                >
+                  {f.label}
+                </span>
+                <span
+                  style={{
+                    width: 26,
+                    height: 26,
+                    flex: "none",
+                    borderRadius: 8,
+                    border: `2px solid ${
+                      on ? "var(--wit-navy-600)" : "var(--color-border-strong)"
+                    }`,
+                    background: on ? "var(--wit-navy-600)" : "transparent",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {on && (
+                    <Icon name="check" size={15} color="#fff" strokeWidth={3} />
+                  )}
                 </span>
               </div>
             );
           })}
         </div>
-        <div style={{ display: 'flex', gap: 10, padding: '12px 20px calc(20px + env(safe-area-inset-bottom))', borderTop: '1px solid var(--color-border)' }}>
-          <div style={{ flex: 1 }}><Button variant="secondary" size="lg" fullWidth onClick={onClear}>Clear all</Button></div>
-          <div style={{ flex: 1.6 }}><Button variant="primary" size="lg" fullWidth onClick={onClose}>{`Show ${count} walk${count !== 1 ? 's' : ''}`}</Button></div>
+
+        <div
+          style={{
+            display: "flex",
+            gap: 10,
+            padding: "12px 20px calc(20px + env(safe-area-inset-bottom))",
+            borderTop: "1px solid var(--color-border)",
+          }}
+        >
+          <div style={{ flex: 1 }}>
+            <Button variant="secondary" size="lg" fullWidth onClick={onClear}>
+              Clear all
+            </Button>
+          </div>
+          <div style={{ flex: 1.6 }}>
+            <Button variant="primary" size="lg" fullWidth onClick={onClose}>
+              {`Show ${filteredTours.length} walk${filteredTours.length !== 1 ? "s" : ""}`}
+            </Button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-export function FilterSheetWrap() {
+/**
+ * 
+ * @returns This will filter, filter the loaded tours
+ */
+export function FilterSheetWrap(
+  {tours}
+  :
+  {tours:ITourThumbnail[] }
+) {
 
   const dispatch = useAppDispatch()
   const filtersAdditional = useAppSelector((state) => state.booking.search_activities.filters_additional);
 
-  return <FilterSheet open={filtersAdditional.opened} active={{}} count={0} onToggle={() => { }} onClear={() => { }} onClose={() => {
+  const updateUrlParamFor = updateUrlParam(); 
+
+  useEffect(()=>{
+    dispatch(setLoadedToursForAdditionalFilters(tours));
+  }, [tours]);
+
+  return <FilterSheet 
+    open={filtersAdditional.opened} 
+    active={filtersAdditional.fitlers} 
+    count={filtersAdditional.tours.length} onToggle={(v) => {
+    console.log("On filters toggle:", v);
+    dispatch(setSearchAdditionalFilters(v));
+    // updateUrlParamFor([{paramName: v, paramValue: 'Y'}]);
+  }} onClear={() => {
+
+    dispatch(clearAdditionalFilters());
+
+  }} onClose={() => {
     dispatch(setSearchAdditionalFiltersOpened(false));
   }} />
 }

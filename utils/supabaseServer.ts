@@ -6,6 +6,7 @@ import { zconfig } from '@/config/config'
 import { ISupabaseAppMetadata, ISupabaseUser, ISupabaseUserMetadata } from './interface-auth'
 import { cache } from 'react'
 import { IDBUser } from './interface-database'
+import { getApiData } from './api'
 
 // createServerClient()
 
@@ -114,3 +115,31 @@ export const getLoggedUserDB = cache(async function getLoggedUserDB(): Promise<I
 
   return dbUser as IDBUser;
 });
+
+
+export async function isUserLoggedIn(): Promise<boolean> {
+  const supabase = await createServerSupabase();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  return Boolean(session?.access_token);
+}
+
+
+export async function UpdateUserDetails(payload:{
+  details: Partial<IDBUser>,
+  id: string
+}){
+  const details = await getApiData<{
+    ok: boolean,
+    message: string
+  }>("/booking-client/update-user", "POST", {
+    details: payload.details,
+    id: payload.id
+  }, "authorize", "application/json");
+
+  console.log("UpdateUserDetails: details::::::::", details);
+
+  return details;
+}

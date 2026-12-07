@@ -1,3 +1,6 @@
+import { ECurrency } from "./interface-database";
+import { ICurrencyRateItem } from "./interface-frontend";
+
 export function stripHtml(htmlString: string): string {
   if (!htmlString) return "";
 
@@ -65,4 +68,38 @@ export function formatPaymentLabel(supabaseDate: string, paymentId: string): str
 
 export function capitalizeFirstLetter(string: string): string {
   return string.charAt(0).toLocaleUpperCase() + string.slice(1);
+}
+
+
+export function GetPriceByCurrency(payload:{
+  priceEuros: number,
+  rate: ICurrencyRateItem,
+  decimals:number
+}):{
+  symbolAndPrice: string;
+  privateFormattedPrice: string;
+  price: number;
+  symbol: string;
+}{
+  const priceToCurrency = payload.priceEuros * payload.rate.rate;
+  // return formatPrice(priceToCurrency, payload.currency);
+  let symbolCurrency = "";
+  if(payload.rate.quote === ECurrency.GBP){
+    symbolCurrency = "£";
+  }
+  else if(payload.rate.quote === ECurrency.USD){
+    symbolCurrency = "$";
+  }
+  else{
+    symbolCurrency = "€";
+  }
+  // return `${symbolCurrency}${priceToCurrency.toFixed(2)}`;
+  const priceFormatted = priceToCurrency.toFixed(payload.decimals);
+
+  return {
+    privateFormattedPrice: `${priceFormatted}`,
+    symbolAndPrice: `${symbolCurrency}${priceFormatted}`,
+    price: priceToCurrency,
+    symbol: symbolCurrency
+  };
 }

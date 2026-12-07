@@ -13,13 +13,18 @@ export const getApiData = async <T = any>(
   data: any = {},
   authorize: "not-authorize" | "authorize" = "not-authorize",
   contentType: "application/json" | "multipart/form-data" = "application/json",
-  searchParams: {
+  events?: {
+    onProgress?: (progress: number) => void;
+    onError?: (error: {ok: boolean, status: number, message: string}) => void;
+    onSuccess?: (data: T) => void;
+  },
+  /*searchParams: {
     'clear-cache'?: string
-  } = {"clear-cache": "false"}
+  } = {"clear-cache": "false"}*/
 ): Promise<T> => {
 
 
-  console.log("getApiData called with:", { slug, method, authorize, contentType, searchParams });
+  console.log("getApiData called with:", { slug, method, authorize, contentType});
 
   // 1. Setup Base URL
   // Priority: zconfig.supabase.url -> Environment Variable -> Fallback
@@ -31,7 +36,7 @@ export const getApiData = async <T = any>(
 
 
   // 2. Custom Storage Cache Check (Bypass API if file exists)
-  const isClearCache = searchParams['clear-cache'] === "true";
+  /*const isClearCache = searchParams['clear-cache'] === "true";
   if (data.cacheFileName && !isClearCache) {
 
     console.log("CASHE LOADIN.....");
@@ -42,7 +47,7 @@ export const getApiData = async <T = any>(
       // console.log('Cache Hit:', data.cacheFileName);
       return await cacheRes.json();
     }
-  }
+  }*/
 
   const supabase = await createServerSupabase();
   const options: RequestInit = {
@@ -130,22 +135,39 @@ export const getApiData = async <T = any>(
       } as T;
     }
 
+    
+    if (events?.onSuccess) {
+      events.onSuccess(json);
+    }
+
     return json;
 
   } catch (error: any) {
     console.error("Fetch error:", error);
-    return {
+
+    
+    const errroFeedback = {
+        ok: false,
+        status: 500,
+        message: error.message || "Internal network error",
+      };
+
+    if (events?.onError) {
+      events.onError(errroFeedback);
+    }
+    
+    return errroFeedback as T; /*{
       ok: false,
       status: 501,
       message: error.message || "Internal network error",
-    } as T;
+    }*/ 
   }
 };
 
 
 export const LoadJSONCache = async <T = unknown>(
   path: string,
-  type: "tours"
+  type: "tours" | "rates"
 ): Promise<T | null> => {
   const cleanPath = `${path.replace(/^\/+|\/+$/g, "")}.json`;
   if (!cleanPath.toLowerCase().endsWith(".json")) {

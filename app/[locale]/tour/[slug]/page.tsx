@@ -67,7 +67,7 @@ export default async function Page(
     prices: IFrontendRateWithPrices[];
   } | null>(slug, "tours");
 
-  console.log("tour data:::::", data);
+  // console.log("tour data:::::", data);
   // data.prices
   // data.times
 

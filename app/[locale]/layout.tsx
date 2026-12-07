@@ -27,7 +27,7 @@ import ClientInitializer from "@/providers/ClientInitializer";
 import ModalAuth, { ModalAuthTemplate } from "@/components/modals/ModalAuth";
 import { getLoggedUser, getLoggedUserDB } from "@/utils/supabaseServer";
 import StoreProvider from "@/providers/StoreProvider";
-import { getApiData } from "@/utils/api";
+import { getApiData, LoadJSONCache } from "@/utils/api";
 import ServerIsDown from "./ServerStatusScreens/ServerIsDown";
 import ZToasterGlobal from "@/components/toaster/ZToasterGlobal";
 import LogoutTimer from "@/components/LogoutTimer/LogoutTimer";
@@ -37,6 +37,8 @@ import { getCartDetails } from "@/utils/cart";
 import { IUserStatsSlice } from "@/redux/auth/userStatsSlice";
 import { SearchSheetWrap } from "@/components-tailwind/filters/search-activities";
 import { NoResultsServerDown } from "@/components-tailwind/cards/experiences";
+import { ICurrencyRateItem } from "@/utils/interface-frontend";
+import { ECurrency } from "@/utils/interface-database";
 
 /*const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -82,17 +84,15 @@ export default async function RootLayout({
   const [
     { locale },
     messages,
-    // authUser,
-    // authUserDB,
     serverStatus,
     cart_session_id,
-    cart_session_id_single_product_check_price
+    cart_session_id_single_product_check_price,
+    rates,
+    user,
+    userDB
   ] = await Promise.all([
     params,
     getMessages(),
-    // getLoggedUser(),
-    // getLoggedUserDB(),
-    /**/
     getApiData<{
       ok: boolean;
       message: string;
@@ -104,27 +104,22 @@ export default async function RootLayout({
       "application/json"
     ),
     getCartSessionId(),
-    getCartSessionId_single_product_check_price()
+    getCartSessionId_single_product_check_price(),
+    LoadJSONCache<ICurrencyRateItem[]>("latest", "rates"),
+    getLoggedUser(),
+    getLoggedUserDB()
   ]);
 
-  /*
-  const userStats = await getApiData<{
-    ok: boolean;
-    message: string;
-    stats: IUserStatsSlice;
-  }>(
-    "/booking-public/get-user-stats",
-    "POST",
-    {
-      cartSession: cart_session_id
-    },
-    authUser === null ? "not-authorize" : "authorize",
-    "application/json"
-  );*/
+  let selectedRate:ICurrencyRateItem | null = null;
+  if(rates && rates.length>0 && userDB!==null){
+    selectedRate = rates.find(r=>r.quote===userDB.currency) || null;
+  }
 
   const preloadedState = {
     auth: {
       // user: authUser,
+      user: user, // must be null on start
+      userDB: userDB, // must be null on start
       loading: false,
       error: null,
       browser_user_id: null,
@@ -139,6 +134,23 @@ export default async function RootLayout({
           cart_session_id_single_product_check_price
       }
     },
+
+    controls:{
+      rate: {
+        rates: rates || [],
+        selectedRate:
+          selectedRate
+          ?
+          selectedRate
+          :
+          {
+            date:"-",
+            base:ECurrency.EUR,
+            quote:ECurrency.EUR,
+            rate:1.0
+          }
+      }
+    }
 
     /*
     userStats: {

@@ -2,13 +2,14 @@
 
 import { setAuthState, setBrowserUserId, setUserDB } from "@/redux/auth/authSlice";
 import { initialState, IUserStatsSlice, setStats } from "@/redux/auth/userStatsSlice";
+import { setSelectedRate } from "@/redux/controls/controlsSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
 import { getOrGenerateGuestId } from "@/utils/guest";
 import { ISupabaseUser } from "@/utils/interface-auth";
 import { IDBUser } from "@/utils/interface-database";
 import { createClient } from "@/utils/supabaseClient";
-import { getLoggedUser, getLoggedUserDB } from "@/utils/supabaseServer";
+import { getLoggedUser, getLoggedUserDB, isUserLoggedIn } from "@/utils/supabaseServer";
 import { useEffect, useLayoutEffect } from "react";
 
 export default function ClientInitializer(
@@ -32,6 +33,10 @@ export default function ClientInitializer(
 
   const asyncLoadData = async () => {
 
+    const IamLoggedIn = await isUserLoggedIn();
+
+    if(IamLoggedIn!==true)return;
+
     const userAuth = await getLoggedUser();
 
     const userStats = await getApiData<{
@@ -47,23 +52,24 @@ export default function ClientInitializer(
       userAuth === null ? "not-authorize" : "authorize",
       "application/json"
     );
-    /*const [
-      // userDB, 
-      userAuth
-    ] = await Promise.all([
-      // getLoggedUserDB(),
-      getLoggedUser(),
-    ]);*/
+    
 
     dispatch(setStats(userStats.stats));
-    dispatch(setAuthState(userAuth));
-    // dispatch(setUserDB(userDB));
+    /*dispatch(setAuthState(userAuth));
+
+    const userDB = await getLoggedUserDB();
+    // console.log("userDB:::::::", userDB);
+    dispatch(setUserDB(userDB));
+
+    if(userDB!==null && userDB.currency!==null){
+      dispatch(setSelectedRate(userDB.currency));
+    }*/
 
   }
 
   useLayoutEffect(() => {
     asyncLoadData();
-    console.log("useEffect:::: auth.user, cart.cart_session_id, auth.userDB", auth.user, cart.cart_session_id, auth.userDB);
+    // console.log("useEffect:::: auth.user, cart.cart_session_id, auth.userDB", auth.user, cart.cart_session_id, auth.userDB);
   }, [
     // auth.user, cart.cart_session_id, auth.userDB
     dispatch
@@ -74,10 +80,7 @@ export default function ClientInitializer(
 
     // dispatch(setAuthState(initialUser)); // this is happening from layout.tsx
     dispatch(setBrowserUserId(getOrGenerateGuestId()));
-    /*dispatch(setStats(initialStats));
-    dispatch(setUserDB(initialUserDB));*/
-
-    console.log("AuthInitializer useLayoutEffect completed");
+   
 
 
 
@@ -111,8 +114,8 @@ export default function ClientInitializer(
       // dispatch(setAuthState(session?.user ?? null));
       dispatch(setAuthState(userFor));
 
-      // const loggedUserDB: IDBUser | null = await getLoggedUserDB();
-      // dispatch(setUserDB(loggedUserDB));
+      const loggedUserDB: IDBUser | null = await getLoggedUserDB();
+      dispatch(setUserDB(loggedUserDB));
 
       /*if (userFor === null) {
         // set initial stats for the user

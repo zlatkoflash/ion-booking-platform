@@ -54,7 +54,7 @@ export function ModalAuthTemplate() {
 
   const panelRef = useRef(null);
   const modalAuth = useAppSelector((state) => state.auth.modalAuth);
-  console.log("modalAuth::::", modalAuth);
+  // console.log("modalAuth::::", modalAuth);
   const dispatch = useAppDispatch();
 
   const onClose = () => {

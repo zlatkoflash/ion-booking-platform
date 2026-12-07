@@ -59,7 +59,7 @@ export default async function PageViewBookingTicket(
     bookedProductCode: productCode
   }, "authorize", "application/json");
 
-  console.log("details::::", details);
+  // console.log("details::::", details);
 
   // console.log("details:", details);
   // console.log("details.tour:", details.tour);

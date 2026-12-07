@@ -59,7 +59,7 @@ export default async function ConfirmPage(
   }, user ? "authorize" : "not-authorize", "application/json")
 
   // console.log("details:::: confirm page", details);
-  console.log("details:::: confirm page bokun booking", details.bokunBooking);
+  // console.log("details:::: confirm page bokun booking", details.bokunBooking);
 
   if (details.booking === null) {
     return <>

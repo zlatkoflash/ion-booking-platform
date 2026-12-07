@@ -25,7 +25,7 @@ export async function GET(
   })
 
 
-  console.log("details::::", details);
+  // console.log("details::::", details);
 
   if(!details.ok){
     return new Response('Booking not found', {

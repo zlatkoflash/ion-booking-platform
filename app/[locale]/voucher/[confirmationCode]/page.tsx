@@ -25,7 +25,7 @@ export default async function VoucherPage(
     })
   
   
-    console.log("details::::", details);
+    // console.log("details::::", details);
 
     if(!details.ok){
       return <>Booking not found</>

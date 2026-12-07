@@ -13,7 +13,7 @@ export default function MeetingPart(
 ) {
 
   const meeting = tour.meeting;
-  console.log("meeting::::", meeting);
+  // console.log("meeting::::", meeting);
   const [copied, setCopied] = useState(false);
 
   return (
@@ -68,7 +68,7 @@ export default function MeetingPart(
             {meeting.address}
           </p>
 
-          <p
+          <div
             style={{
               fontSize: 13,
               fontWeight: 600,
@@ -88,7 +88,7 @@ export default function MeetingPart(
             <span dangerouslySetInnerHTML={{
               __html: meeting.note
             }} />
-          </p>
+          </div>
 
           {meeting.photo && (
             <img

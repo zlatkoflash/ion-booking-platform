@@ -19,7 +19,7 @@ export default function ZToasterGlobal() {
 
   return <>
     <Toast
-      show={globalToaster.show}
+      show={globalToaster?.show}
       onClose={close}
       onClick={close}
       className={`toast-global`}
@@ -36,7 +36,7 @@ export default function ZToasterGlobal() {
         />*/
         }
         <Title headingType="h4" headingStyle="Text-md-Medium" className="me-auto">
-          {globalToaster.title}
+          {globalToaster?.title}
         </Title>
         {
           /*<Title headingType="span" headingStyle="Text-md-Medium" className="me-auto">
@@ -45,7 +45,7 @@ export default function ZToasterGlobal() {
         }
       </Toast.Header>
       <Toast.Body>
-        <Title headingType="p" headingStyle="Text-sm-Regular">{globalToaster.message}</Title>
+        <Title headingType="p" headingStyle="Text-sm-Regular">{globalToaster?.message}</Title>
       </Toast.Body>
     </Toast>
   </>
