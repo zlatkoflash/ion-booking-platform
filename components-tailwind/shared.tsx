@@ -1511,7 +1511,7 @@ export function Guides({ city, eyebrow = 'Meet the locals', title, sub }: {
     padBottom: number;
   }) {
     return (
-      <div className={cx('relative h-full overflow-hidden', bg)}>
+      <div data-control-type="page-shell" className={cx('relative h-full overflow-hidden', bg)}>
         <div ref={scrollRef} data-scroll onScroll={onScroll} className="h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none]" style={{ paddingBottom: padBottom }}>
           {(title || onBack) && (
             <div className={cx('sticky top-0 z-chrome bg-white/90 backdrop-blur-md border-b border-slate-200 lg:hidden', headerClass ? headerClass : '')} style={{ paddingTop: 'env(safe-area-inset-top)' }}>

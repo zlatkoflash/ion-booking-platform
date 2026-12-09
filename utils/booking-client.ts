@@ -127,7 +127,11 @@ export const processReservedBookingBackToCart = async (
     booking_id: string;
     locale: string,
     browserGuestId: string,
-  }
+  },
+  /*events?:{
+    onError?: (error: any) => void;
+    onSuccess?: (data: any) => void;
+  }*/
 ): Promise<{
   ok: boolean;
   message: string;
@@ -143,6 +147,8 @@ export const processReservedBookingBackToCart = async (
     browser_id: payload.browserGuestId,
 
   }, payload.userAuth !== null ? "authorize" : "not-authorize", "application/json");
+
+  console.log("processReservedBookingBackToCart:::", details);
 
   return details;
 

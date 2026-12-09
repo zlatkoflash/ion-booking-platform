@@ -4,7 +4,7 @@ import { slotDateTimeToSupabaseTimeZone00 } from "./dates-times";
 import { IBokunCart } from "./interface-bokun";
 import { IBookingTimeActivitySlot } from "./interface-booking";
 import { IBookingTypeDetails, EBookingTypeKind, IDBTourIncludeDetails } from "./interface-database";
-import { ICartFrontend, ITourThumbnail } from "./interface-frontend";
+import { ICartFrontend, ICartListItemFrontend, ITourThumbnail } from "./interface-frontend";
 
 
 export const BOOKING_CART_SESSION_COOKIE = 'bokun_cart_session_id';
@@ -31,6 +31,7 @@ export async function AddActivityToCart(
   locale: string*/
   payload:{
     startTimeId: number;
+    activityId:number;
     tour_id: string;
     participantsCount: IBookingParticipants;
     date_start: string;
@@ -43,9 +44,10 @@ export async function AddActivityToCart(
 ): Promise<{
   ok: boolean,
   // detailsAddingToCartSC: IBokunCart,
-  cart: ICartFrontend,
+  // cart: ICartFrontend,
   message: string,
-  pair: ITourThumbnail
+  pair: ITourThumbnail,
+  lastItem: ICartListItemFrontend
 }> {
 
   console.log("payload::::", payload);
@@ -56,12 +58,14 @@ export async function AddActivityToCart(
     // detailsAddingToCartSC: IBokunCart,
     cart: ICartFrontend,
     message: string,
-    pair: ITourThumbnail
+    pair: ITourThumbnail,
+    lastItem: ICartListItemFrontend
   }>("/booking-public/add-activity-to-cart", "POST", {
     // sessionId: cart.cart_session_id,
     sessionId: cart_session_id,
     // tour_id: tour?.id,
     tour_id: payload.tour_id,
+    activityId: payload.activityId,
     // startTimeId: timeSlot?.startTimeId,
     startTimeId: payload.startTimeId,
     // participantsCount: bookingFilters.participantsCount,

@@ -1,6 +1,7 @@
 /** ENUMS derived from CHECK constraints **/
 
 import { IBookingParticipants } from "@/redux/booking/bookingSlice";
+import { IBookedPassangersForUpdate } from "./interface-bokun";
 
 // CHECK (financial_status = ANY (ARRAY['unpaid'::text, 'paid_in_full'::text, 'partially_refunded'::text, 'refunded'::text]))
 export type IDBBookingFinancialStatus = 'unpaid' | 'paid_in_full' | 'partially_refunded' | 'refunded';
@@ -291,6 +292,14 @@ export enum EBookingProductType {
   ACTIVITY = 'activity'
 }
 
+export interface IInvoiceItem {
+  id: number;
+  unitPrice: number;
+  quantity: number;
+  pricingCategoryId: number;
+  title: string;
+}
+
 export interface IDBBooking {
   id: string;
   user_id: string | null;
@@ -346,6 +355,10 @@ export interface IDBBooking {
   booking_type_details: IBookingTypeDetails;
 
   cart_session_id: string | null;
+
+  invoice_items: IInvoiceItem[];
+
+  passangers_info: IBookedPassangersForUpdate[];
 }
 
 export interface IDBBookingDetails extends IDBBooking {

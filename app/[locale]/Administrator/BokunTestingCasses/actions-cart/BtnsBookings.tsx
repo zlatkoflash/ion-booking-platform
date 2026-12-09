@@ -23,7 +23,7 @@ export default function BtnsBooking() {
 function BtnFetchBooking() {
 
   /// cart.json/{sessionId}
-  const bookingId = 'WAL-104609191';
+  const bookingId = 'WAL-110936298';
 
   const action = async () => {
     const result = await getApiData(`/administrator/test-fetch-booking`, "POST", {
@@ -139,7 +139,7 @@ function BtnGetReservedBookingDetails() {
   const locale = useLocale();
   // const 
 
-  const bookingId = "4e424a4e-e9b2-4da0-9157-704dc330a683";
+  const bookingId = "9879385f-aae8-4c5a-b6c2-29b8c96d36b9";
 
   const action = async () => {
     const details = await getReservedBookingDetails({

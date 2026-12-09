@@ -14,6 +14,7 @@ import { getApiData } from "@/utils/api";
 import { AttachDefaultPaymentForBooking, ConfirmReservedBooking } from "@/utils/booking-client";
 import { attachPaymentMethodToCustomer, checkCardDetails, getCustomerIntent, setupCustomerPaymentMethod_card, setupCustomerPaymentMethod_paypal } from "@/utils/checkout-client";
 import { EBookingStatus, IDBBookingDetails } from "@/utils/interface-database";
+import { GetPriceByCurrency } from "@/utils/strings";
 import { getStripeCustomerId_ByBooking } from "@/utils/stripe";
 import { CardCvcElement, CardExpiryElement, CardNumberElement, ExpressCheckoutElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { SetupIntent, StripeCardNumberElement } from "@stripe/stripe-js";
@@ -57,6 +58,14 @@ export default function BookingCheckoutFooter(
   const get_redirectStatus = searchParams.get('redirect_status') as null | "succeeded" | "failed";
   const get_setupIntentId = searchParams.get('setup_intent');
   const setup_intent_client_secret = searchParams.get('setup_intent_client_secret');
+
+  const rateState = useAppSelector(state=>state.controls.rate);
+
+  const priceTotal = GetPriceByCurrency({
+    priceEuros: price_booking.total,
+    rate: rateState.selectedRate,
+    decimals: 2
+  });
 
   /**
    * Effect for executing the payment when is paypal or apple pay
@@ -305,7 +314,7 @@ export default function BookingCheckoutFooter(
             label={
               whenToPay === "payment-type-pay-now" ?
                 // `Pay €${price.total.toFixed(2)} securely` 
-                tForms("pay_price_securely", { price: `€${price_booking.total.toFixed(2)}` })
+                tForms("pay_price_securely", { price: `${priceTotal.symbolAndPrice}` })
                 :
                 // tForms("confirm_your_spot")
                 "Confirm your booking"

@@ -41,7 +41,9 @@ export function updateUrlParam() {
     const newUrl = `${pathname}?${urlParams.toString()}`;
 
     if(onlyUpdateTheLink){
-      window.history.replaceState({}, '', newUrl);
+      // window.history.replaceState({}, '', newUrl);
+      // Good: preserves Next.js internal history state
+      window.history.replaceState(window.history.state, "", newUrl);
     }
     else{
       // Updates the URL and fetches server data quietly in the background

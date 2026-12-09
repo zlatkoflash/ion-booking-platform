@@ -1,8 +1,8 @@
 "use client";
 
-import HeaderHome from "@/components/headers/HeaderHome";
-import BookingAndRefundsHeading from "./Client/BookingsAndRefunds/components/BookingAndRefundsHeading";
-import NoContentIllustration from "./Client/BookingsAndRefunds/components/NoContentIllustration";
+// import HeaderHome from "@/components/headers/HeaderHome";
+// import BookingAndRefundsHeading from "./Client/BookingsAndRefunds/components/BookingAndRefundsHeading";
+// import NoContentIllustration from "./Client/BookingsAndRefunds/components/NoContentIllustration";
 import { useTranslations } from "next-intl";
 import { HeaderHomeTemplate } from "@/components-tailwind/headers/HeaderHome";
 import { NoResults404, NoResults500 } from "@/components-tailwind/cards/experiences";
@@ -17,7 +17,9 @@ export default function ErrorPage() {
 
   return <>
 
-      <HeaderHomeTemplate />
+      {
+        // <HeaderHomeTemplate />
+      }
 
       <div data-scroll="wide">
         
@@ -32,9 +34,11 @@ export default function ErrorPage() {
         <FaqWrap />
         <ReadyToWalkWrap />*/
         }
-        <NeedHelpWrap />
+        {
+          /*<NeedHelpWrap />
         <NewsletterWrap />
-        <FooterWrap />
+        <FooterWrap />*/
+        }
       </div>
 
     {

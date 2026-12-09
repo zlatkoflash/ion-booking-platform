@@ -1128,7 +1128,7 @@ function ParticipantForm({
           // console.log(passangerInfo?.activityBookingId);
           // console.log(passangerInfo?.pricingCategoryBookingId);
 
-          if (!passangerInfo) return null;
+          if (!passangerInfo) return <>No passanger info found</>;
 
           return (
             <div
@@ -1163,7 +1163,7 @@ function ParticipantForm({
                     // i === 0 && contact ? ' (you)' : ''}{w.kind === 'child' ? ` · Child ${w.band.childMin}–${w.band.childMax}` : w.kind === 'infant' ? ` · Infant under ${w.band.infantMax}` : ''
                   }
                 </span>
-                {i === 0 && contact && (
+                {/*i === 0 && contact && (
                   <label
                     style={{
                       display: "flex",
@@ -1190,7 +1190,7 @@ function ParticipantForm({
                     />
                     Same as contact
                   </label>
-                )}
+                )*/}
               </div>
               <div style={{ display: "flex", gap: 10 }}>
                 <Input

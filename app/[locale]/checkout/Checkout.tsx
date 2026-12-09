@@ -62,6 +62,7 @@ import { Fragment } from "react/jsx-runtime";
 import ConfirmationButtons from "./ConfirmationButtons";
 import ConfirmationContent from "./ConfirmationContent";
 import { IBookedPassangersForUpdate } from "@/utils/interface-bokun";
+import { GetPriceByCurrency } from "@/utils/strings";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PK!);
 
@@ -384,10 +385,8 @@ function PayMethod({
 
 /* Honest hold timer — spots are capacity-constrained, so the selected slots
    are held while you check out. From the cross-model review. */
-function HoldBar({ afterExpired }: { afterExpired?: () => void }) {
-  const MillisecondsCreating = useAppSelector(
-    (state) => state.checkout.checkoutDetails.creationMilliseconds,
-  );
+function HoldBar({ afterExpired, MillisecondsCreating }: { afterExpired?: () => void; MillisecondsCreating:number }) {
+  
 
   const getRemainingSeconds = () => {
     if (!MillisecondsCreating) return null;
@@ -395,7 +394,7 @@ function HoldBar({ afterExpired }: { afterExpired?: () => void }) {
     return Math.max(0, 30 * 60 - elapsedSec);
   };
 
-  const [sec, setSec] = useState<number | null>(getRemainingSeconds);
+  const [sec, setSec] = useState<number | null>(null);
 
   useEffect(() => {
     setSec(getRemainingSeconds());
@@ -418,11 +417,13 @@ function HoldBar({ afterExpired }: { afterExpired?: () => void }) {
     return () => clearInterval(id);
   }, [MillisecondsCreating]);
 
-  if (sec === null) return null;
+  // if (sec === null) return null;
 
-  const isExpired = sec <= 0;
-  const mm = String(Math.floor(sec / 60)).padStart(2, "0");
-  const ss = String(sec % 60).padStart(2, "0");
+  const isExpired = sec !== null && sec <= 0;
+  const mm = sec !== null ? String(Math.floor(sec / 60)).padStart(2, "0") : "00";
+  const ss = sec !== null ? String(sec % 60).padStart(2, "0") : "00";
+
+  // if(sec===)
 
   return (
     <div
@@ -480,21 +481,27 @@ function HoldBar({ afterExpired }: { afterExpired?: () => void }) {
 function Checkout({
   tour,
   booking,
-  items: itemsProp,
+  items,
   onBack,
   onHome,
   onAccount,
   onHelp,
   onTour,
+  millisecondsCreated,
+  cartFrontend,
+  existingPaymentMethod
 }: {
   tour: any;
-  booking: any;
-  items: any[];
+  booking: ICartListItemBooking;
+  items: ICartListItemFrontend[];
   onBack: () => void;
   onHome: () => void;
   onAccount: () => void;
   onHelp: () => void;
   onTour: (t: any) => void;
+  millisecondsCreated: number;
+  cartFrontend: ICartFrontend;
+  existingPaymentMethod: IPaymentMethodRecord | null;
 }) {
   const auth = useAppSelector((state) => state.auth);
   const checkout = useAppSelector((state) => state.checkout);
@@ -526,22 +533,7 @@ function Checkout({
   // const D = window.WIT_DATA;
   // const t = tour || D.TOURS[0];
   const t = tour || {};
-  /*const [step, setStep] = useState(
-    // () => (window.WIT_QA && window.WIT_QA.step) || 0
-    0
-  );*/
-  // const [pay, setPay] = useState('card');
-  // const [payWhen, setPayWhen] = useState('now');
-  /*const choosePayWhen = (w:any) => {
-    // window.WIT_TRACK && window.WIT_TRACK('pay_when', { w }); setPayWhen(w);
-  };*/
-  /*const [done, setDone] = useState(
-    // () => !!(window.WIT_QA && window.WIT_QA.confirmed)
-    false
-  );*/
-  /*const choosePay = (m:any) => {
-    // window.WIT_TRACK && window.WIT_TRACK('pay_method', { m }); setPay(m);
-   };*/
+ 
   const [addons, setAddons] = useState({});
   /* §C designed states: inline contact errors, declined payment, availability race */
   // const [contact, setContact] = useState({ first: '', last: '', email: '', phone: '' });
@@ -563,14 +555,7 @@ function Checkout({
   };*/
   /**/
   const validateContact = () => {
-    /*const er = {};
-    if (!contact.first.trim()) er.first = 'Your first name helps your guide greet you.';
-    if (!contact.last.trim()) er.last = 'We need your last name for the booking.';
-    if (!contact.email.trim()) er.email = 'Tickets go by email — we need an address.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim())) er.email = 'That email looks incomplete — mind checking it?';
-    if (!contact.phone.trim()) er.phone = 'A phone number lets your guide reach you on the day.';
-    setErrs(er);
-    return !Object.keys(er).length;*/
+    
     const errors: any = {};
     if (!checkout.contactDetails.firstName.trim())
       errors.first = "Your first name helps your guide greet you.";
@@ -597,72 +582,23 @@ function Checkout({
   const [cardHolderName, setCardHolderName] = useState("");
   const [cardHolderError, setCardHolderError] = useState("");
   const namedItems: ICartListItemFrontend[] =
-    checkout.checkoutDetails.details?.items.filter(
+    // checkout.checkoutDetails.details?.items.filter(
+    cartFrontend?.items.filter(
       (it) => it.booking?.party_object !== null,
     ) || [];
-  /* Payment details are mandatory — card fields validate before Pay. */
-  // const [card, setCard] = useState({ name: '', num: '', exp: '', cvc: '' });
-  // const [cardErrs, setCardErrs] = useState({});
-  // const setCd = (k:any) => (e:any) => { const v = e.target.value; setCard(c => ({ ...c, [k]: v })); setCardErrs(er => ({ ...er, [k]: undefined })); };
-  const validateCard = () => {
-    /*if (pay !== 'card') return true;
-    if (window.WIT_QA && (window.WIT_QA.payDeclined || window.WIT_QA.cardOk)) return true; // QA sims bypass field entry
-    const er = {};
-    if (!card.name.trim()) er.name = 'The cardholder name, as printed on the card.';
-    const digits = card.num.replace(/\D/g, '');
-    if (digits.length < 15 || digits.length > 19) er.num = 'That card number looks incomplete — mind checking it?';
-    const m = /^(\d{2})\s*\/?\s*(\d{2})$/.exec(card.exp.trim());
-    if (!m || +m[1] < 1 || +m[1] > 12) er.exp = 'Expiry as MM / YY.';
-    else if (new Date(2000 + +m[2], +m[1], 1) <= new Date()) er.exp = 'This card looks expired — try another one.';
-    if (!/^\d{3,4}$/.test(card.cvc.trim())) er.cvc = 'The 3–4 digit code on the back.';
-    setCardErrs(er);
-    return !Object.keys(er).length;*/
-  };
-  const toggle = (id: any) => {
-    // window.WIT_TRACK && window.WIT_TRACK('addon_toggle', { id, on: !addons[id] }); setAddons(a => ({ ...a, [id]: !a[id] }));
-  };
-  // const fromCart = !!(itemsProp && itemsProp.length);
+ 
 
-  /* Normalize to a list of walks — a cart order, a direct booking, or the
-     demo fallback — so one code path prices and confirms everything. */
-  const items: ICartListItemFrontend[] =
-    checkout.checkoutDetails.details?.items || [];
-  /*const items = useMemo(() => {
-    const raw = fromCart ? itemsProp : (booking ? [booking] : null);
-    if (!raw) {
-      const counts = { adults: 2, children: 1, infants: 0 };
-      // const bd = D.PRICING.breakdown(t.price, counts);
-      const bd = { lines: [], total: 0 };
-
-      // const dd = D.AVAILABILITY.dateFor(5);
-      const dd = new Date();
-      const _W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], _M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return [{ uid: 'x0', tourId: t.id, title: t.shortTitle || t.title, image: t.image, dateTime: `${_W[dd.getDay()]}, ${_M[dd.getMonth()]} ${dd.getDate()} · 9:00 AM`, party: '2 Adults, 1 Child', counts, lines: bd.lines, totalNum: bd.total, option: null, lang: 'English', isToday: false, daysAhead: 5 }];
-    }
-    return [];
-  }, []);*/
   const multi = items.length > 1;
   // const cancelHrs = (D.policyFor ? D.policyFor(D.ALL_TOURS[items[0].tourId]) : { cancelHours: 24 }).cancelHours;
   const cancelHrs = { cancelHours: 24 };
-  const raceAlts = useMemo(() => {
-    /*if (!race) return [];
-    const m = /(\d{1,2}):(\d{2})/.exec(items[0].dateTime || '');
-    const day = typeof items[0].daysAhead === 'number' ? items[0].daysAhead : 3;
-    const wcap = Math.min(15, (D.ALL_TOURS[items[0].tourId] || {}).capacity || 15);
-    return D.AVAILABILITY.slotsFor(items[0].tourId, day).filter(s => !s.soldOut && (!m || s.time !== m[0])).slice(0, 2).map(s => ({ ...s, left: Math.min(s.left, wcap) }));*/
+  /*const raceAlts = useMemo(() => {
+   
     return [];
-  }, [race]);
-  // const shownItems = movedTo ? items.map((it, i) => (i === 0 ? { ...it, dateTime: it.dateTime.replace(/\d{1,2}:\d{2}(\s?[AP]M)?/, movedTo) } : it)) : items;
+  }, [race]);*/
+  
   const shownItems = items;
 
-  /* Totals come from the shared cart rule (see cart.js). */
-  // const pricing = window.WIT_CART ? window.WIT_CART.pricing(items) : { subtotal: items.reduce((s, i) => s + i.totalNum, 0), discount: 0, total: items.reduce((s, i) => s + i.totalNum, 0), eligible: [] };
-  /*const pricing = {
-    subtotal: items.reduce((s, i) => s + i.totalNum, 0),
-    discount: 0,
-    total: items.reduce((s, i) => s + i.totalNum, 0),
-    eligible: []
-  };*/
+  
   const pricing = {
     subtotal: checkout.checkoutDetails.details?.total as number,
     discount: 0,
@@ -670,18 +606,10 @@ function Checkout({
     eligible: [],
   };
 
-  // const dateMaxCancellation =
-  // const isToday = items.some(i => i.isToday);
-  // checkout.checkoutDetails.details?.items[0].booking.
-  // const isToday:boolean = checkout.checkoutDetails.details?.items.some((item: ICartListItemFrontend) => isTimestampStartingTodayMs(item.booking.dateStartMS)) || false;
-  // const isToday = DateMSIsToday(checkout.checkoutDetails.)
-  /* Pay-later honesty: only offered when every walk is 4+ days out (so €0.00
-     today is really €0.00), and always with the explicit charge date. */
-  // const daysKnown = items.map(i => i.daysAhead).filter(d => typeof d === 'number');
   const daysKnown = [5, 6, 7];
   const minDays = daysKnown.length ? Math.min.apply(null, daysKnown) : null;
   const canLater =
-    !checkout.booking?.earliestActivityStartToday &&
+    !booking?.earliestActivityStartToday &&
     (minDays == null || minDays >= 4);
   const cancelBy =
     checkout.checkoutDetails.dateTill_fullBookingCancellationCanBeDone === null
@@ -690,138 +618,38 @@ function Checkout({
           checkout.checkoutDetails.dateTill_fullBookingCancellationCanBeDone,
           locale,
         );
-  /* Exact cancellation deadline (Legal §4): walk start minus the walk's
-     cancelHours (24h standard; venue-driven exceptions per product). */
-  /*const cancelBy = useMemo(() => {
-    if (isToday) return null;
-    const known = items.filter(i => typeof i.daysAhead === 'number' && !i.isToday);
-    if (!known.length) return null;
-    const soonest = known.reduce((a, b) => (a.daysAhead <= b.daysAhead ? a : b));
-    const m = /(\d{1,2}):(\d{2})/.exec(soonest.dateTime || '');
-    const d = D.AVAILABILITY.dateFor(soonest.daysAhead);
-    d.setHours(m ? +m[1] : 9, m ? +m[2] : 0, 0, 0);
-    const hrs = (D.policyFor ? D.policyFor(D.ALL_TOURS[soonest.tourId]) : { cancelHours: 24 }).cancelHours;
-    d.setTime(d.getTime() - hrs * 60 * 60 * 1000);
-    const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()} at ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    return null;
-  }, [items, isToday]);*/
-  /*const chargeLabel = (() => {
-    if (minDays == null) return '3 days before your walk';
-    const d = D.AVAILABILITY.dateFor(minDays - 3);
-    const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `on ${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}`;
-    return 'on Sat, Nov 2888';
-  })();*/
+  
   const chargeLabel = "[on Sat, Nov 2888]";
   // const optName = items.map(i => i.option).filter(Boolean)[0] || null;
   const optName = `Option Name`;
-  /* Named-ticket participants — computed PER BOOKING ITEM (a cart can mix a
-     standard walk with named venues, each with its own mode, party, age bands
-     and age bands). POST-PAYMENT collection, IMMEDIATE (owner call Aug 9 pm):
-     checkout is always lead-only — walker details never block payment, so
-     Apple Pay is one tap — and the details sheet opens right after
-     confirmation asking for everything NOW: venue tickets are only confirmed
-     once names are in, and timed entries can sell out. No walk-relative
-     deadline ("by the day before") is ever shown; My trips is the recovery
-     path for skippers, not a sanctioned later. */
-  // const qaP = window.WIT_QA && window.WIT_QA.participants; // 'now' | 'dob' | 'post'
-  // const qaP = null;
-  /*const namedItems = useMemo(() => items.map((it, idx) => {
-    const wt = D.ALL_TOURS[it.tourId] || t || {};
-    const p = D.policyFor ? D.policyFor(wt) : { participantDetails: 'none', nameLockHours: 24 };
-    let mode = p.participantDetails || 'none';
-    if (qaP === 'dob' && idx === 0) mode = 'namesDob'; else if ((qaP === 'now' || qaP === 'post') && mode === 'none' && idx === 0) mode = 'names';
-    if (mode === 'none') return null;
-    return { idx, title: it.title, mode, labels: walkerLabels(it.counts, wt.participantScope === 'all', wt.ageBands) };
-    return [];
-  }).filter(Boolean), []);*/
+
 
   const [walkersBy, setWalkersBy] = useState(
     // () => { const o = {}; namedItems.forEach(n => { o[n.idx] = n.labels.map(() => ({})); }); return o; }
     {},
   );
-  const [wErrsBy, setWErrsBy] = useState({});
-  /*const saveNames = () => {
-    let ok = true; const errs = {};
-    namedItems.forEach(n => { const e = validateWalkers(walkersBy[n.idx] || [], n.labels, n.mode); errs[n.idx] = e; if (Object.keys(e).length) ok = false; });
-    setWErrsBy(errs);
-    if (!ok) { window.WIT_TRACK && window.WIT_TRACK('traveller_details_error', { surface: 'confirmation' }); return; }
-    window.WIT_TRACK && window.WIT_TRACK('traveller_details_saved', { surface: 'confirmation', walks: namedItems.length });
-    setNamesSaved(true); setNamesOpen(false);
-    try { const rec = JSON.parse(localStorage.getItem('WIT_LAST_BOOKING') || 'null'); if (rec && rec.ref === bookedRef) { delete rec.needsNames; rec.namesDone = true; localStorage.setItem('WIT_LAST_BOOKING', JSON.stringify(rec)); } } catch (e) {}
-  };*/
-  /* The sheet presents itself a beat after the success moment, so it reads
-     as the natural next step — never a wall before payment. */
-
-  // const paying = Math.max(1, Math.max.apply(null, items.map(i => (i.counts.adults || 0) + (i.counts.children || 0))));
-  const paying = 1066;
-  /* Private-guide upsell disappears when a booking is already private, the
-     product is self-guided, or departure is under the add-on's lead time —
-     a guide can't be arranged that late; per-person add-ons price by paying guests. */
-  /*const leadHours = useMemo(() => items.reduce((min:any, it:any) => {
-    const d = typeof it.daysAhead === 'number' ? it.daysAhead : (it.isToday ? 0 : null);
-    if (d == null) return min;
-    const m = /(\d{1,2}):(\d{2})\s*([AP]M)?/i.exec(it.dateTime || '');
-    let h = m ? +m[1] : 9;
-    if (m && m[3] && /pm/i.test(m[3]) && h < 12) h += 12;
-    if (m && m[3] && /am/i.test(m[3]) && h === 12) h = 0;
-    const dt = D.AVAILABILITY.dateFor(d); dt.setHours(h, m ? +m[2] : 0, 0, 0);
-    const lh = (dt.getTime() - Date.now()) / 3600000;
-    return min == null ? lh : Math.min(min, lh);
-    return [];
-  }, null), []);*/
-  // const ADDON_LIST = D.ADDONS.filter(a => !(a.id === 'guide' && (items.some(i => i.option === 'Private group') || t.guided === false)) && !(a.minLeadHours && leadHours != null && leadHours < a.minLeadHours));
+  // const [wErrsBy, setWErrsBy] = useState({});
+  
+  // const paying = 1066;
+  
   const ADDON_LIST: any[] = [];
-  const amt = (a: any) => (a.perPerson ? a.price * paying : a.price);
+  // const amt = (a: any) => (a.perPerson ? a.price * paying : a.price);
   // const addonsTotal = ADDON_LIST.reduce((s, a) => s + (addons[a.id] ? amt(a) : 0), 0);
   const addonsTotal = 0;
-  // const addonCount = ADDON_LIST.filter((a:any) => addons[a.id]).length;
-  // const addonCount = 1;
-  // const selectedAddons = ADDON_LIST.filter((a:any) => addons[a.id]).map((a:any) => ({ ...a, amount: amt(a) }));
+ 
+  const rateState = useAppSelector(state=>state.controls.rate)
+
   const selectedAddons: any[] = [];
   // const total = D.CUR ? D.CUR.fmt2(pricing.total + addonsTotal) : '€' + (pricing.total + addonsTotal).toFixed(2);
   const total = pricing.total + addonsTotal;
-  // const tickets = items.reduce((s, i) => s + (i.counts.adults || 0) + (i.counts.children || 0) + (i.counts.infants || 0), 0);
-  // const tickets = 1068;
-  // const reserved = payWhen === 'later' && canLater;
-  // const reserved = checkout.whenToPay==="payment-later-reserve-now";
-  /*const dayBefore = t.ticketing === 'day-before';
-  const guideTix = t.ticketing === 'guide'; // food tour etc — the guide brings tickets on the day
-  const emailSub = dayBefore ? 'Itinerary in your inbox — named venue tickets follow the day before' : 'Itinerary and tickets are in your inbox';*/
-  // const [bookedRef] = useState(() => 'WIT-WAL-' + String(86000000 + Math.floor(Math.random() * 899999)));
-  // const [voucherOpen, setVoucherOpen] = useState(false);
-  /* One completion path: track, remember the booking for the Trips dashboard,
-     empty the suitcase if this order came from it, then show confirmation. */
-  /*const completeBooking = (method:string, extra?:any) => {
-    window.WIT_TRACK && window.WIT_TRACK('booking_confirmed', Object.assign({ total, pay: method, payWhen, addons: addonCount, walks: items.length, discount: pricing.discount }, extra || {}));
-    try {
-      localStorage.setItem('WIT_LAST_BOOKING', JSON.stringify({
-        at: Date.now(),
-        ref: bookedRef, tourId: items[0].tourId, date: items[0].dateTime, party: items[0].party,
-        more: items.length - 1,
-        status: reserved ? 'Reserved' : 'Confirmed',
-        due: reserved ? total : undefined,
-        payBy: reserved ? chargeLabel.replace(/^on /, '') : undefined,
-        needsNames: named ? true : undefined,
-        namesMode: named ? namedItems[0].mode : undefined,
-      }));
-    } catch (e) {}
-    if (fromCart && window.WIT_CART) window.WIT_CART.clear();
-    setDone(true);
-  };*/
+  const pricingDetails = GetPriceByCurrency({
+    decimals:2,
+    rate: rateState.selectedRate,
+    priceEuros: cartFrontend.total,
+  });
 
-  /*const itemsFlorence:any[] = [];
 
-  const stripeOptionsCard:any = {
-                      currency: "eur",
-                      // mode: "payment" as const,
-                      // amount: 0,
-                      mode: "setup",
-
-                    };
-  const stripeOptionsPaypal = {};
-  const stripeOptionsAppleGooglePay = {};*/
+  
 
   const summary = (
     <OrderSummary
@@ -832,9 +660,10 @@ function Checkout({
       // total={total}
       total={
         // "1440.44"
-        `€${checkout.checkoutDetails.details?.total.toFixed(2)}`
+        // `€${checkout.checkoutDetails.details?.total.toFixed(2)}`
+        pricingDetails.symbolAndPrice
       }
-      isToday={checkout.booking?.earliestActivityStartToday || false}
+      isToday={booking?.earliestActivityStartToday || false}
       cancelBy={cancelBy || undefined}
       // cancelBy={"2025-10-20"}
       // hrs={cancelHrs}
@@ -846,17 +675,37 @@ function Checkout({
 
   const [goingBack, setGoingBack] = useState(false);
   const RestoreTheCartDo = async () => {
-    setGoingBack(true);
 
-    await processReservedBookingBackToCart({
+    /**
+     * We can not restore the cart, we do have reserved booking 30 minutes, so we should show in the header some status bar that we have reserved booking and it will be available for 30 minutes. Going back to cart will not restore the cart, that cart is empty after reservation. 
+     * 
+     * So we should redirect to home page or show a message that we have reserved booking and it will be available for 30 minutes.
+     */
+
+    /*setGoingBack(true);
+
+    // await 
+    processReservedBookingBackToCart({
       booking_id: checkout.checkoutDetails.booking_parent_id as string,
       cart_session_id: cart.cart_session_id,
       userAuth: auth.user,
       locale: locale,
       browserGuestId: auth.browser_user_id as string,
+    }).then((data) => {
+      console.log("Finished:", data);
+      router.refresh();
+    })
+    .catch((err) => {
+      console.error("Failed:", err);
     });
 
-    router.push("/cart");
+    return;
+
+    router.push("/cart");*/
+
+
+    router.push("/")
+
   };
 
   const [timerIsExpired, setTimerIsExpired] = useState(false);
@@ -871,6 +720,7 @@ function Checkout({
         })}`*/
       }
       <div
+        data-control-type="checkout-header"
         className="lg:!grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6"
         style={{
           display: "flex",
@@ -937,13 +787,14 @@ function Checkout({
         afterExpired={() => {
           setTimerIsExpired(true);
         }}
+        MillisecondsCreating={millisecondsCreated}
       />
     </Fragment>
   );
 
   // checkout.
 
-  if (checkout.step === ECheckoutStep.CONFIRMED) {
+  if (checkout.step === ECheckoutStep.CONFIRMED || booking.status === EBookingStatus.CONFIRMED) {
     return <ConfirmationContent />;
   }
 
@@ -961,8 +812,11 @@ function Checkout({
           timerIsExpired={timerIsExpired}
           validateContact={validateContact}
           total={total}
-          isToday={checkout.booking?.earliestActivityStartToday || false}
+          isToday={booking?.earliestActivityStartToday || false}
           cardHolderName={cardHolderName}
+          booking_parent_id={booking?.id || ""}
+          booking={booking}
+          existingPaymentMethod={null}
         />
         </>
 
@@ -1078,24 +932,28 @@ function Checkout({
             </>
           )}
           {auth.user !== null &&
-            checkout.booking?.status === EBookingStatus.RESERVED &&
-            checkout.existingPaymentMethod !== null && (
+            // checkout.booking?.status === EBookingStatus.RESERVED 
+            booking.status === EBookingStatus.RESERVED 
+            &&
+            existingPaymentMethod !== null && (
               <>
                
-
                 <ConfirmationButtons
                   timerIsExpired={timerIsExpired}
                   validateContact={() => true}
                   total={total}
-                  isToday={checkout.booking.earliestActivityStartToday || false}
+                  isToday={booking.earliestActivityStartToday || false}
                   cardHolderName=""
                   expressCheckoutButton={true}
+                  booking_parent_id={booking.id || ""}
+                  booking={booking}
+                  existingPaymentMethod={existingPaymentMethod}
                 />
 
               </>
             )}
 
-          {checkout.booking?.status === EBookingStatus.RESERVED && (
+          {booking?.status === EBookingStatus.RESERVED && (
             <div
               aria-hidden="true"
               style={{
@@ -1131,7 +989,7 @@ function Checkout({
             </div>
           )}
 
-          {checkout.booking?.status === EBookingStatus.RESERVED && (
+          {booking?.status === EBookingStatus.RESERVED && (
             <>
               <h3
                 style={{
@@ -1399,9 +1257,9 @@ function Checkout({
               {ADDON_LIST.length > 0 && (
                 <AddOns
                   addons={addons}
-                  toggle={toggle}
+                  toggle={()=>{}}
                   list={ADDON_LIST}
-                  paying={paying}
+                  paying={0}
                 />
               )}
             </>
@@ -1457,7 +1315,7 @@ function Checkout({
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
-                {raceAlts.map((s: any) => (
+                {[].map((s: any) => (
                   <button
                     key={s.time}
                     onClick={() => {
@@ -1533,7 +1391,10 @@ function Checkout({
                 // window.WIT_T("Pay now")
                 `Pay now`
               }
-              sub={total.toFixed(2)}
+              sub={
+                // total.toFixed(2)
+                pricingDetails.symbolAndPrice
+              }
               selected={
                 // payWhen === 'now' || !canLater
                 checkout.whenToPay === "payment-type-pay-now"
@@ -1569,7 +1430,7 @@ function Checkout({
                     fontWeight: 600,
                   }}
                 >
-                  {checkout.booking?.earliestActivityStartToday
+                  {booking?.earliestActivityStartToday
                     ? "A walk in this order starts today — pay now to confirm your spots instantly."
                     : `Your ${multi ? "first walk" : "walk"} is less than 4 days away, so payment confirms your spots — pay-later isn\u2019t available this close to departure.`}
                 </span>
@@ -1582,7 +1443,7 @@ function Checkout({
                   `Reserve now & pay later`
                 }
                 // sub={`${D.CUR.fmt2(0)} today`}
-                sub={`€0 today`}
+                sub={`${pricingDetails.symbol}0 today`}
                 // selected={payWhen === 'later'}
                 selected={checkout.whenToPay === "payment-later-reserve-now"}
                 onClick={() => {
@@ -1826,10 +1687,10 @@ function Checkout({
         {[
           [
             "check-circle",
-            checkout.booking?.earliestActivityStartToday
+            booking?.earliestActivityStartToday
               ? "Instant confirmation"
               : "Free cancellation",
-            checkout.booking?.earliestActivityStartToday
+            booking?.earliestActivityStartToday
               ? "Your tickets arrive by email right away"
               : cancelBy
                 ? "Full refund if you cancel before " + cancelBy
@@ -1912,6 +1773,15 @@ export default function CheckoutWrap({
   );
   const dispatch = useAppDispatch();
 
+  const contactDetails = {
+        firstName: customer.first_name,
+        lastName: customer.second_name,
+        email: customer.email_address,
+        phoneBase: customer.phone_number,
+        phoneCountryCode: customer.phone_country_code,
+        subscribeToNewsletter: customer.subscribeToNewsletter,
+      };
+
   useEffect(() => {
     console.log("checkoutDetails", checkoutDetails);
     dispatch(
@@ -1926,14 +1796,7 @@ export default function CheckoutWrap({
     );
 
     dispatch(
-      setContactDetails({
-        firstName: customer.first_name,
-        lastName: customer.second_name,
-        email: customer.email_address,
-        phoneBase: customer.phone_number,
-        phoneCountryCode: customer.phone_country_code,
-        subscribeToNewsletter: customer.subscribeToNewsletter,
-      }),
+      setContactDetails(contactDetails),
     );
 
     dispatch(setBooking(booking));
@@ -1961,13 +1824,17 @@ export default function CheckoutWrap({
       <Elements stripe={stripePromise} options={stripeOptions}>
         <Checkout
           tour={{}}
-          booking={{}}
-          items={[]}
+          booking={booking}
+          items={details.items}
           onBack={() => {}}
           onHome={() => {}}
           onAccount={() => {}}
           onHelp={() => {}}
           onTour={() => {}}
+          millisecondsCreated={creationMilliseconds}
+          cartFrontend={details}
+          existingPaymentMethod={existingPaymentMethod}
+          // customer={customer}
         />
       </Elements>
     </>

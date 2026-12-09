@@ -5,16 +5,16 @@ import SignupForm, { SignUpDetailsTemplate } from "@/app/[locale]/user/auth/sign
 import { setShowModalAuth } from "@/redux/auth/authSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useRef, useState } from "react";
-import {
+/*import {
   // Button, 
   Modal
-} from "react-bootstrap";
+} from "react-bootstrap";*/
 import ModalCloseButton from "./ModalCloseButton";
 import ForgotPasswordForm, { ForgotPasswordDetailsTemplate } from "@/app/[locale]/user/auth/forgot-password/ForgotPasswordFormt";
 import { Button, Input, SheetGrip } from "@/components-tailwind/shared";
 import { IconButton } from "@/components-tailwind/icons";
 
-export default function ModalAuth() {
+/*export default function ModalAuth() {
 
   // const [show, setShow] = useState(false);
   const dispatch = useAppDispatch();
@@ -48,7 +48,7 @@ export default function ModalAuth() {
       </Modal.Body>
     </Modal>
   </>
-}
+}*/
 
 export function ModalAuthTemplate() {
 

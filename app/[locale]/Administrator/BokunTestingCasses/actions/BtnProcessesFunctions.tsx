@@ -18,7 +18,7 @@ export default function BtnsProcessesFunctions() {
     <SetCartToReservedBooking />
     <BtnCartToBookingConfirmation />
     <BtnAddRemoveParticipantToConfirmedBooking />
-    <BtnCartToReservation />
+    <BtnCartToReservationAndBackToCart />
     <BtnAddItemsCartsReservation />
 
     <BtnUpdateCustomerBookingDetails />
@@ -128,6 +128,7 @@ function BtnCartToBookingConfirmation() {
       {
         startTimeId: detailsForProcess.timeSlot?.startTimeId,
         tour_id: detailsForProcess.tour?.id,
+        activityId: detailsForProcess.tour.api_experience_id,
         participantsCount: { adults: 1, children: 0, infants: 0 },
         date_start: date,
         rateId: detailsForProcess.timeSlot?.defaultRateId,
@@ -215,96 +216,116 @@ function BtnCartToBookingConfirmation() {
   </>
 }
 
-function BtnCartToReservation(){
-
-  
+function BtnCartToReservationAndBackToCart() {
   const cart = useAppSelector((state) => state.booking.cart);
   const browserGuestId = useAppSelector((state) => state.auth.browser_user_id);
   const locale = useLocale();
   const userAuth = useAppSelector((state) => state.auth.user);
 
-  const action = async ()=>{
+  const action = async () => {
+    const totalStart = performance.now();
+    const date = "2026-12-23";
 
-    
-    const date = '2026-12-05'
-
-
+    let stepStart = performance.now();
     const detailsForProcess = await getApiData<{
-      ok: boolean,
-      tour: IDBTourIncludeDetails,
-      timeSlot: IBookingTimeActivitySlot,
-      message: string
-    }>("/booking-public/get-details-for-testing-processing", "POST", {
-
-      date: date
-
-    }, "not-authorize", "application/json");
-    console.log("detailsForProcess:", detailsForProcess);
+      ok: boolean;
+      tour: IDBTourIncludeDetails;
+      timeSlot: IBookingTimeActivitySlot;
+      message: string;
+    }>(
+      "/booking-public/get-details-for-testing-processing",
+      "POST",
+      { date },
+      "not-authorize",
+      "application/json"
+    );
+    console.log(
+      `[1] get-details-for-testing-processing: ${(performance.now() - stepStart).toFixed(0)}ms`,
+      detailsForProcess
+    );
 
     if (detailsForProcess.ok !== true) {
       console.error("Error getting details for process", detailsForProcess.message);
       return;
     }
 
-
+    stepStart = performance.now();
     let resultAddActivityToCart = await AddActivityToCart(
       cart.cart_session_id,
-      
       {
         startTimeId: detailsForProcess.timeSlot?.startTimeId,
         tour_id: detailsForProcess.tour?.id,
-        participantsCount: { adults: 3, children: 2, infants: 0 },
+        activityId: detailsForProcess.tour.api_experience_id,
+        participantsCount: { adults: 2, children: 0, infants: 0 },
         date_start: date,
         rateId: detailsForProcess.timeSlot?.defaultRateId,
         browserGuestId: browserGuestId as string,
         locale: locale as string,
-        booking_type: EBookingTypeKind.SMALL
+        booking_type: EBookingTypeKind.SMALL,
       }
     );
+    console.log(
+      `[2] AddActivityToCart #1: ${(performance.now() - stepStart).toFixed(0)}ms`,
+      resultAddActivityToCart
+    );
+
+    stepStart = performance.now();
     resultAddActivityToCart = await AddActivityToCart(
       cart.cart_session_id,
-      
       {
         startTimeId: detailsForProcess.timeSlot?.startTimeId,
         tour_id: detailsForProcess.tour?.id,
-        participantsCount: { adults: 0, children: 1, infants: 0 },
+        activityId: detailsForProcess.tour.api_experience_id,
+        participantsCount: { adults: 0, children: 2, infants: 3 },
         date_start: date,
         rateId: detailsForProcess.timeSlot?.defaultRateId,
         browserGuestId: browserGuestId as string,
-        locale: locale as string
+        locale: locale as string,
       }
     );
+    console.log(
+      `[3] AddActivityToCart #2: ${(performance.now() - stepStart).toFixed(0)}ms`,
+      resultAddActivityToCart
+    );
 
-    console.log("resultAddActivityToCart:", resultAddActivityToCart);
-
-    const detailsProcessConvertingToReservedBooking = await ProcessTheCartToReservedBooking(
-      {
+    stepStart = performance.now();
+    const detailsProcessConvertingToReservedBooking =
+      await ProcessTheCartToReservedBooking({
         userAuth: userAuth,
         cart_session_id: cart.cart_session_id,
         locale: locale,
-        browserGuestId: browserGuestId as string
-      }
+        browserGuestId: browserGuestId as string,
+      });
+    console.log(
+      `[4] ProcessTheCartToReservedBooking: ${(performance.now() - stepStart).toFixed(0)}ms`,
+      detailsProcessConvertingToReservedBooking
     );
 
-    console.log("detailsProcessConvertingToReservedBooking:", detailsProcessConvertingToReservedBooking);
-
-    
-    // TODO: Implement setting reserved booking back to cart
+    stepStart = performance.now();
     const detailsBackToCart = await processReservedBookingBackToCart({
       userAuth: userAuth,
       cart_session_id: cart.cart_session_id,
       locale: locale,
       browserGuestId: browserGuestId as string,
-      booking_id: detailsProcessConvertingToReservedBooking.booking.id
-    })
-    console.log("details after setting reserved booking back to cart:", detailsBackToCart);
+      booking_id: detailsProcessConvertingToReservedBooking.booking.id,
+    });
+    console.log(
+      `[5] processReservedBookingBackToCart: ${(performance.now() - stepStart).toFixed(0)}ms`,
+      detailsBackToCart
+    );
 
+    console.log(
+      `[TOTAL] Full flow finished in ${(performance.now() - totalStart).toFixed(0)}ms`
+    );
+  };
 
-  }
-  
-  return <>
-    <Button onClick={() => action()}>Add Items {`=>`} Cart {`=>`} Reservation {`=>`} Back To Cart </Button>
-  </>
+  return (
+    <>
+      <Button onClick={() => action()}>
+        Add Items {`=>`} Cart {`=>`} Reservation {`=>`} Back To Cart
+      </Button>
+    </>
+  );
 }
 
 
@@ -370,8 +391,7 @@ function BtnAddRemoveParticipantToConfirmedBooking() {
 }
 
 
-function BtnAddItemsCartsReservation(){
-
+function BtnAddItemsCartsReservation() {
   const cart = useAppSelector((state) => state.booking.cart);
   const browserGuestId = useAppSelector((state) => state.auth.browser_user_id);
   const locale = useLocale();
@@ -379,75 +399,80 @@ function BtnAddItemsCartsReservation(){
 
   const action = async () => {
     // TODO: Implement adding items to cart for reservation
+    const tActionStart = performance.now();
+    const date = "2026-12-28";
 
-    
-    const date = '2026-12-05'
-
-
+    console.log(`[BtnAddItemsCartsReservation] before getDetailsForProcess date=${date}`);
+    const tDetailsStart = performance.now();
     const detailsForProcess = await getApiData<{
-      ok: boolean,
-      tour: IDBTourIncludeDetails,
-      timeSlot: IBookingTimeActivitySlot,
-      message: string
+      ok: boolean;
+      tour: IDBTourIncludeDetails;
+      timeSlot: IBookingTimeActivitySlot;
+      message: string;
     }>("/booking-public/get-details-for-testing-processing", "POST", {
-
-      date: date
-
+      date: date,
     }, "not-authorize", "application/json");
-    console.log("detailsForProcess:", detailsForProcess);
+    console.log(`[BtnAddItemsCartsReservation] after getDetailsForProcess elapsed=${(performance.now() - tDetailsStart).toFixed(1)}ms ok=${detailsForProcess.ok}`);
 
     if (detailsForProcess.ok !== true) {
-      console.error("Error getting details for process", detailsForProcess.message);
+      console.error(`[BtnAddItemsCartsReservation] error getting details message=${detailsForProcess.message}`);
       return;
     }
 
-
+    console.log(`[BtnAddItemsCartsReservation] before AddActivityToCart #1 session=${cart.cart_session_id} activity=${detailsForProcess.tour.api_experience_id}`);
+    const tAdd1Start = performance.now();
     let resultAddActivityToCart = await AddActivityToCart(
       cart.cart_session_id,
-      
       {
         startTimeId: detailsForProcess.timeSlot?.startTimeId,
         tour_id: detailsForProcess.tour?.id,
+        activityId: detailsForProcess.tour.api_experience_id,
         participantsCount: { adults: 1, children: 0, infants: 0 },
         date_start: date,
         rateId: detailsForProcess.timeSlot?.defaultRateId,
         browserGuestId: browserGuestId as string,
-        locale: locale as string
+        locale: locale as string,
       }
     );
+    console.log(`[BtnAddItemsCartsReservation] after AddActivityToCart #1 elapsed=${(performance.now() - tAdd1Start).toFixed(1)}ms`);
+
+    console.log(`[BtnAddItemsCartsReservation] before AddActivityToCart #2 session=${cart.cart_session_id} activity=${detailsForProcess.tour.api_experience_id}`);
+    const tAdd2Start = performance.now();
     resultAddActivityToCart = await AddActivityToCart(
       cart.cart_session_id,
-      
       {
         startTimeId: detailsForProcess.timeSlot?.startTimeId,
         tour_id: detailsForProcess.tour?.id,
+        activityId: detailsForProcess.tour.api_experience_id,
         participantsCount: { adults: 0, children: 1, infants: 0 },
         date_start: date,
         rateId: detailsForProcess.timeSlot?.defaultRateId,
         browserGuestId: browserGuestId as string,
-        locale: locale as string
+        locale: locale as string,
       }
     );
+    console.log(`[BtnAddItemsCartsReservation] after AddActivityToCart #2 elapsed=${(performance.now() - tAdd2Start).toFixed(1)}ms`);
 
-    console.log("resultAddActivityToCart:", resultAddActivityToCart);
-
+    console.log(`[BtnAddItemsCartsReservation] before ProcessTheCartToReservedBooking session=${cart.cart_session_id}`);
+    const tReserveStart = performance.now();
     const detailsProcessConvertingToReservedBooking = await ProcessTheCartToReservedBooking(
       {
         userAuth: userAuth,
         cart_session_id: cart.cart_session_id,
         locale: locale,
-        browserGuestId: browserGuestId as string
+        browserGuestId: browserGuestId as string,
       }
     );
+    console.log(`[BtnAddItemsCartsReservation] after ProcessTheCartToReservedBooking elapsed=${(performance.now() - tReserveStart).toFixed(1)}ms total=${(performance.now() - tActionStart).toFixed(1)}ms`);
+  };
 
-    console.log("detailsProcessConvertingToReservedBooking:", detailsProcessConvertingToReservedBooking);
-
-
-  }
-
-  return <>
-    <Button onClick={() => action()}>Add Items {`=>`} Cart {`=>`} Reservation</Button>
-  </>
+  return (
+    <>
+      <Button onClick={() => action()}>
+        #5 Add Items {`=>`} Cart {`=>`} Reservation
+      </Button>
+    </>
+  );
 }
 
 

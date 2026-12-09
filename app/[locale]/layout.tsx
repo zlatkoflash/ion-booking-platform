@@ -24,12 +24,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 // import { StoreProvider } from "@/providers/StoreProvider";
 import ClientInitializer from "@/providers/ClientInitializer";
-import ModalAuth, { ModalAuthTemplate } from "@/components/modals/ModalAuth";
+import 
+// ModalAuth, 
+{ ModalAuthTemplate } from "@/components/modals/ModalAuth";
 import { getLoggedUser, getLoggedUserDB } from "@/utils/supabaseServer";
 import StoreProvider from "@/providers/StoreProvider";
 import { getApiData, LoadJSONCache } from "@/utils/api";
-import ServerIsDown from "./ServerStatusScreens/ServerIsDown";
-import ZToasterGlobal from "@/components/toaster/ZToasterGlobal";
+// import ServerIsDown from "./ServerStatusScreens/ServerIsDown";
+// import ZToasterGlobal from "@/components/toaster/ZToasterGlobal";
 import LogoutTimer from "@/components/LogoutTimer/LogoutTimer";
 import { initialState } from "@/redux/booking/bookingSlice";
 import { getCartSessionId, getCartSessionId_single_product_check_price } from "@/utils/cart-server";
@@ -39,6 +41,7 @@ import { SearchSheetWrap } from "@/components-tailwind/filters/search-activities
 import { NoResultsServerDown } from "@/components-tailwind/cards/experiences";
 import { ICurrencyRateItem } from "@/utils/interface-frontend";
 import { ECurrency } from "@/utils/interface-database";
+import { getCookieVar } from "@/utils/cookies";
 
 /*const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -81,10 +84,12 @@ export default async function RootLayout({
 
   // return <></>
 
+  console.log("Layout init...");
+
   const [
     { locale },
     messages,
-    serverStatus,
+    // serverStatus,
     cart_session_id,
     cart_session_id_single_product_check_price,
     rates,
@@ -93,7 +98,7 @@ export default async function RootLayout({
   ] = await Promise.all([
     params,
     getMessages(),
-    getApiData<{
+    /*getApiData<{
       ok: boolean;
       message: string;
     }>(
@@ -102,7 +107,7 @@ export default async function RootLayout({
       {},
       "not-authorize",
       "application/json"
-    ),
+    ),*/
     getCartSessionId(),
     getCartSessionId_single_product_check_price(),
     LoadJSONCache<ICurrencyRateItem[]>("latest", "rates"),
@@ -111,8 +116,12 @@ export default async function RootLayout({
   ]);
 
   let selectedRate:ICurrencyRateItem | null = null;
+  const cookieCurrence = await getCookieVar("currency", "");
   if(rates && rates.length>0 && userDB!==null){
     selectedRate = rates.find(r=>r.quote===userDB.currency) || null;
+  }
+  else if(cookieCurrence!=="" && rates && rates.length>0){
+    selectedRate = rates.find(r=>r.quote===cookieCurrence) || null;
   }
 
   const preloadedState = {
@@ -168,7 +177,7 @@ export default async function RootLayout({
         >
           <NextIntlClientProvider messages={messages}>
             {
-            !serverStatus.ok 
+            /*!serverStatus.ok 
             // false
             && (
               <>
@@ -178,11 +187,10 @@ export default async function RootLayout({
                   <NoResultsServerDown />
                 </StoreProvider>
               </>
-            )}
+            )*/}
             {
-            serverStatus.ok 
-            // true 
-            && (
+            // serverStatus.ok  && 
+            (
               <>
                 <StoreProvider 
                   // key={key} 
@@ -197,7 +205,7 @@ export default async function RootLayout({
                   </ClientInitializer>
 
                   <ModalAuthTemplate />
-                  <ZToasterGlobal />
+                  {/* <ZToasterGlobal /> */}
                   <LogoutTimer />
 
                   <SearchSheetWrap />

@@ -11,7 +11,7 @@ export default function BtnCartGetContent() {
   return <>
     <BtnGetContent />
     {
-      <BtnAddActivity />
+      // <BtnAddActivity />
     }
     <BtnRemoveProoduct />
   </>
@@ -25,12 +25,13 @@ function BtnGetContent() {
   const cart = useAppSelector((state) => state.booking.cart)
 
   const action = async () => {
-    /*const result = await getApiData(`/administrator/test-get-cart-content`, "POST", {
+    /**/
+    const result = await getApiData(`/administrator/test-get-cart-content`, "POST", {
       sessionId: cart.cart_session_id
     }, "authorize", "application/json");
-    console.log("result: ", result);*/
-    const result = await getCartDetails(cart.cart_session_id)
     console.log("result: ", result);
+    // const result = await getCartDetails(cart.cart_session_id)
+    // console.log("result: ", result);
   }
 
   return <>
@@ -39,6 +40,8 @@ function BtnGetContent() {
     }} >Get Cart Content</Button>
   </>
 }
+/*
+I am using the function AddActivityToCart
 function BtnAddActivity() {
 
   // /cart.json/{sessionId}/activity
@@ -49,11 +52,7 @@ function BtnAddActivity() {
       sessionId: cart.cart_session_id,
       details: {
         activityId: 914000,
-        /*
-        "rateId": 0,
-        "startTimeId": 0,
-        "date": "string",
-        */
+       
         rateId: 1762438,
         startTimeId: 3218822,
         date: "2026-12-20",
@@ -96,7 +95,7 @@ function BtnAddActivity() {
       action();
     }} >Add Activity To Cart</Button>
   </>
-}
+}*/
 
 
 function BtnRemoveProoduct() {

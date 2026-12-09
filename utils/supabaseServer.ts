@@ -52,12 +52,12 @@ export const getLoggedUser = cache(async function getLoggedUser(): Promise<ISupa
   const supabase = await createServerSupabase();
 
   const claims = await supabase.auth.getClaims();
-  console.log("claims:::::", claims);
+  // console.log("claims:::::", claims);
   // Safely refresh and retrieve the authenticated user session
   if(claims.data===null)return null
   if(claims.data.claims===null)return null
 
-  console.log("claims.data.claims:::::", claims.data.claims);
+  // console.log("claims.data.claims:::::", claims.data.claims);
 
 
   // return userAuth;

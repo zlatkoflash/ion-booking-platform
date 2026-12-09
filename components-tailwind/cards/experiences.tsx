@@ -208,17 +208,22 @@ export function NoResults404(){
   </>
 }
 
-export function NoResults500(){
+export function NoResults500() {
   const router = useRouter();
-  return <>
-    <NoResults 
-      onClear={() => { router.push("/"); }}
-      title="Something went wrong"
-      description="We're experiencing technical difficulties. Please try again later."
-      buttonText="Go back home"
-      className="mt-20"
+  return (
+    <>
+      <NoResults
+        onClear={() => {
+          // router.push("/");
+          window.location.reload();
+        }}
+        title="Well, this is awkward..."
+        description="Something went wrong on our end. Give the page a quick refresh or try again in a moment."
+        buttonText="Try again"
+        className="mt-20"
       />
-  </>
+    </>
+  );
 }
 
 export function NoResultsServerDown(){

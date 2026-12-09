@@ -14,6 +14,7 @@ export interface ICityThumbnail {
 export interface ITourThumbnail {
   id: string;
   id_db: string;
+  experience_id: number;
   image: string;
   badge: {
     label: string;
@@ -54,7 +55,7 @@ export interface ITourThumbnail {
   };
   wished: boolean;
   category: ETourCategory;
-  
+
   free_cancellation: boolean;
   reserved_entry: boolean;
   small_group: boolean;

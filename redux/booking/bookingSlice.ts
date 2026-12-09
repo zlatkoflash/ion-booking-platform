@@ -3,7 +3,7 @@ import { IBookingTypeDetails, EBookingTypeKind, IDBBookingDetails, IDBTour, IDBT
 import { createSlice } from "@reduxjs/toolkit"
 import { fetchLivePrice } from "./bookingTunk";
 import { IBokunBookingStartTime, IBokunCart } from "@/utils/interface-bokun";
-import { IBooking, ICartFrontend, IFrontendAvailabilitySlot, IFrontendRate, IFrontendRateWithPrices, ITourThumbnail } from "@/utils/interface-frontend";
+import { IBooking, ICartFrontend, ICartListItemFrontend, IFrontendAvailabilitySlot, IFrontendRate, IFrontendRateWithPrices, ITourThumbnail } from "@/utils/interface-frontend";
 
 
 export interface IPanelSelectingTime {
@@ -152,6 +152,7 @@ interface IBookingSlice {
       open: boolean;
       cart: ICartFrontend | null;
       pair: ITourThumbnail | null;
+      lastItem: ICartListItemFrontend | null;
     }
 
   }
@@ -316,7 +317,8 @@ export const initialState: IBookingSlice = {
     popupAfterAddingActivityToCart: {
       open: false,
       cart: null,
-      pair: null
+      pair: null,
+      lastItem: null
     }
 
   }
@@ -671,6 +673,7 @@ export const bookingSlice = createSlice({
         open?: boolean;
         cart?: ICartFrontend | null;
         pair?: ITourThumbnail | null;
+        lastItem?: ICartListItemFrontend | null;
       }
     }) => {
       if (action.payload.open !== undefined) {
@@ -681,6 +684,9 @@ export const bookingSlice = createSlice({
       }
       if (action.payload.pair !== undefined) {
         state.manageBooking.popupAfterAddingActivityToCart.pair = action.payload.pair;
+      }
+      if (action.payload.lastItem !== undefined) {
+        state.manageBooking.popupAfterAddingActivityToCart.lastItem = action.payload.lastItem;
       }
     },
 

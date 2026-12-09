@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
 import { getOrGenerateGuestId } from "@/utils/guest";
 import { ISupabaseUser } from "@/utils/interface-auth";
-import { IDBUser } from "@/utils/interface-database";
+import { ECurrency, IDBUser } from "@/utils/interface-database";
 import { createClient } from "@/utils/supabaseClient";
 import { getLoggedUser, getLoggedUserDB, isUserLoggedIn } from "@/utils/supabaseServer";
 import { useEffect, useLayoutEffect } from "react";
@@ -28,6 +28,7 @@ export default function ClientInitializer(
   // const authState = useAppSelector(state => state.auth);
   const auth = useAppSelector(state => state.auth);
   const cart = useAppSelector(state => state.booking.cart);
+  const userDB = useAppSelector((state) => state.auth.userDB);
 
   // console.log("initialStats:::", initialStats);
 
@@ -135,6 +136,23 @@ export default function ClientInitializer(
       subscription.unsubscribe();
     };
   }, [dispatch, supabase]);
+
+  
+  useEffect(() => {
+    console.log("userDB::::::", userDB);
+    if(userDB!==null && userDB.currency.toString() !== "" && userDB.currency!==null){
+      dispatch(setSelectedRate(userDB.currency));
+    }
+  }, [userDB]);
+  
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedCurrency = localStorage.getItem("currency");
+      if (savedCurrency && !userDB) {
+        dispatch(setSelectedRate(savedCurrency as ECurrency));
+      }
+    }
+  }, []);
 
   return <>{children}</>;
 }

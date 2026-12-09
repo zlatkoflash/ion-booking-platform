@@ -6,8 +6,10 @@ import { ECheckoutStep, setCheckoutStep, setProcessing } from "@/redux/booking/c
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { AddCustomerBookingDetails, AttachDefaultPaymentForBooking, ConfirmReservedBooking } from "@/utils/booking-client";
 import { attachPaymentMethodToCustomer, checkCardDetails, getCustomerIntent, setupCustomerPaymentMethod_card, setupCustomerPaymentMethod_paypal } from "@/utils/checkout-client";
-import { EBookingStatus } from "@/utils/interface-database";
+import { EBookingStatus, IPaymentMethodRecord } from "@/utils/interface-database";
+import { ICartListItemBooking } from "@/utils/interface-frontend";
 import { updateUrlParam } from "@/utils/navigation";
+import { GetPriceByCurrency } from "@/utils/strings";
 import { getStripeCustomerId_ByBooking } from "@/utils/stripe";
 import { CardNumberElement, ExpressCheckoutElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { SetupIntent } from "@stripe/stripe-js";
@@ -18,14 +20,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 
 export default function ConfirmationButtons(
-  {timerIsExpired, validateContact, total, isToday, cardHolderName, expressCheckoutButton}
+  {timerIsExpired, validateContact, total, isToday, cardHolderName, expressCheckoutButton, booking_parent_id, booking, existingPaymentMethod}
   :
-  {timerIsExpired:boolean, validateContact: () => boolean, total: number, isToday: boolean, cardHolderName: string, expressCheckoutButton?: boolean}
+  {timerIsExpired:boolean, validateContact: () => boolean, total: number, isToday: boolean, cardHolderName: string, expressCheckoutButton?: boolean,
+    booking_parent_id: string,
+    booking: ICartListItemBooking,
+    existingPaymentMethod: IPaymentMethodRecord | null
+  }
 ){
 
   const checkout = useAppSelector((state) => state.checkout);
   const dispatch = useAppDispatch();
   const auth = useAppSelector((state) => state.auth);
+  const rateState = useAppSelector(state=>state.controls.rate);
+  const totalFormatedRate = GetPriceByCurrency({
+    priceEuros: total,
+    rate: rateState.selectedRate,
+    decimals: 2
+  });
 
   const updateUrlParamFor = updateUrlParam();
   
@@ -51,7 +63,7 @@ export default function ConfirmationButtons(
           x3_code: "",
           subscribeToNewsletter: checkout.contactDetails.subscribeToNewsletter
         }, 
-        checkout.checkoutDetails.booking_parent_id as string, 
+        booking_parent_id as string, 
         auth.user);
       console.log('detailsUpdating::::', detailsUpdating);
   
@@ -107,7 +119,7 @@ export default function ConfirmationButtons(
 
     
     // getting stripe customer id
-    const stripeCustomerId_details = await getStripeCustomerId_ByBooking(checkout.booking?.id as string);
+    const stripeCustomerId_details = await getStripeCustomerId_ByBooking(booking?.id as string);
     console.log("stripeCustomerId_details:", stripeCustomerId_details);
 
     const customerIntent = await getCustomerIntent(
@@ -155,7 +167,7 @@ export default function ConfirmationButtons(
     else if (checkout.payWith === "paypal") {
       paymentMethodIntentDetails = await setupCustomerPaymentMethod_paypal(
         stripe,
-        `${window.location.origin}/checkout/?bid=${checkout.booking?.id}&payWith=${checkout.payWith}&step=${ECheckoutStep.PAYMENT}&whenToPay=${checkout.whenToPay}`,
+        `${window.location.origin}/checkout/?bid=${booking?.id}&payWith=${checkout.payWith}&step=${ECheckoutStep.PAYMENT}&whenToPay=${checkout.whenToPay}`,
         elements,
         customerIntent,
         billing_details
@@ -190,7 +202,7 @@ export default function ConfirmationButtons(
 
 
     const resultAttachPMToBooking = await AttachDefaultPaymentForBooking(
-      checkout.booking?.id as string,
+      booking?.id as string,
       // setupIntent?.payment_method as string,
       paymentMethodIntentDetails.setupIntent?.payment_method as string,
       auth.user
@@ -248,7 +260,7 @@ export default function ConfirmationButtons(
       return;
     }
 
-    const stripeCustomerId_details = await getStripeCustomerId_ByBooking(checkout.checkoutDetails.booking_parent_id as string);
+    const stripeCustomerId_details = await getStripeCustomerId_ByBooking(booking_parent_id as string);
 
     const details_setPaymentMethod = await attachPaymentMethodToCustomer(
       stripeCustomerId_details as {
@@ -269,7 +281,7 @@ export default function ConfirmationButtons(
     }
 
     const resultAttachPMToBooking = await AttachDefaultPaymentForBooking(
-      checkout.checkoutDetails.booking_parent_id as string,
+      booking_parent_id as string,
       setupIntent?.payment_method as string,
       auth.user
     );
@@ -329,7 +341,7 @@ export default function ConfirmationButtons(
     
 
     const resultAfterConfirmation = await ConfirmReservedBooking(
-      checkout.booking?.id as string,
+      booking?.id as string,
       checkout.whenToPay,
       locale,
       auth.user
@@ -367,7 +379,7 @@ export default function ConfirmationButtons(
     // alert(12)
     console.log("auth.userDB::::", auth.user);
     console.log("Is working!!!");
-    if(checkout.existingPaymentMethod===null){
+    if(existingPaymentMethod===null){
       setExpressPaymentError("No payment method found")
       return;
     }
@@ -391,7 +403,7 @@ export default function ConfirmationButtons(
         x3_code: "",
         subscribeToNewsletter: false,
       },
-      checkout.checkoutDetails.booking_parent_id as string,
+      booking_parent_id as string,
       auth.user
     );
     
@@ -405,7 +417,7 @@ export default function ConfirmationButtons(
     dispatch(setProcessing(true));
 
     const resultAttachPMToBooking = await AttachDefaultPaymentForBooking(
-      checkout.booking?.id as string,
+      booking?.id as string,
       // setupIntent?.payment_method as string,
       checkout.existingPaymentMethod?.payment_method_id as string,
       auth.user
@@ -460,7 +472,7 @@ export default function ConfirmationButtons(
   }, []);
 
 
-  if(expressCheckoutButton===true && !timerIsExpired && checkout.existingPaymentMethod!==null && checkout.booking?.status === EBookingStatus.RESERVED)
+  if(expressCheckoutButton===true && !timerIsExpired && existingPaymentMethod!==null && booking?.status === EBookingStatus.RESERVED)
     return <>
     <Button 
       loading={checkout.processing}
@@ -477,12 +489,12 @@ export default function ConfirmationButtons(
                 <Icon name="lock" size={15} color="#fff" /> 
                 {
                   (()=>{
-                    if(checkout.existingPaymentMethod.details?.type==="card"){
+                    if(existingPaymentMethod.details?.type==="card"){
                       return <span>
                         <span className="hidden md:inline">{
-                        `${checkout.existingPaymentMethod.details?.card.brand.toUpperCase()}`
+                        `${existingPaymentMethod.details?.card.brand.toUpperCase()}`
                         }</span>
-                        <span>{` •••• ${checkout.existingPaymentMethod.details?.card.last4} - Express checkout`}</span></span>
+                        <span>{` •••• ${existingPaymentMethod.details?.card.last4} - Express checkout`}</span></span>
                     }
                     return `Express checkout`
                   })()
@@ -496,16 +508,16 @@ export default function ConfirmationButtons(
               )}
     </>
 
-if(expressCheckoutButton && !checkout.existingPaymentMethod){
+if(expressCheckoutButton && !existingPaymentMethod){
   return <>
   </>
 }
 
 
-if( checkout.booking?.status === EBookingStatus.RESERVED && !timerIsExpired &&!expressCheckoutButton ){
+if( booking?.status === EBookingStatus.RESERVED && !timerIsExpired &&!expressCheckoutButton ){
   return <Fragment>
         {
-        // `checkout.booking?.status: ${checkout.booking?.status}`
+        // `booking?.status: ${booking?.status}`
         }
           {
           checkout.step === ECheckoutStep.CONTACT_DETAILS
@@ -525,7 +537,9 @@ if( checkout.booking?.status === EBookingStatus.RESERVED && !timerIsExpired &&!e
             }}>{`${
               // window.WIT_T("Continue to payment")
               `Continue to payment`
-            } · €${total.toFixed(2)}`}</Button>
+            } · ${totalFormatedRate.symbolAndPrice}`
+            // €${total.toFixed(2)}
+            }</Button>
             
             {updateCustomerDetailsError && <div role="alert" style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 7 }}><Icon name="x" size={13} color="var(--wit-danger)" style={{ flex: 'none', marginTop: 1 }} /><span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--wit-danger)' }}>{
               updateCustomerDetailsError
@@ -542,6 +556,7 @@ if( checkout.booking?.status === EBookingStatus.RESERVED && !timerIsExpired &&!e
                 ) && 
                 <>
                 <Button 
+                  className="pay-now-or-resever-confirmed-now"
                   variant="accent" 
                   size="lg" fullWidth
                   loading={checkout.processing} 
@@ -558,8 +573,8 @@ if( checkout.booking?.status === EBookingStatus.RESERVED && !timerIsExpired &&!e
                     checkout.whenToPay==="payment-later-reserve-now"
                     ? `Reserve now · ${
                     // D.CUR.fmt2(0)
-                    `€${0.00}`
-                  } today` : `Pay €${total.toFixed(2)} securely`}</Button>
+                    `${totalFormatedRate.symbol}${0.00}`
+                  } today` : `Pay ${totalFormatedRate.symbolAndPrice} securely`}</Button>
 
                   {
                     errorMessage && <div role="alert" style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 7 }}><Icon name="x" size={13} color="var(--wit-danger)" style={{ flex: 'none', marginTop: 1 }} /><span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--wit-danger)' }}>
@@ -617,7 +632,7 @@ if( checkout.booking?.status === EBookingStatus.RESERVED && !timerIsExpired &&!e
                             const paymentMethodId = paymentMethod.id;
                             console.log("Success! Payment Method ID:", paymentMethodId);
 
-                            const stripeCustomerId_details = await getStripeCustomerId_ByBooking(checkout.checkoutDetails.booking_parent_id as string);
+                            const stripeCustomerId_details = await getStripeCustomerId_ByBooking(booking_parent_id as string);
 
                             const details_setPaymentMethod = await attachPaymentMethodToCustomer(
                               stripeCustomerId_details as {
@@ -635,7 +650,7 @@ if( checkout.booking?.status === EBookingStatus.RESERVED && !timerIsExpired &&!e
                             };
 
                             const resultAttachPMToBooking = await AttachDefaultPaymentForBooking(
-                              checkout.checkoutDetails.booking_parent_id as string,
+                              booking_parent_id as string,
                               // setupIntent?.payment_method as string,
                               paymentMethod.id,
                               auth.user

@@ -6,6 +6,8 @@ import { Button, SheetGrip } from "./shared";
 import { WIT_DATA } from "@/utils/template-demo-data";
 import { Container } from "./grid";
 import { ICartListItemFrontend } from "@/utils/interface-frontend";
+import { GetPriceByCurrency } from "@/utils/strings";
+import { useAppSelector } from "@/redux/hooks";
 
 
 
@@ -291,8 +293,21 @@ export function useBP() {
     onRemove: () => void;
     onAccept?: () => void;
   }) {
-    const f = fmt || (x => '€' + Number(x).toFixed(2));
+    // const f = fmt || (x => '€' + Number(x).toFixed(2));
     const un = state === 'unavailable', rp = state === 'repriced';
+
+    const rateState= useAppSelector((state) => state.controls.rate);
+    const ratePrice = GetPriceByCurrency({
+      priceEuros: item.totalNum,
+      rate: rateState.selectedRate,
+      decimals: 2
+    });
+    const ratePricePrevTotal = GetPriceByCurrency({
+      priceEuros: item.prevTotal || 0,
+      rate: rateState.selectedRate,
+      decimals: 2
+    });
+
     return (
       <div className={`cart-item ${cx('relative flex gap-3 rounded-lg border bg-white p-3 shadow-xs md:gap-4 md:p-4', un ? 'border-danger/40' : 'border-slate-200')}`} aria-disabled={un || undefined}>
         <img src={item.image} alt="" loading="lazy" className={cx('h-16 w-16 flex-none rounded-md object-cover md:h-20 md:w-20', un ? 'grayscale' : '')} />
@@ -310,12 +325,27 @@ export function useBP() {
 
           </dl>
           {un && <div role="alert" className="mt-2 flex items-start gap-2 rounded-md bg-danger-bg px-2.5 py-2 text-[12.5px] font-semibold leading-snug text-navy-800"><Icon name="x" size={14} color="var(--wit-danger)" style={{ flex: 'none', marginTop: 1 }} />This departure sold out while it was in your cart — pick another time to keep it.</div>}
-          {rp && <div role="status" className="mt-2 flex items-start gap-2 rounded-md bg-warning-bg px-2.5 py-2 text-[12.5px] font-semibold leading-snug text-navy-800"><Icon name="sparkles" size={14} color="var(--wit-warning)" style={{ flex: 'none', marginTop: 1 }} /><span>Price updated since you added it: <s className="text-slate-600">{f(item.prevTotal as number)}</s> → <strong>{f(item.totalNum)}</strong>.{onAccept && <button onClick={onAccept} className="ml-2 cursor-pointer border-0 bg-transparent p-0 font-bold text-navy-600 underline">OK</button>}</span></div>}
+          {rp && <div role="status" className="mt-2 flex items-start gap-2 rounded-md bg-warning-bg px-2.5 py-2 text-[12.5px] font-semibold leading-snug text-navy-800"><Icon name="sparkles" size={14} color="var(--wit-warning)" style={{ flex: 'none', marginTop: 1 }} /><span>Price updated since you added it: <s className="text-slate-600">{
+          // f(item.prevTotal as number)
+          ratePricePrevTotal.symbolAndPrice
+          }</s> → <strong>{
+            // f(item.totalNum)
+            ratePrice.symbolAndPrice
+            }</strong>.{onAccept && <button onClick={onAccept} className="ml-2 cursor-pointer border-0 bg-transparent p-0 font-bold text-navy-600 underline">OK</button>}</span></div>}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <div className="text-[13.5px] md:text-[15px]">
-              {un ? <span className="font-bold text-slate-600 line-through">{f(item.totalNum)}</span>
-                : discounted ? <span className="font-extrabold text-success-text">{f(item.totalNum)}</span>
-                  : <span className="font-extrabold text-navy-800">{f(item.totalNum)}</span>}
+              {un ? <span className="font-bold text-slate-600 line-through">{
+              // f(item.totalNum)
+              ratePrice.symbolAndPrice
+              }</span>
+                : discounted ? <span className="font-extrabold text-success-text">{
+                  // f(item.totalNum)
+                  ratePrice.symbolAndPrice
+                  }</span>
+                  : <span className="font-extrabold text-navy-800">{
+                    // f(item.totalNum)
+                    ratePrice.symbolAndPrice
+                    }</span>}
             </div>
             <div className="flex gap-2">
               
@@ -351,11 +381,21 @@ export function useBP() {
     // const f = fmt || (x => '€' + Number(x).toFixed(2));
     const multi = items.length > 1;
     const disc:any = {}; (pricing.eligible || []).forEach((u:any) => { disc[u] = true; });
+
+    const rateState = useAppSelector(state=>state.controls.rate);
+
     return (
       <div className="rounded-lg border border-slate-200 bg-white p-4 lg:p-5">
         {title && <div className="mb-3 text-[15px] font-extrabold text-navy-800">{title}</div>}
-        {items.map((it, i) => (
-          <div key={it.booking.id} className={cx('flex gap-3', i ? 'mt-3 border-t border-slate-200 pt-3' : '')}>
+        {items.map((it, i) => {
+
+          const pricingDetails = GetPriceByCurrency({
+            priceEuros: it.price.total,
+            rate: rateState.selectedRate,
+            decimals: 2,
+          });
+
+          return <div key={it.booking.id} className={cx('flex gap-3', i ? 'mt-3 border-t border-slate-200 pt-3' : '')}>
             <img src={it.booking.photo.thumbnail} alt="" loading="lazy" className="h-14 w-14 flex-none rounded-[10px] object-cover" />
             <div className="min-w-0 flex-1">
               <div className="line-clamp-2 text-[13.5px] font-bold leading-snug text-navy-800">{it.title}</div>
@@ -363,10 +403,11 @@ export function useBP() {
             </div>
             {multi && <div className="flex-none text-right"><div className={cx('text-[13.5px] font-extrabold', disc[it.booking.id] ? 'text-success-text' : 'text-navy-800')}>{
               // f(666)
-              `€${it.price.total.toFixed(2)}`
+              // `€${it.price.total.toFixed(2)}`
+              pricingDetails.symbolAndPrice
             }</div></div>}
-          </div>
-        ))}
+          </div>;
+        })}
         <div className="mt-3 flex flex-col gap-1.5 border-t border-slate-200 pt-2.5">
           {(!multi && items[0]) && items[0].price.items.map((l) => <div key={l.title} className="flex justify-between text-[13px]"><span className="text-slate-600">{l.title}</span><span className={cx('font-bold', l.quantity ? 'text-success-text' : 'text-navy-800')}>{
           l.quantity 
@@ -405,7 +446,7 @@ export function CheckoutShell({ header, children, aside, bar, scrollRef, onlyOne
   onlyOneBar?: boolean;
 }) {
     return (
-      <div className="relative h-full overflow-hidden bg-white">
+      <div data-control-type="checkout-shell" className="relative h-full overflow-hidden bg-white">
         <div ref={scrollRef} data-scroll className="h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none]" style={{ paddingBottom: 'calc(196px + env(safe-area-inset-bottom))' }}>
           <div className="sticky top-0 z-chrome border-b border-slate-200 bg-white" style={{ paddingTop: 'env(safe-area-inset-top)' }}><Container size="wide" className="px-4 pb-3 pt-2.5 md:px-8">{header}</Container></div>
           <Container size="wide" className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-14">

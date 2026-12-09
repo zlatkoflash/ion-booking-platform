@@ -33,6 +33,7 @@ import MeetingPart from "./parts/MeetingPart";
 import { isUserLoggedIn } from "@/utils/supabaseServer";
 import { LoadTourByUser } from "@/utils/tour-server";
 import { GetPriceByCurrency } from "@/utils/strings";
+import { LoadSlots } from "@/utils/booking-server";
 
 export function TDSection({ title, children, sref }:{
   title: string;
@@ -102,9 +103,11 @@ const addActivityToCartDetails = async (
 )=>{
 
   console.log("payload::::", payload);
+  console.log("payload.tour::::", payload.tour);
 
     const details = await AddActivityToCart(payload.cart.cart_session_id, {
       startTimeId: payload.panelSelectingTime.selectedTime || 0,
+      activityId: payload.tour.experience_id,
       tour_id: payload.tour.id_db,
       participantsCount: payload.panelSelectingTime.participants,
       date_start: payload.panelSelectingTime.date,
@@ -201,15 +204,15 @@ function AvailabilityPicker({
   const [month, setMonth] = useState(false);
   const [monthOff, setMonthOff] = useState(0);
 
-  console.log("panelSelectingTime.date:::::", panelSelectingTime.date);
+  // console.log("panelSelectingTime.date:::::", panelSelectingTime.date);
   const chips = D.AVAILABILITY.nextDays(8);
   const today = D.AVAILABILITY.baseToday();
   const selectedDatedObj = new Date(`${panelSelectingTime.date} 00:00:00`);
   // Subtract the dates to get the difference in milliseconds, then convert to days
-  console.log("selectedDatedObj.getTime():::::", selectedDatedObj.getTime(), "today.getTime():::::", today.getTime(), `${panelSelectingTime.date} 00:00:00`);
+  // console.log("selectedDatedObj.getTime():::::", selectedDatedObj.getTime(), "today.getTime():::::", today.getTime(), `${panelSelectingTime.date} 00:00:00`);
   const diffInTime = Math.abs(selectedDatedObj.getTime() - today.getTime());
   const diffInDays = Math.ceil(diffInTime / (1000 * 60 * 60 * 24));
-  console.log("diffInDays::::", diffInDays, "diffInTime::::", diffInTime);
+  // console.log("diffInDays::::", diffInDays, "diffInTime::::", diffInTime);
 
   const [dayIdx, setDayIdx] = useState(diffInDays);
   useEffect(() => {
@@ -411,6 +414,29 @@ function AvailabilityPicker({
   && (!slot.soon || lateOk));
   const dateLabel = `${WD[selDate.getDay()]}, ${MO[selDate.getMonth()]} ${selDate.getDate()}`;
 
+  
+  const loadSlotsDo = async (
+    payload:{
+      date:string,
+      tourSlug:string
+    }
+  ) => {
+
+    const details = await LoadSlots({
+      date: payload.date,
+      tourSlug: payload.tourSlug
+    });
+
+    // console.log("details::::", details);
+
+    dispatch(setPanelSelectingTime({
+      bookingTypes: details.bookingTypes,
+      availableTimes: details.availabilities,
+      // date: "2026-12-10"
+    }))
+
+  }
+
   const pickDate = (i:number, dateStr:string) => { 
     setDayIdx(i); 
     // setSlotTime(null); 
@@ -429,8 +455,12 @@ function AvailabilityPicker({
         paramValue: dateStr
       }],
       ["time"],
-      // true
+      true
     )
+    loadSlotsDo({
+      date: dateStr,
+      tourSlug: tour.id
+    });
   };
   /*const pickLang = (l:string) => {
     setLang(l); 
@@ -512,20 +542,10 @@ function AvailabilityPicker({
   const cart = useAppSelector((state) => state.booking.cart);
   const [loadingAddingActivityOnCart, set_loadingAddingActivityOnCart] = useState(false);
   const [errorMessageWhileAddingActivityToCart, set_errorMessageWhileAddingActivityToCart] = useState<string | null>(null);
-  /*const addActivityToCartDetails = async ()=>{
-    const details = await AddActivityToCart(cart.cart_session_id, {
-      startTimeId: panelSelectingTime.selectedTime || 0,
-      tour_id: tour.id_db,
-      participantsCount: panelSelectingTime.participants,
-      date_start: panelSelectingTime.date,
-      rateId: panelSelectingTime.selectedRateId || 0,
-      booking_type: panelSelectingTime.selectedType,
-      // booking_type_details: panelSelectingTime.bookingTypes.find((bt:IBookingTypeDetails) => bt.id === panelSelectingTime.selectedType) as IBookingTypeDetails,
-      browserGuestId: browserGuestId || "",
-      locale: locale
-    });
-    return details;
-  }*/
+  
+
+  const cartCount = useAppSelector((state) => state.userStats.cartCount);
+
   const addActivityToCart = async ()=>{
     set_loadingAddingActivityOnCart(true)
     set_errorMessageWhileAddingActivityToCart(null)
@@ -540,14 +560,19 @@ function AvailabilityPicker({
       }
     });
 
-    // console.log("details::::", details);
+    console.log("details::::", details);
 
     if(details.ok) {
       dispatch(setPopupAfterAddingActivityToCart({
         open: true,
-        cart: details.cart
+        lastItem: details.lastItem,
+        pair: details.pair
+        // cart: details.cart
       }));
-      dispatch(setCartCount(details.cart.items.length))
+      dispatch(setCartCount(
+        // details.cart.items.length
+        cartCount + 1
+      ))
     }
     else{
       set_errorMessageWhileAddingActivityToCart(details.message || 'Failed to add activity to cart');
@@ -587,7 +612,11 @@ function AvailabilityPicker({
       router.push(`/cart`);
     }
     else{
-      setUpdateCartItemError(details.message || 'Failed to update cart item');
+      setUpdateCartItemError(
+        // details.message || 
+        'Failed to update cart item'
+      );
+      console.error("UpdateTheCartItemDo error:::", details.message);
     }
 
     setUpdatingCartItem(false)
@@ -796,7 +825,7 @@ function AvailabilityPicker({
             display: 'flex', gap: 9, overflowX: 'auto', paddingBottom: 4, scrollbarWidth: 'none', margin: '0 -20px', padding: '0 20px 4px' }}>
             {chips.map((d, i) => {
               const on = i === dayIdx;
-              console.log("d:::::", d, "i:::::", i, "dayIdx:::::", dayIdx);
+              // console.log("d:::::", d, "i:::::", i, "dayIdx:::::", dayIdx);
               return (
                 <button className="inline-dates" key={d.key} onClick={() => {
                   pickDate(i, d.key)
@@ -1074,9 +1103,14 @@ function AvailabilityPicker({
    Confirms the add, pairs one complementary walk (no discount — none approved),
    and "Continue shopping" returns to the destination results — the traveller
    has already charted this product. */
-function AddedSheet({ 
-  // booking, cartCount, hadBooking, pair, 
-  onClose, onCheckout, onCart, onPair, onContinue }:{
+function AddedSheet({
+  // booking, cartCount, hadBooking, pair,
+  onClose,
+  onCheckout,
+  onCart,
+  onPair,
+  onContinue,
+}: {
   // booking: any;
   // cartCount: number;
   // hadBooking: boolean;
@@ -1087,11 +1121,14 @@ function AddedSheet({
   onPair: (pair: any) => void;
   onContinue: () => void;
 }) {
-  
-  
-
   // useSheetHistory(!!booking, onClose);
-  const popupAfterAddingActivityToCart = useAppSelector((state) => state.booking.manageBooking.popupAfterAddingActivityToCart);
+  const popupAfterAddingActivityToCart = useAppSelector(
+    (state) => state.booking.manageBooking.popupAfterAddingActivityToCart
+  );
+
+  const lastAddedItem = popupAfterAddingActivityToCart.lastItem;
+  const pair = popupAfterAddingActivityToCart.pair;
+
   const userStats = useAppSelector((state) => state.userStats);
   const dispatch = useAppDispatch();
   const auth = useAppSelector((state) => state.auth);
@@ -1099,162 +1136,408 @@ function AddedSheet({
   const locale = useLocale();
   const cartState = useAppSelector((state) => state.booking.cart);
   const D = WIT_DATA;
-  const router = useRouter()
+  const router = useRouter();
+  const rateState = useAppSelector((state) => state.controls.rate);
+
+  const priceLastAddedItem = GetPriceByCurrency({
+    priceEuros: lastAddedItem?.price.total || 0,
+    // rate: D.RATES.EUR,
+    rate: rateState.selectedRate,
+    decimals: 2,
+  });
+  const pricePair = GetPriceByCurrency({
+    priceEuros: pair?.price ? Number(pair.price) : 0,
+    // rate: D.RATES.EUR,
+    rate: rateState.selectedRate,
+    decimals: 2,
+  });
 
   // if (!booking) return null;
-  if(!popupAfterAddingActivityToCart.open || !popupAfterAddingActivityToCart.cart || !popupAfterAddingActivityToCart.cart.lastItem) return null;
-
-  const lastAddedItem = popupAfterAddingActivityToCart.cart.lastItem;
-  const pair = popupAfterAddingActivityToCart.pair;
+  if (
+    !popupAfterAddingActivityToCart.open ||
+    !lastAddedItem
+    // || !popupAfterAddingActivityToCart.cart || !popupAfterAddingActivityToCart.cart.lastItem
+  ) {
+    return null;
+  }
 
   const reserveTheCart30minDo = async () => {
     // TODO: Implement reservation logic
-    dispatch(setReserving30min({
-      loading: true,
-      error: null
-    }));
-
-    const details = await ProcessTheCartToReservedBooking(
-      {
-        userAuth: auth.user,
-        browserGuestId: auth.browser_user_id || "",
-        cart_session_id: cartState.cart_session_id || "",
-        locale: locale
-      }
+    dispatch(
+      setReserving30min({
+        loading: true,
+        error: null,
+      })
     );
 
-    if(!details.ok){
-      dispatch(setReserving30min({
-        error: details.message
-      }));
-      dispatch(setReserving30min({
-        loading: false,
-        // error: null
-      }));
-    }
-    else{
+    const details = await ProcessTheCartToReservedBooking({
+      userAuth: auth.user,
+      browserGuestId: auth.browser_user_id || "",
+      cart_session_id: cartState.cart_session_id || "",
+      locale: locale,
+    });
+
+    if (!details.ok) {
+      dispatch(
+        setReserving30min({
+          error: details.message,
+        })
+      );
+      dispatch(
+        setReserving30min({
+          loading: false,
+          // error: null
+        })
+      );
+    } else {
       router.push(`/checkout?bid=${details.booking.id}`);
     }
+  };
 
-  }
+  const promo =
+    userStats.cartCount > 1
+      ? "All your walks are in one order — one checkout, one confirmation."
+      : "Add another walk to this order and pay for both in one checkout.";
+  const pairPrice = pair
+    ? Number(String(pair.price).replace(/[^0-9.]/g, "")) || 0
+    : 0;
 
-  /*const booking = {
-    id: 1,
-    tourId: 1,
-    date: '2025-10-20',
-    time: '10:00',
-    guests: 2,
-    price: 1660,
-    currency: 'EUR',
-    status: 'confirmed',
-    createdAt: '2025-10-15T10:00:00Z',
-    updatedAt: '2025-10-15T10:00:00Z',
-    image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
-    title: 'City Walk',
-    description: 'A beautiful walk through the city',
-    dateLabel: '2025-10-20',
-    party: '2 people',
-    total: 1660,
-  }*/
-
-  // const cartCount = 1;
-  // const hadBooking = false;
-  /*const pair = {
-    price: 1660,
-    shortTitle: 'City Walk',
-    title: 'City Walk',
-    image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
-  };*/
-
-
-  const promo = userStats.cartCount > 1
-    ? 'All your walks are in one order — one checkout, one confirmation.'
-    : 'Add another walk to this order and pay for both in one checkout.';
-  const pairPrice = pair ? Number(String(pair.price).replace(/[^0-9.]/g, '')) || 0 : 0;
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(10,37,71,.5)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }} />
-      <div role="dialog" aria-label="Added to your cart" style={{ position: 'relative', width: '100%', maxWidth: 340, background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-xl)', padding: '18px 18px 14px', animation: 'wit-screen .28s cubic-bezier(.22,1,.36,1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <span style={{ width: 34, height: 34, flex: 'none', borderRadius: '50%', background: 'var(--wit-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="check-circle" size={19} color="var(--wit-success)" strokeWidth={2.4} />
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 96,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 24,
+      }}
+    >
+      <div
+        onClick={onClose}
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(10,37,71,.5)",
+          backdropFilter: "blur(3px)",
+          WebkitBackdropFilter: "blur(3px)",
+        }}
+      />
+      <div
+        role="dialog"
+        aria-label="Added to your cart"
+        style={{
+          position: "relative",
+          width: "100%",
+          maxWidth: 340,
+          background: "var(--color-surface)",
+          borderRadius: "var(--radius-xl)",
+          boxShadow: "var(--shadow-xl)",
+          padding: "18px 18px 14px",
+          animation: "wit-screen .28s cubic-bezier(.22,1,.36,1)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            marginBottom: 12,
+          }}
+        >
+          <span
+            style={{
+              width: 34,
+              height: 34,
+              flex: "none",
+              borderRadius: "50%",
+              background: "var(--wit-success-bg)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon
+              name="check-circle"
+              size={19}
+              color="var(--wit-success)"
+              strokeWidth={2.4}
+            />
           </span>
-          <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--wit-navy-800)' }}>Added to your cart</span>
+          <span
+            style={{
+              fontSize: 17,
+              fontWeight: 800,
+              color: "var(--wit-navy-800)",
+            }}
+          >
+            Added to your cart
+          </span>
         </div>
-        <div style={{ display: 'flex', gap: 11, alignItems: 'center', padding: 10, background: 'var(--wit-gray-50)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
-          <img src={
-            // booking.image
-            lastAddedItem.booking.photo.thumbnail
-            } alt="" style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover', flex: 'none' }} />
+
+        <div
+          style={{
+            display: "flex",
+            gap: 11,
+            alignItems: "center",
+            padding: 10,
+            background: "var(--wit-gray-50)",
+            border: "1px solid var(--color-border)",
+            borderRadius: "var(--radius-md)",
+          }}
+        >
+          <img
+            src={
+              // booking.image
+              lastAddedItem.booking.photo.thumbnail
+            }
+            alt=""
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 10,
+              objectFit: "cover",
+              flex: "none",
+            }}
+          />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--wit-navy-800)', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{
-              // booking.title
-              lastAddedItem.title
-            }</div>
-            <div style={{ fontSize: 11.5, color: 'var(--color-text-subtle)', marginTop: 2 }}>{
-              // booking.dateLabel
-              lastAddedItem.booking.dateLabel
-            } · {
-              // booking.time
-              lastAddedItem.booking.time
-              } · {
+            <div
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color: "var(--wit-navy-800)",
+                lineHeight: 1.3,
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {
+                // booking.title
+                lastAddedItem.title
+              }
+            </div>
+            <div
+              style={{
+                fontSize: 11.5,
+                color: "var(--color-text-subtle)",
+                marginTop: 2,
+              }}
+            >
+              {
+                // booking.dateLabel
+                lastAddedItem.booking.dateLabel
+              }{" "}
+              ·{" "}
+              {
+                // booking.time
+                lastAddedItem.booking.time
+              }{" "}
+              ·{" "}
+              {
                 // booking.party
                 lastAddedItem.booking.party
-                }</div>
+              }
+            </div>
           </div>
-          <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--wit-navy-800)', flex: 'none' }}>
+          <div
+            style={{
+              fontSize: 13.5,
+              fontWeight: 800,
+              color: "var(--wit-navy-800)",
+              flex: "none",
+            }}
+          >
             {
               // booking.total
-              `€${lastAddedItem.price.total.toFixed(2)}`
+              // `€${lastAddedItem.price.total.toFixed(2)}`
+              priceLastAddedItem.symbolAndPrice
             }
           </div>
         </div>
+
         {/* pair-well-with — one curated complement */}
         {pair ? (
-          <div style={{ marginTop: 10, background: 'var(--wit-yellow-50)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-md)', padding: '10px 11px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10.5, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--wit-yellow-700)' }}>
-              <Icon name="sparkles" size={12} color="var(--wit-yellow-600)" />Pairs well with
+          <div
+            style={{
+              marginTop: 10,
+              background: "var(--wit-yellow-50)",
+              border: "1px solid var(--wit-yellow-200)",
+              borderRadius: "var(--radius-md)",
+              padding: "10px 11px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: 10.5,
+                fontWeight: 800,
+                letterSpacing: ".06em",
+                textTransform: "uppercase",
+                color: "var(--wit-yellow-700)",
+              }}
+            >
+              <Icon name="sparkles" size={12} color="var(--wit-yellow-600)" />
+              Pairs well with
             </div>
-            <div onClick={() => onPair && onPair(pair)} style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8, cursor: 'pointer' }}>
-              <img src={pair.image} alt="" style={{ width: 44, height: 44, borderRadius: 9, objectFit: 'cover', flex: 'none' }} />
+            <div
+              onClick={() => onPair && onPair(pair)}
+              style={{
+                display: "flex",
+                gap: 10,
+                alignItems: "center",
+                marginTop: 8,
+                cursor: "pointer",
+              }}
+            >
+              <img
+                src={pair.image}
+                alt=""
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 9,
+                  objectFit: "cover",
+                  flex: "none",
+                }}
+              />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--wit-navy-800)', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{pair.shortTitle || pair.title}</div>
+                <div
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: "var(--wit-navy-800)",
+                    lineHeight: 1.3,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
+                >
+                  {pair.shortTitle || pair.title}
+                </div>
                 <div style={{ fontSize: 11.5, marginTop: 2 }}>
-                  <span style={{ fontWeight: 800, color: 'var(--wit-navy-800)' }}>{
-                  // window.WIT_DATA.CUR.fmt2(pairPrice)
-                      D.CUR.fmt2(pairPrice)
-                    }</span>
-                  <span style={{ color: 'var(--color-text-subtle)' }}> pp</span>
+                  <span
+                    style={{ fontWeight: 800, color: "var(--wit-navy-800)" }}
+                  >
+                    {
+                      // window.WIT_DATA.CUR.fmt2(pairPrice)
+                      // D.CUR.fmt2(pairPrice)
+                      priceLastAddedItem.symbolAndPrice
+                    }
+                  </span>
+                  <span style={{ color: "var(--color-text-subtle)" }}> pp</span>
                 </div>
               </div>
-              <Button variant="primary" size="sm" onClick={() => onPair && onPair(pair)}>Pair it</Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => onPair && onPair(pair)}
+              >
+                Pair it
+              </Button>
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 10, padding: '9px 11px', background: 'var(--wit-yellow-50)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-md)' }}>
-            <Icon name="sparkles" size={14} color="var(--wit-yellow-600)" style={{ flex: 'none', marginTop: 1 }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--wit-navy-800)', lineHeight: 1.4 }}>{promo}</span>
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              alignItems: "flex-start",
+              marginTop: 10,
+              padding: "9px 11px",
+              background: "var(--wit-yellow-50)",
+              border: "1px solid var(--wit-yellow-200)",
+              borderRadius: "var(--radius-md)",
+            }}
+          >
+            <Icon
+              name="sparkles"
+              size={14}
+              color="var(--wit-yellow-600)"
+              style={{ flex: "none", marginTop: 1 }}
+            />
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: "var(--wit-navy-800)",
+                lineHeight: 1.4,
+              }}
+            >
+              {promo}
+            </span>
           </div>
         )}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-          
-          <Button variant="accent" size="lg" fullWidth rightIcon="arrow-right" loading={checkoutState.reserving30min.loading} onClick={()=>{
-            reserveTheCart30minDo()
-            // onCheckout()
-          }}>Proceed to checkout</Button>
-          {
-            checkoutState.reserving30min.error && (
-              <div style={{ color: 'var(--wit-red-600)', fontSize: 12, marginTop: 4 }}>
-                {checkoutState.reserving30min.error}
-              </div>
-            )
-          }
 
-          <Button variant="secondary" disabled={checkoutState.reserving30min.loading} size="lg" fullWidth onClick={onContinue || onClose}>Continue shopping</Button>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+            marginTop: 12,
+          }}
+        >
+          <Button
+            variant="accent"
+            size="lg"
+            fullWidth
+            rightIcon="arrow-right"
+            loading={checkoutState.reserving30min.loading}
+            onClick={() => {
+              reserveTheCart30minDo();
+              // onCheckout()
+            }}
+          >
+            Proceed to checkout
+          </Button>
+          {checkoutState.reserving30min.error && (
+            <div
+              style={{
+                color: "var(--wit-red-600)",
+                fontSize: 12,
+                marginTop: 4,
+              }}
+            >
+              {checkoutState.reserving30min.error}
+            </div>
+          )}
+
+          <Button
+            variant="secondary"
+            disabled={checkoutState.reserving30min.loading}
+            size="lg"
+            fullWidth
+            onClick={onContinue || onClose}
+          >
+            Continue shopping
+          </Button>
         </div>
-        <button disabled={checkoutState.reserving30min.loading} onClick={()=>{
-          router.push(`/cart`)
-        }} style={{ display: 'block', margin: '10px auto 0', background: 'none', border: 'none', padding: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--wit-navy-600)', textDecoration: 'underline', cursor: 'pointer' }}>View cart ({userStats.cartCount})</button>
+
+        <button
+          disabled={checkoutState.reserving30min.loading}
+          onClick={() => {
+            router.push(`/cart`);
+          }}
+          style={{
+            display: "block",
+            margin: "10px auto 0",
+            background: "none",
+            border: "none",
+            padding: 0,
+            fontSize: 12.5,
+            fontWeight: 700,
+            color: "var(--wit-navy-600)",
+            textDecoration: "underline",
+            cursor: "pointer",
+          }}
+        >
+          View cart ({userStats.cartCount})
+        </button>
       </div>
     </div>
   );

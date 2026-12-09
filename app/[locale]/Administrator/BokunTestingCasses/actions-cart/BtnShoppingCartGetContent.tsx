@@ -12,9 +12,10 @@ import { useLocale } from "next-intl";
 export default function BtnShoppingCartGetContent() {
   return <>
     <BTNGetSessionShoppingCart />
-    <BtnAddActivityToCart />
     <BtnUpdateShoppingCart />
     <BtnClearCart />
+    <BtnAddActivityToCart />
+    <BtnAddMoreActivitiesToCart />
   </>
 }
 
@@ -50,34 +51,22 @@ function BtnAddActivityToCart() {
   const browserGuestId = useAppSelector((state) => state.auth.browser_user_id);
   const locale = useLocale();
 
-  const action = async () => {
-    /*const details = await getApiData("/administrator/test-bokun-shopping-cart", "POST", {
-      sessionId: cart.cart_session_id,
-      type: "add-activity",
-      detailsActivityForAadding: {
-        activityId: 914000,
-        rateId: 1762438,
-        startTimeId: 3218822,
-        date: "2026-11-23",
-        participantsCounts:{
-          adults: 1,
-          children: 0,
-          infants: 0
-        },
-        
-      }
-    }, "authorize");*/
-    // testing tour id: d9b2f0f0-9405-4089-b544-121db0c378c1, bokun id: 914000
+  // those both belong to same row in the database
+  const activityId = 914000;
+  const tour_id = "d9b2f0f0-9405-4089-b544-121db0c378c1";
 
+  const action = async () => {
+    
     const details = await AddActivityToCart(cart.cart_session_id, {
-      date_start: "2026-12-20",
+      date_start: "2027-12-31",
       startTimeId: 3218822,
       participantsCount:{
         adults: 1,
-        children: 2,
+        children: 0,
         infants: 0
       },
-      tour_id: "d9b2f0f0-9405-4089-b544-121db0c378c1",
+      activityId: activityId,
+      tour_id: tour_id,
       rateId: 1762438,
       browserGuestId: browserGuestId || "",
       locale: locale,
@@ -90,7 +79,79 @@ function BtnAddActivityToCart() {
   return <>
     <Button onClick={() => {
       action();
-    }} >Add Activity To Shoping Cart</Button>
+    }} >Add Activity To Shoping Cart {activityId} {tour_id}</Button>
+  </>
+}
+
+function BtnAddMoreActivitiesToCart() {
+
+  const cart = useAppSelector((state) => state.booking.cart);
+
+  const browserGuestId = useAppSelector((state) => state.auth.browser_user_id);
+  const locale = useLocale();
+
+  // those both belong to same row in the database
+  const activityId = 914000;
+  const tour_id = "d9b2f0f0-9405-4089-b544-121db0c378c1";
+  const date_start = '2027-12-20';
+
+  const action = async () => {
+    
+    const details = await AddActivityToCart(cart.cart_session_id, {
+      date_start: date_start,
+      startTimeId: 3218822,
+      participantsCount:{
+        adults: 2,
+        children: 0,
+        infants: 0
+      },
+      activityId: activityId,
+      tour_id: tour_id,
+      rateId: 1762438,
+      browserGuestId: browserGuestId || "",
+      locale: locale,
+      booking_type: EBookingTypeKind.DEFAULT, 
+    })
+    
+    const details2 = await AddActivityToCart(cart.cart_session_id, {
+      date_start: date_start,
+      startTimeId: 3218822,
+      participantsCount:{
+        adults: 1,
+        children: 1,
+        infants: 1
+      },
+      activityId: activityId,
+      tour_id: tour_id,
+      rateId: 1762438,
+      browserGuestId: browserGuestId || "",
+      locale: locale,
+      booking_type: EBookingTypeKind.DEFAULT, 
+    })
+    
+    const details3 = await AddActivityToCart(cart.cart_session_id, {
+      date_start: date_start,
+      startTimeId: 3218822,
+      participantsCount:{
+        adults: 0,
+        children: 2,
+        infants: 3
+      },
+      activityId: activityId,
+      tour_id: tour_id,
+      rateId: 1762438,
+      browserGuestId: browserGuestId || "",
+      locale: locale,
+      booking_type: EBookingTypeKind.DEFAULT, 
+    })
+
+    console.log("details:", details);
+  }
+
+  return <>
+    <Button onClick={() => {
+      action();
+    }} >Add more activities to cart {activityId} {tour_id}</Button>
   </>
 }
 

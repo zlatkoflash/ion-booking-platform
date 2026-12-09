@@ -78,6 +78,7 @@ export default function BtnAddToCart() {
       locale as string*/
       {
         startTimeId: timeSlot?.startTimeId || 0,
+        activityId: tour?.api_experience_id || 0,
         tour_id: tour?.id || "",
         participantsCount: bookingFilters.participantsCount,
         date_start: bookingFilters?.selectedDates?.[0] || "",

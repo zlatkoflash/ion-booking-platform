@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
+// import 'bootstrap/dist/css/bootstrap.min.css';
 import ZIcon from '@/components/icons/ZIcon';
 import Title from '@/components/typography/Title';
 import { ValidationRules } from './InputText';

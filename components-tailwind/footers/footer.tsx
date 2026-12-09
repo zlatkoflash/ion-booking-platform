@@ -12,6 +12,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setSelectedRate } from "@/redux/controls/controlsSlice";
 import { ECurrency } from "@/utils/interface-database";
 import { UpdateUserDetails } from "@/utils/supabaseServer";
+import { setCookieVar } from "@/utils/cookies";
 
 /* ---------- Footer — one component, 1 → 4 columns ---------- */
 export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string }) {
@@ -43,12 +44,6 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
   const cur = alowedRates.find((r) => r.value === selectedRate?.quote) || alowedRates[0];
   const currencySymbol = currencies[cur.value];
 
-  useEffect(() => {
-    console.log("userDB::::::", userDB);
-    if(userDB!==null && userDB.currency.toString() !== "" && userDB.currency!==null){
-      dispatch(setSelectedRate(userDB.currency));
-    }
-  }, [userDB]);
 
   const ChangeCurrency = async (currency: ECurrency) => {
     dispatch(setSelectedRate(currency));
@@ -66,7 +61,16 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
       localStorage.setItem("currency", currency);
     }
 
+    setCookieVar("currency", currency);
+
   };
+
+  /*useEffect(() => {
+    console.log("userDB::::::", userDB);
+    if(userDB!==null && userDB.currency.toString() !== "" && userDB.currency!==null){
+      dispatch(setSelectedRate(userDB.currency));
+    }
+  }, [userDB]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -75,7 +79,7 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
         dispatch(setSelectedRate(savedCurrency as ECurrency));
       }
     }
-  }, []);
+  }, []);*/
 
   const local = useLocale();
   const languages = [
