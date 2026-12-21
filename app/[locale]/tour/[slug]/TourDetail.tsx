@@ -25,7 +25,7 @@ import { getPrice } from "@/redux/booking/bookingUtils";
 import { AddActivityToCart, UpdateCartItem } from "@/utils/cart";
 import { useLocale } from "next-intl";
 import { useRouter } from "@/translations-engine/routing";
-import { ProcessTheCartToReservedBooking } from "@/utils/booking-client";
+import { getBookingPrice, ProcessTheCartToReservedBooking } from "@/utils/booking-client";
 import { setReserving30min } from "@/redux/booking/checkoutSlice";
 import RouteMap from "./RouteMap";
 import TitleBlock from "./parts/TitleBlock";
@@ -35,7 +35,7 @@ import { LoadTourByUser } from "@/utils/tour-server";
 import { GetPriceByCurrency } from "@/utils/strings";
 import { LoadSlots } from "@/utils/booking-server";
 
-export function TDSection({ title, children, sref }:{
+export function TDSection({ title, children, sref }: {
   title: string;
   children: ReactNode;
   sref?: Ref<HTMLDivElement>;
@@ -51,7 +51,7 @@ export function TDSection({ title, children, sref }:{
 
 
 
-function GuestRow({ label, sub, value, set, min }:{
+function GuestRow({ label, sub, value, set, min }: {
   label: string;
   sub: string;
   value: number;
@@ -74,7 +74,7 @@ function GuestRow({ label, sub, value, set, min }:{
 }
 
 /* Step label with optional right-side hint */
-function StepLabel({ children, hint, sref, style }:{
+function StepLabel({ children, hint, sref, style }: {
   children: ReactNode;
   hint?: ReactNode;
   sref?: Ref<HTMLDivElement> | null;
@@ -91,7 +91,7 @@ function StepLabel({ children, hint, sref, style }:{
 const addActivityToCartDetails = async (
   {
     payload
-  }:{
+  }: {
     payload: {
       panelSelectingTime: IPanelSelectingTime;
       tour: ITourThumbnail;
@@ -100,25 +100,25 @@ const addActivityToCartDetails = async (
       locale: string;
     }
   }
-)=>{
+) => {
 
   console.log("payload::::", payload);
   console.log("payload.tour::::", payload.tour);
 
-    const details = await AddActivityToCart(payload.cart.cart_session_id, {
-      startTimeId: payload.panelSelectingTime.selectedTime || 0,
-      activityId: payload.tour.experience_id,
-      tour_id: payload.tour.id_db,
-      participantsCount: payload.panelSelectingTime.participants,
-      date_start: payload.panelSelectingTime.date,
-      rateId: payload.panelSelectingTime.selectedRateId || 0,
-      booking_type: payload.panelSelectingTime.selectedType,
-      // booking_type_details: panelSelectingTime.bookingTypes.find((bt:IBookingTypeDetails) => bt.id === panelSelectingTime.selectedType) as IBookingTypeDetails,
-      browserGuestId: payload.browserGuestId || "",
-      locale: payload.locale
-    });
-    return details;
-  }
+  const details = await AddActivityToCart(payload.cart.cart_session_id, {
+    startTimeId: payload.panelSelectingTime.selectedTime || 0,
+    activityId: payload.tour.experience_id,
+    tour_id: payload.tour.id_db,
+    participantsCount: payload.panelSelectingTime.participants,
+    date_start: payload.panelSelectingTime.date,
+    rateId: payload.panelSelectingTime.selectedRateId || 0,
+    booking_type: payload.panelSelectingTime.selectedType,
+    // booking_type_details: panelSelectingTime.bookingTypes.find((bt:IBookingTypeDetails) => bt.id === panelSelectingTime.selectedType) as IBookingTypeDetails,
+    browserGuestId: payload.browserGuestId || "",
+    locale: payload.locale
+  });
+  return details;
+}
 
 /* ---------- availability sheet ----------
    Order matters: date → language (auto-detected, filters the options) →
@@ -129,7 +129,7 @@ const addActivityToCartDetails = async (
    onClose) and the desktop BookingPanel (`inline`). Footer = Book now (primary)
    + Add to cart (secondary); pay-later is supporting text only. `editing` =
    re-picking a cart line (single primary: update & return to cart). */
-function AvailabilityPicker({ 
+function AvailabilityPicker({
   // open = true, 
   // bookingTypes,
   // selectedType,
@@ -137,12 +137,12 @@ function AvailabilityPicker({
   // selectedRateId,
   // times,
   // inline = false, 
-  tour, onClose, onConfirm, 
+  tour, onClose, onConfirm,
   // editing, 
   className,
   // selectedDate,
   // selectedTime
-}:{
+}: {
   // open?: boolean;
   // inline?: boolean;
   tour: ITourThumbnail;
@@ -159,16 +159,27 @@ function AvailabilityPicker({
   // selectedTime: string | null;
 }) {
 
-  
-  const panelSelectingTime = useAppSelector(state=>state.booking.manageBooking.panelSelectingTime)
+
+  const panelSelectingTime = useAppSelector(state => state.booking.manageBooking.panelSelectingTime)
   const panelSelectingTimePrice = useAppSelector(getPrice);
-  const editing = panelSelectingTime?.booking_id_for_editing && typeof panelSelectingTime.booking_id_for_editing === 'string' && panelSelectingTime.booking_id_for_editing!=="";
-  const auth = useAppSelector(state=>state.auth);
-  const cartState = useAppSelector(state=>state.booking.cart);
-  const checkoutState = useAppSelector(state=>state.checkout);
-  const rateState = useAppSelector(state=>state.controls.rate);
+  const editing = panelSelectingTime?.booking_id_for_editing && typeof panelSelectingTime.booking_id_for_editing === 'string' && panelSelectingTime.booking_id_for_editing !== "";
+  const auth = useAppSelector(state => state.auth);
+  const cartState = useAppSelector(state => state.booking.cart);
+  const checkoutState = useAppSelector(state => state.checkout);
+  const rateState = useAppSelector(state => state.controls.rate);
   const dispatch = useAppDispatch();
   const router = useRouter();
+
+  const priceAdultsRate = GetPriceByCurrency({
+    decimals: 2,
+    priceEuros: panelSelectingTimePrice.price_adults,
+    rate: rateState.selectedRate,
+  });
+  const priceChildren = GetPriceByCurrency({
+    decimals: 2,
+    priceEuros: panelSelectingTimePrice.price_children,
+    rate: rateState.selectedRate,
+  });
 
   const {
     ref: datesInlineRef,
@@ -255,7 +266,7 @@ function AvailabilityPicker({
   const optsRef = useRef<HTMLDivElement>(null);
   const guestsRef = useRef<HTMLDivElement>(null);
 
-  
+
   const updateUrlParamFor = updateUrlParam();
 
   /*const party = useAppSelector(
@@ -269,7 +280,7 @@ function AvailabilityPicker({
   useEffect(() => {
     const checkWidth = () => {
       // 1024 matches Tailwind's 'lg' breakpoint
-      setInline(window.innerWidth >= BP.lg); 
+      setInline(window.innerWidth >= BP.lg);
     };
 
     // Set correct state immediately on client mount
@@ -278,7 +289,7 @@ function AvailabilityPicker({
     window.addEventListener('resize', checkWidth);
     return () => window.removeEventListener('resize', checkWidth);
   }, []);
-  
+
 
   /* init on open (sheet) or on mount (inline desktop panel) */
   useEffect(() => {
@@ -290,9 +301,9 @@ function AvailabilityPicker({
       // setDayIdx(0); 
       // setSlotTime(null); 
       setMonth(false);
-      setMonthOff(0); 
+      setMonthOff(0);
       setLateOk(false);
-      setLang(dl); 
+      setLang(dl);
       // setAutoLang(true);
       // const first = firstFor(dl);
       // setOptId(first ? first.id : (opts[0] ? opts[0].id : null));
@@ -305,8 +316,8 @@ function AvailabilityPicker({
     inline
   ]);
 
-  const scrollToRef = (ref:any, off:number = 66) => setTimeout(() => {
-    const c:any = bodyRef.current, el = ref.current;
+  const scrollToRef = (ref: any, off: number = 66) => setTimeout(() => {
+    const c: any = bodyRef.current, el = ref.current;
     if (c && el) c.scrollTo({ top: Math.max(0, el.offsetTop - off), behavior: 'smooth' });
   }, 170);
 
@@ -324,7 +335,7 @@ function AvailabilityPicker({
     if (!time || typeof time !== 'string' || !time.includes(':')) return 0;
 
     const [h, m] = time.split(':').map(Number);
-    
+
     // Clone base date to prevent mutating original reference
     const t = new Date(selDate);
     if (isNaN(t.getTime())) return 0;
@@ -337,19 +348,19 @@ function AvailabilityPicker({
     return Math.round((targetMs - nowMs) / 60000);
   };
   // Same-day honesty: departed slots are gone; slots leaving soon need an explicit reachability check.
-  const withState = (arr:ITimeSlotForOption[]):ITimeSlotForOption[] => arr.map(s => {
+  const withState = (arr: ITimeSlotForOption[]): ITimeSlotForOption[] => arr.map(s => {
     const mins = isToday ? minsTo(s.time) : Infinity;
-    return { 
-      ...s, 
-      departed: isToday && mins <= 0, 
-      soon: isToday && mins > 0 && mins <= 120, 
-      mins 
+    return {
+      ...s,
+      departed: isToday && mins <= 0,
+      soon: isToday && mins > 0 && mins <= 120,
+      mins
     };
   });
   /*const slotsOf = (o:any) => withState(
     D.AVAILABILITY.slotsForOption(tour.id, dayIdx, o.id)
   );*/
-  const slotsOf  = (o:IBookingTypeDetails) => withState(
+  const slotsOf = (o: IBookingTypeDetails) => withState(
     D.AVAILABILITY.slotsForOptionV2(
       panelSelectingTime.times,
       panelSelectingTime.availableTimes,
@@ -359,7 +370,7 @@ function AvailabilityPicker({
     )
   );
   // const opt = opts.find((o:any) => o.id === optId) || null;
-  const opt = panelSelectingTime.bookingTypes.find((o:IBookingTypeDetails) => o.id === panelSelectingTime.selectedType) || null;
+  const opt = panelSelectingTime.bookingTypes.find((o: IBookingTypeDetails) => o.id === panelSelectingTime.selectedType) || null;
   const optSlots = opt ? slotsOf(opt) : [];
   const slot = slotTime != null ? (optSlots.find(s => s.time === slotTime) || null) : null;
 
@@ -369,56 +380,73 @@ function AvailabilityPicker({
      group is one flat price for the whole party (up to its cap). */
   const flat = !!(opt && opt.kind === 'flat');
   /* size-priced private groups: first tier whose max covers the party */
-  const tierFor = (o:any, n:any) => { const ts = (o && o.tiers) || []; for (let i = 0; i < ts.length; i++) if (n <= ts[i][0]) return ts[i]; return ts.length ? ts[ts.length - 1] : null; };
+  const tierFor = (o: any, n: any) => { const ts = (o && o.tiers) || []; for (let i = 0; i < ts.length; i++) if (n <= ts[i][0]) return ts[i]; return ts.length ? ts[ts.length - 1] : null; };
   // const unitAdult = P.adult + (opt && opt.kind === 'pp' ? (opt.add || 0) : 0);
   // const unitAdult = 300;
   // const unitChild = Math.round(unitAdult * 50) / 100;
   // const guests = adults + kids; // infants join free, on laps or walking along
   const guests = panelSelectingTime.participants.adults + panelSelectingTime.participants.children;
-  const lines:any[] = [];
-  let totalNum = 0;
+  const lines: any[] = [];
+  // let totalNum = 0;
+
+  const bookingPrice = getBookingPrice({
+    participants: panelSelectingTime.participants,
+    bookingType: panelSelectingTime.selectedType,
+    bookingTypes: panelSelectingTime.bookingTypes,
+    rates: panelSelectingTime.rates,
+    prices: panelSelectingTime.prices,
+    rateId: panelSelectingTime.selectedRateId,
+    timeId: panelSelectingTime.selectedTime,
+  });
+
   if (flat) {
-    const fp = (tierFor(opt, Math.max(guests, 1)) || [0, opt.price])[1];
-    lines.push({ label: `Private group · party of ${guests}`, amount: fp });
+    //const fp = (tierFor(opt, Math.max(guests, 1)) || [0, opt.price])[1];
+    lines.push({
+      label: `Private group · party of ${guests}`,
+      // amount: fp
+      amount: bookingPrice.price
+    });
     if (panelSelectingTime.participants.infants) lines.push({ label: panelSelectingTime.participants.infants + ' × Infant (under 3)', amount: 0, free: true });
-    totalNum = fp;
+    // totalNum = fp;
   } else {
-    if (panelSelectingTime.participants.adults) lines.push({ label: panelSelectingTime.participants.adults + ' × Adult (13+)', 
+    if (panelSelectingTime.participants.adults) lines.push({
+      label: panelSelectingTime.participants.adults + ' × Adult (13+)',
       // amount: unitAdult * adults
-      amount: 
-        panelSelectingTimePrice.price_adults 
+      amount:
+        panelSelectingTimePrice.price_adults
         * panelSelectingTime.participants.adults
-     });
-    if (panelSelectingTime.participants.children) lines.push({ label: panelSelectingTime.participants.children + ' × Child (3–12)', 
+    });
+    if (panelSelectingTime.participants.children) lines.push({
+      label: panelSelectingTime.participants.children + ' × Child (3–12)',
       // amount: unitChild * kids 
-      amount: panelSelectingTimePrice.price_children * panelSelectingTime.participants.children 
+      amount: panelSelectingTimePrice.price_children * panelSelectingTime.participants.children
     });
     if (panelSelectingTime.participants.infants) lines.push({ label: panelSelectingTime.participants.infants + ' × Infant (under 3)', amount: 0, free: true });
     // totalNum = unitAdult * adults + unitChild * kids;
-    totalNum = panelSelectingTimePrice.price_adults * panelSelectingTime.participants.adults + panelSelectingTimePrice.price_children * panelSelectingTime.participants.children;
+    // totalNum = panelSelectingTimePrice.price_adults * panelSelectingTime.participants.adults + panelSelectingTimePrice.price_children * panelSelectingTime.participants.children;
   }
-  const total = totalNum.toFixed(2);
+  // const total = totalNum.toFixed(2);
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const partyLabel = `${panelSelectingTime.participants.adults} Adult${panelSelectingTime.participants.adults > 1 ? 's' : ''}${panelSelectingTime.participants.children ? `, ${panelSelectingTime.participants.children} Child${panelSelectingTime.participants.children > 1 ? 'ren' : ''}` : ''}${panelSelectingTime.participants.infants ? `, ${panelSelectingTime.participants.infants} Infant${panelSelectingTime.participants.infants > 1 ? 's' : ''}` : ''}`;
   const capMax = slot ? (flat ? (opt.tiers ? opt.tiers[opt.tiers.length - 1][0] : (opt.cap || 8)) : Math.min(slot.left || 0, (opt && opt.cap) || 999)) : 0;
-  const canConfirm = 
-  !!(
-    opt 
-    // && langOk(opt) 
-  && slot 
-  && !slot.soldOut 
-  && !slot.departed 
-  && guests > 0 
-  && guests <= capMax 
-  && (!slot.soon || lateOk));
+  const canConfirm =
+    !!(
+      opt
+      // && langOk(opt) 
+      && slot
+      && !slot.soldOut
+      && !slot.departed
+      && guests > 0
+      && guests <= capMax
+      && (!slot.soon || lateOk));
   const dateLabel = `${WD[selDate.getDay()]}, ${MO[selDate.getMonth()]} ${selDate.getDate()}`;
 
-  
+
   const loadSlotsDo = async (
-    payload:{
-      date:string,
-      tourSlug:string
+    payload: {
+      date: string,
+      tourSlug: string
     }
   ) => {
 
@@ -437,8 +465,8 @@ function AvailabilityPicker({
 
   }
 
-  const pickDate = (i:number, dateStr:string) => { 
-    setDayIdx(i); 
+  const pickDate = (i: number, dateStr: string) => {
+    setDayIdx(i);
     // setSlotTime(null); 
     dispatch(setPanelSelectingTime({
       // selectedType: null,
@@ -446,7 +474,7 @@ function AvailabilityPicker({
       // selectedDate: dateStr
       date: dateStr
     }));
-    setLateOk(false); 
+    setLateOk(false);
     scrollToRef(langRef);
     updateUrlParamFor(
       // "date", dateStr
@@ -476,20 +504,20 @@ function AvailabilityPicker({
     scrollToRef(optsRef);
   };*/
   // const o_langOk = (o:any, l:string) => !o.langs || o.langs.indexOf(l) !== -1;
-  const pickOpt = (o:IBookingTypeDetails) => { 
+  const pickOpt = (o: IBookingTypeDetails) => {
     // if (!langOk(o)) return; // language is removed from here, we are using the rates for the experiences.
     // if (o.id !== optId) { 
-    if (o.id !== panelSelectingTime.selectedType) { 
+    if (o.id !== panelSelectingTime.selectedType) {
       // setOptId(o.id); 
       // setSlotTime(null); 
       dispatch(setPanelSelectingTime({
         selectedType: o.id,
         selectedTime: null
       }));
-      setLateOk(false); 
-    } 
+      setLateOk(false);
+    }
   };
-  const pickSlot = (s:ITimeSlotForOption) => {
+  const pickSlot = (s: ITimeSlotForOption) => {
 
     // // console.log("pickSlot::::", s);
 
@@ -499,7 +527,7 @@ function AvailabilityPicker({
       selectedTime: s.startTimeId
     }));
     setLateOk(false);
-    if (!(isToday && s.soon)){
+    if (!(isToday && s.soon)) {
       scrollToRef(guestsRef);
     }
 
@@ -527,7 +555,7 @@ function AvailabilityPicker({
   // const idxOf = (d:any) => Math.round((new Date(mDate.getFullYear(), mDate.getMonth(), d) - today) / 86400000);
   const idxOf = (d: any) => Math.round((new Date(mDate.getFullYear(), mDate.getMonth(), d).getTime() - today.getTime()) / 86400000);
 
-  const slotLine = (s:any) => {
+  const slotLine = (s: any) => {
     if (s.departed) return { text: 'Departed', color: 'var(--color-text-subtle)' };
     if (s.soldOut) return { text: flat ? 'Booked' : 'Sold out', color: 'var(--color-text-subtle)' };
     if (s.tag === 'Likely to sell out') return { text: 'Likely to sell out', color: 'var(--wit-warning-text)' };
@@ -542,11 +570,11 @@ function AvailabilityPicker({
   const cart = useAppSelector((state) => state.booking.cart);
   const [loadingAddingActivityOnCart, set_loadingAddingActivityOnCart] = useState(false);
   const [errorMessageWhileAddingActivityToCart, set_errorMessageWhileAddingActivityToCart] = useState<string | null>(null);
-  
+
 
   const cartCount = useAppSelector((state) => state.userStats.cartCount);
 
-  const addActivityToCart = async ()=>{
+  const addActivityToCart = async () => {
     set_loadingAddingActivityOnCart(true)
     set_errorMessageWhileAddingActivityToCart(null)
 
@@ -562,7 +590,7 @@ function AvailabilityPicker({
 
     console.log("details::::", details);
 
-    if(details.ok) {
+    if (details.ok) {
       dispatch(setPopupAfterAddingActivityToCart({
         open: true,
         lastItem: details.lastItem,
@@ -574,7 +602,7 @@ function AvailabilityPicker({
         cartCount + 1
       ))
     }
-    else{
+    else {
       set_errorMessageWhileAddingActivityToCart(details.message || 'Failed to add activity to cart');
     }
 
@@ -591,7 +619,7 @@ function AvailabilityPicker({
   const [updatingCartItem, setUpdatingCartItem] = useState(false);
   const [updateCartItemError, setUpdateCartItemError] = useState<string | null>(null);
 
-  const UpdateTheCartItemDo = async ()=>{
+  const UpdateTheCartItemDo = async () => {
     setUpdatingCartItem(true)
     setUpdateCartItemError(null)
     const details = await UpdateCartItem(
@@ -608,10 +636,10 @@ function AvailabilityPicker({
       }
     );
 
-    if(details.ok===true){
+    if (details.ok === true) {
       router.push(`/cart`);
     }
-    else{
+    else {
       setUpdateCartItemError(
         // details.message || 
         'Failed to update cart item'
@@ -638,7 +666,7 @@ function AvailabilityPicker({
       }
     );
 
-    if(!details.ok){
+    if (!details.ok) {
       dispatch(setReserving30min({
         error: details.message
       }));
@@ -647,13 +675,13 @@ function AvailabilityPicker({
         // error: null
       }));
     }
-    else{
+    else {
       router.push(`/checkout?bid=${details.booking.id}`);
     }
 
   }
 
-  const AddItemToCartAndProceedToCheckout = async ()=>{
+  const AddItemToCartAndProceedToCheckout = async () => {
     dispatch(setReserving30min({
       loading: true,
       error: null
@@ -668,19 +696,21 @@ function AvailabilityPicker({
         locale
       }
     });
-    if(!details.ok){
+    if (!details.ok) {
       dispatch(setReserving30min({
         error: details.message || 'Failed to add activity to cart',
         loading: false
       }));
     }
-    else{
+    else {
       const reserveTheCart30minDoResult = await reserveTheCart30minDo();
     }
   }
 
   const totalPriceRate = GetPriceByCurrency({
-    priceEuros: Number(total),
+    // priceEuros: Number(total),
+    // priceEuros: totalNum,
+    priceEuros: bookingPrice.price,
     rate: rateState.selectedRate,
     decimals: 2
   });
@@ -692,7 +722,7 @@ function AvailabilityPicker({
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--wit-navy-800)', lineHeight: 1.35 }}>{partyLabel}{opt ? ` · ${opt.name}` : ''}</div>
           {slot && !slot.soldOut && !slot.departed && <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-subtle)', marginTop: 2 }}>{dateLabel} · {slot.time} · {
             // lang
-            panelSelectingTime.rate? panelSelectingTime.rate.title : "-"
+            panelSelectingTime.rate ? panelSelectingTime.rate.title : "-"
           }</div>}
         </div>
         <div style={{ flex: 'none', fontSize: 18, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{
@@ -702,27 +732,27 @@ function AvailabilityPicker({
       </div>
       {canConfirm ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Button 
+          <Button
             data-button="book-now"
-            variant="accent" 
-            size="lg" 
+            variant="accent"
+            size="lg"
             loading={updatingCartItem || checkoutState.reserving30min.loading}
             fullWidth rightIcon="arrow-right" onClick={() => {
-            // confirm(editing ? 'edit' : 'checkout')
-            // confirm(
-            if(editing){
-              UpdateTheCartItemDo();
-            }
-            else{
-              AddItemToCartAndProceedToCheckout()
-            }
-          }}>{
-          editing 
-          ? 
-          'Update & return to cart' 
-          // : window.WIT_T('Book now')
-          : 'Book now'
-          }</Button>
+              // confirm(editing ? 'edit' : 'checkout')
+              // confirm(
+              if (editing) {
+                UpdateTheCartItemDo();
+              }
+              else {
+                AddItemToCartAndProceedToCheckout()
+              }
+            }}>{
+              editing
+                ?
+                'Update & return to cart'
+                // : window.WIT_T('Book now')
+                : 'Book now'
+            }</Button>
 
           {updateCartItemError && (
             <div className="text-error" style={{ fontSize: 12, color: 'var(--color-danger)', marginTop: 4, textAlign: 'center' }}>
@@ -736,32 +766,32 @@ function AvailabilityPicker({
               </div>
             )
           }
-          {!editing && <><Button 
-            variant="secondary" 
-            size="lg" 
+          {!editing && <><Button
+            variant="secondary"
+            size="lg"
             loading={loadingAddingActivityOnCart || checkoutState.reserving30min.loading}
             fullWidth leftIcon="plus" onClick={() => {
-            // confirm('cart')
-            addActivityToCart()
-          }}>{
-            // window.WIT_T('Add to cart')
-            'Add to cart'
-          }</Button>
-          {errorMessageWhileAddingActivityToCart && (
-            <div className="text-error" style={{ fontSize: 12, color: 'var(--wit-error-text)', marginTop: 4, textAlign: 'center' }}>
-              {errorMessageWhileAddingActivityToCart}
-            </div>
-          )}
+              // confirm('cart')
+              addActivityToCart()
+            }}>{
+              // window.WIT_T('Add to cart')
+              'Add to cart'
+            }</Button>
+            {errorMessageWhileAddingActivityToCart && (
+              <div className="text-error" style={{ fontSize: 12, color: 'var(--wit-error-text)', marginTop: 4, textAlign: 'center' }}>
+                {errorMessageWhileAddingActivityToCart}
+              </div>
+            )}
           </>}
         </div>
       ) : (
-        <Button 
+        <Button
           className="button-submit-the-booking"
-          variant="secondary" 
-          size="lg" 
-          fullWidth 
+          variant="secondary"
+          size="lg"
+          fullWidth
           disabled
-          >
+        >
           {slot && slot.soon && !lateOk ? 'Confirm you can make it' : 'Select a time to continue'}
         </Button>
       )}
@@ -769,331 +799,336 @@ function AvailabilityPicker({
     </Fragment>
   );
   const body = (
-        <div ref={inline ? bodyRef : undefined} className={inline ? 'max-h-[calc(100dvh-340px)] overflow-y-auto overflow-x-hidden [scrollbar-width:thin]' : undefined}>
-          {/* 1 · date — quick chips + full calendar up to 15 months out */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '4px 0 10px' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--color-text-subtle)' }}>1 · Choose a date</span>
-            <button onClick={() => {
-              
-              setMonth(m => !m);
-              // updateUrlParamFor("date", )
+    <div ref={inline ? bodyRef : undefined} className={inline ? 'max-h-[calc(100dvh-340px)] overflow-y-auto overflow-x-hidden [scrollbar-width:thin]' : undefined}>
+      {/* 1 · date — quick chips + full calendar up to 15 months out */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '4px 0 10px' }}>
+        <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--color-text-subtle)' }}>1 · Choose a date</span>
+        <button onClick={() => {
 
-            }} style={{ background: 'none', border: 'none', padding: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--wit-navy-600)', textDecoration: 'underline', cursor: 'pointer' }}>{month ? 'Quick dates' : 'Open calendar'}</button>
+          setMonth(m => !m);
+          // updateUrlParamFor("date", )
+
+        }} style={{ background: 'none', border: 'none', padding: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--wit-navy-600)', textDecoration: 'underline', cursor: 'pointer' }}>{month ? 'Quick dates' : 'Open calendar'}</button>
+      </div>
+      {month ? (
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <button aria-label="Previous month" disabled={monthOff === 0} onClick={() => {
+              setMonthOff(o => Math.max(0, o - 1))
+            }} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid var(--color-border-strong)', background: 'var(--color-surface)', cursor: monthOff === 0 ? 'not-allowed' : 'pointer', opacity: monthOff === 0 ? .35 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-left" size={16} color="var(--wit-navy-700)" /></button>
+            <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{D.AVAILABILITY.MONTH_FULL[mDate.getMonth()]} {mDate.getFullYear()}</div>
+            <button aria-label="Next month" disabled={monthOff >= MAX_MONTHS} onClick={() => {
+              setMonthOff(o => Math.min(MAX_MONTHS, o + 1))
+            }} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid var(--color-border-strong)', background: 'var(--color-surface)', cursor: monthOff >= MAX_MONTHS ? 'not-allowed' : 'pointer', opacity: monthOff >= MAX_MONTHS ? .35 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-right" size={16} color="var(--wit-navy-700)" /></button>
           </div>
-          {month ? (
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <button aria-label="Previous month" disabled={monthOff === 0} onClick={() => {
-                  setMonthOff(o => Math.max(0, o - 1))
-                }} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid var(--color-border-strong)', background: 'var(--color-surface)', cursor: monthOff === 0 ? 'not-allowed' : 'pointer', opacity: monthOff === 0 ? .35 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-left" size={16} color="var(--wit-navy-700)" /></button>
-                <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{D.AVAILABILITY.MONTH_FULL[mDate.getMonth()]} {mDate.getFullYear()}</div>
-                <button aria-label="Next month" disabled={monthOff >= MAX_MONTHS} onClick={() => {
-                  setMonthOff(o => Math.min(MAX_MONTHS, o + 1))
-                }} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid var(--color-border-strong)', background: 'var(--color-surface)', cursor: monthOff >= MAX_MONTHS ? 'not-allowed' : 'pointer', opacity: monthOff >= MAX_MONTHS ? .35 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-right" size={16} color="var(--wit-navy-700)" /></button>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 4 }}>
-                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => <div key={w} style={{ textAlign: 'center', fontSize: 10.5, fontWeight: 700, color: 'var(--color-text-subtle)' }}>{w}</div>)}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
-                {Array.from({ length: mPad }).map((_, p) => <span key={'p' + p} />)}
-                {Array.from({ length: mDays }).map((_, di) => {
-                  const d = di + 1;
-                  const idx = idxOf(d);
-                  const past = idx < 0;
-                  const full = !past && D.AVAILABILITY.slotsFor(tour.id, idx).every(s => s.soldOut);
-                  const on = idx === dayIdx;
-                  const off = past || full;
-                  return (
-                    <button key={d} disabled={off} onClick={() => {
-                      const monthFor = mDate.getMonth() + 1;
-                      pickDate(idx, `${mDate.getFullYear()}-${monthFor<10?`0${monthFor}`:monthFor}-${d}`)
-                      // console.log("d:::::", d, monthOff, month, mDate);
-                    }} style={{ aspectRatio: '1', borderRadius: 'var(--radius-sm)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-navy-600)' : off ? 'var(--wit-gray-50)' : 'var(--color-surface)', color: on ? '#fff' : off ? 'var(--wit-gray-400)' : 'var(--wit-navy-800)', fontSize: 13, fontWeight: 700, cursor: off ? 'not-allowed' : 'pointer', textDecoration: full ? 'line-through' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
-                      {d}
-                    </button>
-                  );
-                })}
-              </div>
-              <div style={{ fontSize: 11.5, color: 'var(--color-text-subtle)', marginTop: 8 }}>Planning ahead? You can book up to {MAX_MONTHS} months in advance.</div>
-            </div>
-          ) : (
-          <div 
-            ref={datesInlineRef}
-            {...datesInlineEvents}
-          className="inline-dates-container" style={{ 
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 4 }}>
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => <div key={w} style={{ textAlign: 'center', fontSize: 10.5, fontWeight: 700, color: 'var(--color-text-subtle)' }}>{w}</div>)}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+            {Array.from({ length: mPad }).map((_, p) => <span key={'p' + p} />)}
+            {Array.from({ length: mDays }).map((_, di) => {
+              const d = di + 1;
+              const idx = idxOf(d);
+              const past = idx < 0;
+              const full = !past && D.AVAILABILITY.slotsFor(tour.id, idx).every(s => s.soldOut);
+              const on = idx === dayIdx;
+              const off = past || full;
+              return (
+                <button key={d} disabled={off} onClick={() => {
+                  const monthFor = mDate.getMonth() + 1;
+                  pickDate(idx, `${mDate.getFullYear()}-${monthFor < 10 ? `0${monthFor}` : monthFor}-${d}`)
+                  // console.log("d:::::", d, monthOff, month, mDate);
+                }} style={{ aspectRatio: '1', borderRadius: 'var(--radius-sm)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-navy-600)' : off ? 'var(--wit-gray-50)' : 'var(--color-surface)', color: on ? '#fff' : off ? 'var(--wit-gray-400)' : 'var(--wit-navy-800)', fontSize: 13, fontWeight: 700, cursor: off ? 'not-allowed' : 'pointer', textDecoration: full ? 'line-through' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
+                  {d}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ fontSize: 11.5, color: 'var(--color-text-subtle)', marginTop: 8 }}>Planning ahead? You can book up to {MAX_MONTHS} months in advance.</div>
+        </div>
+      ) : (
+        <div
+          ref={datesInlineRef}
+          {...datesInlineEvents}
+          className="inline-dates-container" style={{
             cursor: datesInlineIsDragging ? 'grabbing' : 'grab',
-            display: 'flex', gap: 9, overflowX: 'auto', paddingBottom: 4, scrollbarWidth: 'none', margin: '0 -20px', padding: '0 20px 4px' }}>
-            {chips.map((d, i) => {
-              const on = i === dayIdx;
-              // console.log("d:::::", d, "i:::::", i, "dayIdx:::::", dayIdx);
-              return (
-                <button className="inline-dates" key={d.key} onClick={() => {
-                  pickDate(i, d.key)
-                  // // console.log("d:::::::", d);
-                }} style={{ 
-                  // pointerEvents: datesInlineIsDragging ? 'none' : 'auto',
-                  flex: 'none', width: 60, padding: '10px 0', borderRadius: 'var(--radius-md)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-navy-600)' : 'var(--color-surface)', color: on ? '#fff' : 'var(--wit-navy-800)', 
-                  cursor: 'pointer', 
-                  textAlign: 'center' }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, opacity: .8 }}>{d.isToday ? 'Today' : d.weekday}</div>
-                  <div style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.1, margin: '2px 0' }}>{d.day}</div>
-                  <div style={{ fontSize: 10.5, fontWeight: 600, opacity: .7 }}>{d.month}</div>
-                </button>
-              );
-            })}
-            <button onClick={() => setMonth(true)} style={{ flex: 'none', width: 60, padding: '10px 0', borderRadius: 'var(--radius-md)', border: '1px dashed var(--color-border-strong)', background: 'var(--wit-gray-50)', color: 'var(--wit-navy-600)', cursor: 'pointer', textAlign: 'center' }}>
-              <Icon name="calendar" size={17} color="var(--wit-navy-600)" style={{ margin: '2px auto 3px' }} />
-              <div style={{ fontSize: 10.5, fontWeight: 700, lineHeight: 1.2 }}>More<br />dates</div>
-            </button>
-          </div>
-          )}
+            display: 'flex', gap: 9, overflowX: 'auto', paddingBottom: 4, scrollbarWidth: 'none', margin: '0 -20px', padding: '0 20px 4px'
+          }}>
+          {chips.map((d, i) => {
+            const on = i === dayIdx;
+            // console.log("d:::::", d, "i:::::", i, "dayIdx:::::", dayIdx);
+            return (
+              <button className="inline-dates" key={d.key} onClick={() => {
+                pickDate(i, d.key)
+                // // console.log("d:::::::", d);
+              }} style={{
+                // pointerEvents: datesInlineIsDragging ? 'none' : 'auto',
+                flex: 'none', width: 60, padding: '10px 0', borderRadius: 'var(--radius-md)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-navy-600)' : 'var(--color-surface)', color: on ? '#fff' : 'var(--wit-navy-800)',
+                cursor: 'pointer',
+                textAlign: 'center'
+              }}>
+                <div style={{ fontSize: 11, fontWeight: 600, opacity: .8 }}>{d.isToday ? 'Today' : d.weekday}</div>
+                <div style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.1, margin: '2px 0' }}>{d.day}</div>
+                <div style={{ fontSize: 10.5, fontWeight: 600, opacity: .7 }}>{d.month}</div>
+              </button>
+            );
+          })}
+          <button onClick={() => setMonth(true)} style={{ flex: 'none', width: 60, padding: '10px 0', borderRadius: 'var(--radius-md)', border: '1px dashed var(--color-border-strong)', background: 'var(--wit-gray-50)', color: 'var(--wit-navy-600)', cursor: 'pointer', textAlign: 'center' }}>
+            <Icon name="calendar" size={17} color="var(--wit-navy-600)" style={{ margin: '2px auto 3px' }} />
+            <div style={{ fontSize: 10.5, fontWeight: 700, lineHeight: 1.2 }}>More<br />dates</div>
+          </button>
+        </div>
+      )}
 
-          {/* 2 · tour language — auto-detected, changeable; filters the experiences */}
-          <StepLabel sref={langRef} 
-          /*hint={autoLang ? (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--wit-navy-500)' }}>
-              <Icon name="sparkles" size={12} color="var(--wit-yellow-600)" />Auto-detected from your device
-            </span>
-          ) : null}*/
-          >2 · {
-            // Walk language
-            }Walk Rate Category</StepLabel>
-            {
-              // `panelSelectingTime.selectedRateId: ${panelSelectingTime.selectedRateId} ${JSON.stringify(panelSelectingTime.rates.find((r:any) => r.id === panelSelectingTime.selectedRateId))}`
-            }
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {
-              /**
-               * Our tour has multiple rates, some of the tours have rates different languaget some have only different rates or one rate, so here we can't use language in this case. We use the rates, no language.
-               * */
-            // ALL_LANGS.map(l => {
-            // zconfig.languages.map(l => {
-            panelSelectingTime.rates.map(r=>{
-              // const on = l.code === lang;
-              const on = r.id === panelSelectingTime.selectedRateId;
-              // const nOpts = opts.filter((o:any) => o_langOk(o, l.code)).length;
-              return (
-                <button 
-                  // key={l.code} 
-                  key={r.id}
-                  className={`lang-btn`}
-                  onClick={() => {
-                    // pickLang(l.code)
-                    // setRateId(r.id);
-                    // console.log("rate clicked:::::::", r);
-                    dispatch(setPanelSelectingTime({
-                      selectedRateId: r.id
-                    }));
-                    updateUrlParamFor([
-                      { paramName: 'rate', paramValue: r.id.toString() }
-                    ],
-                      [],
-                      true);
+      {/* 2 · tour language — auto-detected, changeable; filters the experiences */}
+      <StepLabel sref={langRef}
+      /*hint={autoLang ? (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--wit-navy-500)' }}>
+          <Icon name="sparkles" size={12} color="var(--wit-yellow-600)" />Auto-detected from your device
+        </span>
+      ) : null}*/
+      >2 · {
+          // Walk language
+        }Walk Rate Category</StepLabel>
+      {
+        // `panelSelectingTime.selectedRateId: ${panelSelectingTime.selectedRateId} ${JSON.stringify(panelSelectingTime.rates.find((r:any) => r.id === panelSelectingTime.selectedRateId))}`
+      }
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {
+          /**
+           * Our tour has multiple rates, some of the tours have rates different languaget some have only different rates or one rate, so here we can't use language in this case. We use the rates, no language.
+           * */
+          // ALL_LANGS.map(l => {
+          // zconfig.languages.map(l => {
+          panelSelectingTime.rates.map(r => {
+            // const on = l.code === lang;
+            const on = r.id === panelSelectingTime.selectedRateId;
+            // const nOpts = opts.filter((o:any) => o_langOk(o, l.code)).length;
+            return (
+              <button
+                // key={l.code} 
+                key={r.id}
+                className={`lang-btn`}
+                onClick={() => {
+                  // pickLang(l.code)
+                  // setRateId(r.id);
+                  // console.log("rate clicked:::::::", r);
+                  dispatch(setPanelSelectingTime({
+                    selectedRateId: r.id
+                  }));
+                  updateUrlParamFor([
+                    { paramName: 'rate', paramValue: r.id.toString() }
+                  ],
+                    [],
+                    true);
 
-                  }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 15px', borderRadius: 'var(--radius-pill)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-navy-50)' : 'var(--color-surface)', color: 'var(--wit-navy-800)', fontSize: 13.5, fontWeight: on ? 700 : 600, cursor: 'pointer' }}>
-                  {on && <Icon name="check" size={14} color="var(--wit-navy-600)" />}
-                  {
-                    // l.name
-                    r.title
-                  }
-                  {
-                    /*<span style={{ fontSize: 10.5, fontWeight: 700, color: on ? 'var(--wit-navy-500)' : 'var(--color-text-subtle)' }}>{nOpts}</span>*/
-                  }
-                </button>
-              );
-            })}
-          </div>
-          {
-            // <div style={{ fontSize: 11.5, color: 'var(--color-text-subtle)', marginTop: 7 }}>The number shows how many group options run in that language.</div>
-          }
+                }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 15px', borderRadius: 'var(--radius-pill)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border)', background: on ? 'var(--wit-navy-50)' : 'var(--color-surface)', color: 'var(--wit-navy-800)', fontSize: 13.5, fontWeight: on ? 700 : 600, cursor: 'pointer' }}>
+                {on && <Icon name="check" size={14} color="var(--wit-navy-600)" />}
+                {
+                  // l.name
+                  r.title
+                }
+                {
+                  /*<span style={{ fontSize: 10.5, fontWeight: 700, color: on ? 'var(--wit-navy-500)' : 'var(--color-text-subtle)' }}>{nOpts}</span>*/
+                }
+              </button>
+            );
+          })}
+      </div>
+      {
+        // <div style={{ fontSize: 11.5, color: 'var(--color-text-subtle)', marginTop: 7 }}>The number shows how many group options run in that language.</div>
+      }
 
-          {/* 3 · experience — options filtered by language; each expands its own departures */}
-          <StepLabel sref={optsRef}>3 · Choose your group</StepLabel>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {
-            // opts.map((o:any) => {
-            panelSelectingTime.bookingTypes.map((o:IBookingTypeDetails) => {
-              // const ok = langOk(o);
-              const ok = true;
-              // const on = ok && o.id === optId;
-              const on = ok && o.id === panelSelectingTime.selectedType;
-              // const on = true;
-              const sl = ok ? slotsOf(o) : [];
-              const openN = sl.filter(s => !s.soldOut && !s.departed).length;
-              
-              const PricePerPerson = o.kind === 'pp' ? (
-                // P.adult
-                 (panelSelectingTimePrice.price_adults
+      {/* 3 · experience — options filtered by language; each expands its own departures */}
+      <StepLabel sref={optsRef}>3 · Choose your group</StepLabel>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {
+          // opts.map((o:any) => {
+          panelSelectingTime.bookingTypes.map((o: IBookingTypeDetails) => {
+            // const ok = langOk(o);
+            const ok = true;
+            // const on = ok && o.id === optId;
+            const on = ok && o.id === panelSelectingTime.selectedType;
+            // const on = true;
+            const sl = ok ? slotsOf(o) : [];
+            const openN = sl.filter(s => !s.soldOut && !s.departed).length;
+
+            const PricePerPerson = o.kind === 'pp' ? (
+              // P.adult
+              (panelSelectingTimePrice.price_adults
                 + (o.add || 0))
-              ) : null;
-              const ppWithRate = PricePerPerson?GetPriceByCurrency({
-                decimals:2,
-                priceEuros: PricePerPerson || 0,
-                rate: rateState.selectedRate
-              }): null;
+            ) : null;
+            const ppWithRate = PricePerPerson ? GetPriceByCurrency({
+              decimals: 2,
+              priceEuros: PricePerPerson || 0,
+              rate: rateState.selectedRate
+            }) : null;
 
-              const oPriceWithRate = GetPriceByCurrency({
-                decimals:2,
-                priceEuros: o.price || 0,
-                rate: rateState.selectedRate
-              });
-              // o.price
+            const oPriceWithRate = GetPriceByCurrency({
+              decimals: 2,
+              priceEuros: o.price || 0,
+              rate: rateState.selectedRate
+            });
+            // o.price
 
-              return (
-                <div data-control-type="booking-type" key={o.id} style={{ borderRadius: 'var(--radius-md)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border-strong)', background: on ? 'var(--wit-navy-50)' : 'var(--color-surface)', opacity: ok ? 1 : .55, overflow: 'hidden', transition: 'border-color .15s, background .15s' }}>
-                  
-                  <button onClick={() => {
-                    
-                    // console.log("pickOpt", o);
-                    pickOpt(o);
-                    updateUrlParamFor(
-                      // "option", o.id.toString()
-                      [{
-                        paramName: 'option',
-                        paramValue: o.id.toString()
-                      }],
-                      [],
-                      true
-                    );
+            return (
+              <div data-control-type="booking-type" key={o.id} style={{ borderRadius: 'var(--radius-md)', border: on ? '1.5px solid var(--wit-navy-600)' : '1px solid var(--color-border-strong)', background: on ? 'var(--wit-navy-50)' : 'var(--color-surface)', opacity: ok ? 1 : .55, overflow: 'hidden', transition: 'border-color .15s, background .15s' }}>
 
-                  }} 
-                  disabled={!ok} 
+                <button onClick={() => {
+
+                  // console.log("pickOpt", o);
+                  pickOpt(o);
+                  updateUrlParamFor(
+                    // "option", o.id.toString()
+                    [{
+                      paramName: 'option',
+                      paramValue: o.id.toString()
+                    }],
+                    [],
+                    true
+                  );
+
+                }}
+                  disabled={!ok}
                   aria-expanded={on} style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', padding: '11px 13px', width: '100%', background: 'none', border: 'none', cursor: ok ? 'pointer' : 'not-allowed' }}>
-                    <span style={{ width: 17, height: 17, flex: 'none', borderRadius: '50%', border: `2px solid ${on ? 'var(--wit-navy-600)' : 'var(--color-border-strong)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{on && <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--wit-navy-600)' }} />}</span>
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--wit-navy-800)' }}>{o.name}</span>
-                      <span style={{ display: 'block', fontSize: 11.5, color: ok ? 'var(--color-text-subtle)' : 'var(--wit-warning-text)' }}>{ok ? `${o.note} · ${openN} time${openN !== 1 ? 's' : ''} on ${dateLabel.split(', ')[1]}` : `Not offered in ${lang} — pick another language`}</span>
-                    </span>
-                    <span style={{ flex: 'none', fontSize: 13.5, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{ppWithRate == null && o.tiers ? 'From ' : ''}{
+                  <span style={{ width: 17, height: 17, flex: 'none', borderRadius: '50%', border: `2px solid ${on ? 'var(--wit-navy-600)' : 'var(--color-border-strong)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{on && <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--wit-navy-600)' }} />}</span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--wit-navy-800)' }}>{o.name}</span>
+                    <span style={{ display: 'block', fontSize: 11.5, color: ok ? 'var(--color-text-subtle)' : 'var(--wit-warning-text)' }}>{ok ? `${o.note} · ${openN} time${openN !== 1 ? 's' : ''} on ${dateLabel.split(', ')[1]}` : `Not offered in ${lang} — pick another language`}</span>
+                  </span>
+                  <span style={{ flex: 'none', fontSize: 13.5, fontWeight: 800, color: 'var(--wit-navy-800)' }}>{ppWithRate == null && o.tiers ? 'From ' : ''}{
                     // D.CUR ? D.CUR.fmt(pp != null ? pp : o.price, 0) :
                     (
                       ppWithRate !== null ? ppWithRate.symbolAndPrice : oPriceWithRate.symbolAndPrice
                     )
-                     
-                     }<span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--color-text-subtle)' }}> {ppWithRate != null ? 'pp' : '· group'}</span></span>
-                  </button>
-                  {/* the option's own departure strip — expands when selected */}
-                  <div style={{ maxHeight: on ? 320 : 0, overflow: 'hidden', transition: 'max-height .32s cubic-bezier(.22,1,.36,1)' }}>
-                    <div style={{ padding: '2px 13px 13px' }}>
-                      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--color-text-subtle)', margin: '4px 0 8px' }}>Departures · {dateLabel}</div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                        {sl.map(s => {
-                          const sOn = on && slotTime === s.time;
-                          const off = s.soldOut || s.departed;
-                          // // console.log("s:::::", s);
-                          const line = slotLine(s);
-                          return (
-                            <button 
-                            className="button-slot" 
-                            key={s.time} 
-                            disabled={off} 
+
+                  }<span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--color-text-subtle)' }}> {ppWithRate != null ? 'pp' : '· group'}</span></span>
+                </button>
+                {/* the option's own departure strip — expands when selected */}
+                <div style={{ maxHeight: on ? 320 : 0, overflow: 'hidden', transition: 'max-height .32s cubic-bezier(.22,1,.36,1)' }}>
+                  <div style={{ padding: '2px 13px 13px' }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--color-text-subtle)', margin: '4px 0 8px' }}>Departures · {dateLabel}</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                      {sl.map(s => {
+                        const sOn = on && slotTime === s.time;
+                        const off = s.soldOut || s.departed;
+                        // // console.log("s:::::", s);
+                        const line = slotLine(s);
+                        return (
+                          <button
+                            className="button-slot"
+                            key={s.time}
+                            disabled={off}
                             onClick={() => {
                               pickSlot(s)
-                              
-                              
+
+
                             }} style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 'var(--radius-md)', cursor: off ? 'not-allowed' : 'pointer', border: sOn ? '1.5px solid var(--wit-navy-600)' : `1px solid ${off ? 'var(--color-border)' : 'var(--color-border-strong)'}`, background: sOn ? 'var(--wit-navy-600)' : 'var(--color-surface)', opacity: off ? .55 : 1 }}>
-                              <div style={{ fontSize: 15.5, fontWeight: 800, color: sOn ? '#fff' : 'var(--wit-navy-800)' }}>{s.time}</div>
-                              <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 2, color: sOn ? 'rgba(255,255,255,.85)' : line.color }}>{line.text}</div>
-                            </button>
-                          );
-                        })}
-                      </div>
+                            <div style={{ fontSize: 15.5, fontWeight: 800, color: sOn ? '#fff' : 'var(--wit-navy-800)' }}>{s.time}</div>
+                            <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 2, color: sOn ? 'rgba(255,255,255,.85)' : line.color }}>{line.text}</div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-          {slot && slot.soon && !slot.departed && !slot.soldOut && (
-            <div style={{ marginTop: 10, padding: '12px 14px', background: 'var(--wit-warning-bg)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-md)' }}>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                <Icon name="clock" size={16} color="var(--wit-warning)" style={{ flex: 'none', marginTop: 1 }} />
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--wit-navy-800)' }}>This walk departs in {slot.mins < 60 ? `${slot.mins} min` : `${Math.floor(slot.mins / 60)}h ${slot.mins % 60}m`} — can you reach the meeting point in time?</span>
               </div>
-              <label style={{ display: 'flex', gap: 9, alignItems: 'center', marginTop: 10, cursor: 'pointer' }}>
-                <input type="checkbox" checked={lateOk} onChange={e => setLateOk(e.target.checked)} style={{ width: 18, height: 18, accentColor: 'var(--wit-navy-600)' }} />
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--wit-navy-800)' }}>Yes — I can be at Piazza del Duomo by {slot.time}</span>
-              </label>
-            </div>
-          )}
-
-          {/* 4 · guests — per-type price lives here, and only here */}
-          <div ref={guestsRef} style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--color-text-subtle)', margin: '20px 0 2px' }}>4 · Who's coming</div>
-          <div style={{ borderTop: '1px solid var(--color-border)', marginTop: 8 }}>
-            <GuestRow label="Adults" sub={flat ? 'Age 13+' : `Age 13+ · ${D.CUR ? 
-              // D.CUR.fmt2(unitAdult)
-              D.CUR.fmt2(panelSelectingTimePrice.price_adults) 
-              : 
-              '€' 
-              + 
-              // unitAdult.toFixed(2)
-              panelSelectingTimePrice.price_adults.toFixed(2)
-              } each`} value={panelSelectingTime.participants.adults} set={(c:number)=>{
-                // console.log("c::::", c);
-                dispatch(setPanelSelectingTime({
-                  participantsAdults: c
-                }))
-                updateUrlParamFor([{
-                  paramName: 'cadults',
-                  paramValue: c
-                }], [], true)
-              }} min={1} />
-            <div style={{ borderTop: '1px solid var(--color-border)' }} />
-            <GuestRow label="Children" sub={flat ? 'Age 3–12' : `Age 3–12 · ${
-              D.CUR 
-              ? 
-              // D.CUR.fmt2(unitChild) 
-              D.CUR.fmt2(panelSelectingTimePrice.price_children)
-              : 
-              '€' 
-              + 
-              // unitChild.toFixed(2)
-              panelSelectingTimePrice.price_children.toFixed(2)
-              } each · ${Math.round((1-panelSelectingTimePrice.price_children/(panelSelectingTimePrice.price_adults!==0?panelSelectingTimePrice.price_adults:1))*100)}% off`} value={panelSelectingTime.participants.children} set={(c:number)=>{
-                dispatch(setPanelSelectingTime({
-                  participantsChildren: c
-                }))
-                updateUrlParamFor([{
-                  paramName: 'cchildren',
-                  paramValue: c
-                }], [], true)
-              }} min={0} />
-            <div style={{ borderTop: '1px solid var(--color-border)' }} />
-            <GuestRow label="Infants" sub="Under 3 · free" 
-              value={panelSelectingTime.participants.infants} 
-              set={(c:number)=>{
-                dispatch(setPanelSelectingTime({
-                  participantsInfants: c
-                }))
-                
-                updateUrlParamFor([{
-                  paramName: 'cinfants',
-                  paramValue: c
-                }], [], true)
-              }} 
-              min={0} />
+            );
+          })}
+      </div>
+      {slot && slot.soon && !slot.departed && !slot.soldOut && (
+        <div style={{ marginTop: 10, padding: '12px 14px', background: 'var(--wit-warning-bg)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-md)' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            <Icon name="clock" size={16} color="var(--wit-warning)" style={{ flex: 'none', marginTop: 1 }} />
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--wit-navy-800)' }}>This walk departs in {slot.mins < 60 ? `${slot.mins} min` : `${Math.floor(slot.mins / 60)}h ${slot.mins % 60}m`} — can you reach the meeting point in time?</span>
           </div>
-          {slot && !slot.soldOut && guests > capMax && (
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, padding: '10px 12px', background: 'var(--wit-warning-bg)', borderRadius: 'var(--radius-md)' }}>
-              <Icon name="users" size={16} color="var(--wit-warning)" />
-              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--wit-navy-800)' }}>{flat ? `Private walks are booked online for parties up to ${capMax} — for a larger group, contact us and we’ll arrange it privately.` : (opt && opt.cap && guests > opt.cap) ? `${opt.name} hosts up to ${opt.cap} guests — pick Small group or reduce your party.` : `Only ${slot.left} spot${slot.left > 1 ? 's' : ''} left at ${slot.time} — reduce your group or pick another time.`}</span>
-            </div>
-          )}
-          {isToday && slot && !slot.soldOut && !slot.departed && (
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, padding: '10px 12px', background: 'var(--wit-gray-50)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
-              <Icon name="clock" size={15} color="var(--wit-navy-600)" style={{ flex: 'none' }} />
-              <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--color-text-muted)' }}>This walk starts today, so the booking is non-refundable once confirmed.</span>
-            </div>
-          )}
+          <label style={{ display: 'flex', gap: 9, alignItems: 'center', marginTop: 10, cursor: 'pointer' }}>
+            <input type="checkbox" checked={lateOk} onChange={e => setLateOk(e.target.checked)} style={{ width: 18, height: 18, accentColor: 'var(--wit-navy-600)' }} />
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--wit-navy-800)' }}>Yes — I can be at Piazza del Duomo by {slot.time}</span>
+          </label>
         </div>
+      )}
+
+      {/* 4 · guests — per-type price lives here, and only here */}
+      <div ref={guestsRef} style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--color-text-subtle)', margin: '20px 0 2px' }}>4 · Who's coming</div>
+      <div style={{ borderTop: '1px solid var(--color-border)', marginTop: 8 }}>
+        <GuestRow label="Adults" sub={flat ? 'Age 13+' : `Age 13+ · ${
+          /*D.CUR ? 
+          // D.CUR.fmt2(unitAdult)
+          D.CUR.fmt2(panelSelectingTimePrice.price_adults) 
+          : 
+          '€' 
+          + 
+          // unitAdult.toFixed(2)
+          panelSelectingTimePrice.price_adults.toFixed(2)*/
+          priceAdultsRate.symbolAndPrice
+          } each`} value={panelSelectingTime.participants.adults} set={(c: number) => {
+            // console.log("c::::", c);
+            dispatch(setPanelSelectingTime({
+              participantsAdults: c
+            }))
+            updateUrlParamFor([{
+              paramName: 'cadults',
+              paramValue: c
+            }], [], true)
+          }} min={1} />
+        <div style={{ borderTop: '1px solid var(--color-border)' }} />
+        <GuestRow label="Children" sub={flat ? 'Age 3–12' : `Age 3–12 · ${
+          /*D.CUR 
+          ? 
+          // D.CUR.fmt2(unitChild) 
+          D.CUR.fmt2(panelSelectingTimePrice.price_children)
+          : 
+          '€' 
+          + 
+          // unitChild.toFixed(2)
+          panelSelectingTimePrice.price_children.toFixed(2)*/
+          priceChildren.symbolAndPrice
+          } each · ${Math.round((1 - panelSelectingTimePrice.price_children / (panelSelectingTimePrice.price_adults !== 0 ? panelSelectingTimePrice.price_adults : 1)) * 100)}% off`} value={panelSelectingTime.participants.children} set={(c: number) => {
+            dispatch(setPanelSelectingTime({
+              participantsChildren: c
+            }))
+            updateUrlParamFor([{
+              paramName: 'cchildren',
+              paramValue: c
+            }], [], true)
+          }} min={0} />
+        <div style={{ borderTop: '1px solid var(--color-border)' }} />
+        <GuestRow label="Infants" sub="Under 3 · free"
+          value={panelSelectingTime.participants.infants}
+          set={(c: number) => {
+            dispatch(setPanelSelectingTime({
+              participantsInfants: c
+            }))
+
+            updateUrlParamFor([{
+              paramName: 'cinfants',
+              paramValue: c
+            }], [], true)
+          }}
+          min={0} />
+      </div>
+      {slot && !slot.soldOut && guests > capMax && (
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, padding: '10px 12px', background: 'var(--wit-warning-bg)', borderRadius: 'var(--radius-md)' }}>
+          <Icon name="users" size={16} color="var(--wit-warning)" />
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--wit-navy-800)' }}>{flat ? `Private walks are booked online for parties up to ${capMax} — for a larger group, contact us and we’ll arrange it privately.` : (opt && opt.cap && guests > opt.cap) ? `${opt.name} hosts up to ${opt.cap} guests — pick Small group or reduce your party.` : `Only ${slot.left} spot${slot.left > 1 ? 's' : ''} left at ${slot.time} — reduce your group or pick another time.`}</span>
+        </div>
+      )}
+      {isToday && slot && !slot.soldOut && !slot.departed && (
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, padding: '10px 12px', background: 'var(--wit-gray-50)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
+          <Icon name="clock" size={15} color="var(--wit-navy-600)" style={{ flex: 'none' }} />
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--color-text-muted)' }}>This walk starts today, so the booking is non-refundable once confirmed.</span>
+        </div>
+      )}
+    </div>
   );
   if (inline) return <Fragment>{body}<div className="mt-2 border-t border-slate-200 pt-3">{footer}</div></Fragment>;
   return (
-    <BookingSheet 
+    <BookingSheet
       // open={open}
       open={panelSelectingTime.panelMobileOpened}
       // open={true} 
-      onClose={()=>{
+      onClose={() => {
         dispatch(setPanelSelectingTime({ panelMobileOpened: false }))
       }} title={editing ? 'Change date, time & guests' : 'Date, time & guests'} sub="Pick a date and language, choose your group and departure time." sheetRef={panelRef} bodyRef={bodyRef} footer={footer}>{body}</BookingSheet>
   );
@@ -1161,7 +1196,7 @@ function AddedSheet({
     return null;
   }
 
-  const reserveTheCart30minDo = async () => {
+  /*const reserveTheCart30minDo = async () => {
     // TODO: Implement reservation logic
     dispatch(
       setReserving30min({
@@ -1192,7 +1227,7 @@ function AddedSheet({
     } else {
       router.push(`/checkout?bid=${details.booking.id}`);
     }
-  };
+  };*/
 
   const promo =
     userStats.cartCount > 1
@@ -1489,8 +1524,8 @@ function AddedSheet({
             rightIcon="arrow-right"
             loading={checkoutState.reserving30min.loading}
             onClick={() => {
-              reserveTheCart30minDo();
-              // onCheckout()
+              // reserveTheCart30minDo();
+              onCheckout()
             }}
           >
             Proceed to checkout
@@ -1547,7 +1582,7 @@ function AddedSheet({
    Opened by tapping the hero media or the photo-count pill. Swipe (or arrow
    keys / wheel) to browse, thumbnails jump, Esc · X · tapping the dark area
    (or the system back gesture) closes. */
-function GalleryLightbox({ photos, start, title, onClose }:{
+function GalleryLightbox({ photos, start, title, onClose }: {
   photos: string[];
   start: number;
   title: string;
@@ -1590,7 +1625,7 @@ function GalleryLightbox({ photos, start, title, onClose }:{
   }, []);
   useEffect(() => {
     const c = thumbsRef.current; if (!c) return;
-    const th = c.children[i] as HTMLElement; 
+    const th = c.children[i] as HTMLElement;
     if (!th) return;
     c.scrollTo({ left: Math.max(0, th.offsetLeft - c.clientWidth / 2 + 23), behavior: 'smooth' });
   }, [i]);
@@ -1599,10 +1634,10 @@ function GalleryLightbox({ photos, start, title, onClose }:{
     const n = clamp(Math.round(c.scrollLeft / c.clientWidth));
     if (n !== i) setI(n);
   };
-  const navBtn:any = { position: 'absolute', top: '50%', transform: 'translateY(-50%)', width: 38, height: 38, borderRadius: '50%', border: '1px solid rgba(255,255,255,.22)', background: 'rgba(10,37,71,.45)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 };
+  const navBtn: any = { position: 'absolute', top: '50%', transform: 'translateY(-50%)', width: 38, height: 38, borderRadius: '50%', border: '1px solid rgba(255,255,255,.22)', background: 'rgba(10,37,71,.45)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 };
   return (
-    <div 
-      role="dialog" 
+    <div
+      role="dialog"
       className="gallery-light-box"
       aria-modal="true" aria-label={`${title} — photos`} onClick={onClose} style={{ position: 'absolute', inset: 0, zIndex: 320, background: 'rgba(6,16,31,.96)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', display: 'flex', flexDirection: 'column', animation: 'wit-screen .24s ease' }}>
       <div onClick={(e) => e.stopPropagation()} style={{ flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'calc(env(safe-area-inset-top) + 10px) 14px 8px' }}>
@@ -1620,12 +1655,12 @@ function GalleryLightbox({ photos, start, title, onClose }:{
           ))}
         </div>
         {photos.length > 1 && i > 0 && (
-          <button 
-            aria-label="Previous photo" 
-            onClick={(e) => { e.stopPropagation(); go(-1); }} 
+          <button
+            aria-label="Previous photo"
+            onClick={(e) => { e.stopPropagation(); go(-1); }}
             style={{ ...navBtn, left: 10 }}>
-              <Icon name="chevron-left" size={20} color="#fff" />
-            </button>
+            <Icon name="chevron-left" size={20} color="#fff" />
+          </button>
         )}
         {photos.length > 1 && i < photos.length - 1 && (
           <button aria-label="Next photo" onClick={(e) => { e.stopPropagation(); go(1); }} style={{ ...navBtn, right: 10 }}><Icon name="chevron-right" size={20} color="#fff" /></button>
@@ -1643,8 +1678,8 @@ function GalleryLightbox({ photos, start, title, onClose }:{
 }
 
 
-function TourDetail({ 
-  tour, 
+function TourDetail({
+  tour,
   // bookingTypes,
   // selectedType,
   // rates,
@@ -1652,33 +1687,33 @@ function TourDetail({
   // times,
   // selectedTime,
   // selectedDate,
-  onBack, onBook, onHelp, openAvail, onCart, onCheckoutCart, onExplore, onPairTour, editUid }:{
-  tour: ITourThumbnail;
-  // bookingTypes: IBookingTypeDetails[];
-  // selectedType: string | null;
-  // rates: IFrontendRate[],
-  // selectedRateId: number | null,
-  // times: IBokunBookingStartTime[],
-  onBack: () => void;
-  onBook: () => void;
-  onHelp: () => void;
-  openAvail: boolean;
-  onCart: () => void;
-  onCheckoutCart: () => void;
-  onExplore: () => void;
-  onPairTour: () => void;
-  editUid: string;
-  // selectedDate: string;
-  // selectedTime: string | null;
-}) {
+  onBack, onBook, onHelp, openAvail, onCart, onCheckoutCart, onExplore, onPairTour, editUid }: {
+    tour: ITourThumbnail;
+    // bookingTypes: IBookingTypeDetails[];
+    // selectedType: string | null;
+    // rates: IFrontendRate[],
+    // selectedRateId: number | null,
+    // times: IBokunBookingStartTime[],
+    onBack: () => void;
+    onBook: () => void;
+    onHelp: () => void;
+    openAvail: boolean;
+    onCart: () => void;
+    onCheckoutCart: () => void;
+    onExplore: () => void;
+    onPairTour: () => void;
+    editUid: string;
+    // selectedDate: string;
+    // selectedTime: string | null;
+  }) {
 
-  const statsApp = useAppSelector(state=>state.userStats)
-  const statsTour = useAppSelector(state=>state.tour)
-  const userStats = useAppSelector(state=>state.userStats)
-  const auth = useAppSelector(state=>state.auth)
-  const reserving30min = useAppSelector(state=>state.checkout.reserving30min);
+  const statsApp = useAppSelector(state => state.userStats)
+  const statsTour = useAppSelector(state => state.tour)
+  const userStats = useAppSelector(state => state.userStats)
+  const auth = useAppSelector(state => state.auth)
+  const reserving30min = useAppSelector(state => state.checkout.reserving30min);
   // const tour = useAppSelector(state=>state.tour.tour) as ITourThumbnail;
-  const tourByUser = useAppSelector(state=>state.tour.tourByUser);
+  const tourByUser = useAppSelector(state => state.tour.tourByUser);
 
   const cart = useAppSelector((state) => state.booking.cart);
   const browserGuestId = useAppSelector((state) => state.auth.browser_user_id);
@@ -1706,7 +1741,7 @@ function TourDetail({
   );
   useEffect(() => {
     // console.log("tourByUser::::", tourByUser);
-    if(tourByUser!==null){
+    if (tourByUser !== null) {
       setSaved(tourByUser.wished);
     }
   }, [tourByUser]);
@@ -1726,7 +1761,7 @@ function TourDetail({
         });
         if (s) return (i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : days[i].weekday + ' ' + days[i].day) + ' ' + s.time;
       }
-    } catch (e) {}
+    } catch (e) { }
     return null;
   }, [t.id]);
   // const NeedHelp = window.NeedHelp;
@@ -1747,23 +1782,23 @@ function TourDetail({
   const lbPhotos = tour.gallery || [];
   /* hero slide order is photo · video · photo · fomo · photos — map a slide to its photo */
   const photoFromSlide = (s: number) => (s <= 1 ? 0 : s === 2 ? 1 : s === 3 ? 2 : Math.min(s - 1, lbPhotos.length - 1));
-  const openGallery = (pi: number) => { 
+  const openGallery = (pi: number) => {
     // window.WIT_TRACK && window.WIT_TRACK('gallery_open', { tour: t.title, photo: (pi || 0) + 1 }); setLb({ i: pi || 0 }); 
     dispatch(setLightbox({ i: pi || 0 }));
   };
   /* every language this walk is offered in — across all its ticket options */
-  const langsAll = useMemo(() => { 
+  const langsAll = useMemo(() => {
     // const out:any = []; (D.optionsFor ? D.optionsFor(t) : []).forEach(o => (o.langs || []).forEach(l => { if (out.indexOf(l) < 0) out.push(l); })); return out.length ? out : ['English']; 
     return ['English'];
   }, [t]);
-  
+
   /**
    * The bokun activity is giving array of categories, so we need to check if the category is in the array it will be this label, so if Ion ask different maybe we will get the data from the database
    */
   // // console.log("t.category:::::", t.category);
   // const guideKind = 'Local history guides';
 
-  const hadBooking = useMemo(() => { 
+  const hadBooking = useMemo(() => {
     // try { return !!(window.WIT_CART && window.WIT_CART.hadRecentBooking()); } catch (e) { return false; } 
     return false;
   }, []);
@@ -1778,7 +1813,7 @@ function TourDetail({
     setTab(id);
     const elRef = secRefs[id as keyof typeof secRefs];
     const el = elRef.current;
-    const c = scRef.current; 
+    const c = scRef.current;
     // el = secRefs[id] && (secRefs as any)[id].current;
     if (c && el) (c as any).scrollTo({ top: el.offsetTop - 56 });
   };
@@ -1800,12 +1835,12 @@ function TourDetail({
   const route = t.route || null;
   // console.log("route::::", route);
   // const meeting = t.meeting || DF.meeting || {};
-  const meeting:any = t.meeting;
+  const meeting: any = t.meeting;
   // const policyNote = D.policyFor ? D.policyFor(t).policyNote : null;
   // const policyNote = null;
   // const priceStr = D.CUR ? D.CUR.fmt(t.price, 0) : '€' + t.price;
   // const priceStr = '€' + t.price;
-  const rateState = useAppSelector(state=>state.controls.rate);
+  const rateState = useAppSelector(state => state.controls.rate);
   const priceByRate = GetPriceByCurrency({
     decimals: 2,
     priceEuros: Number(t.price),
@@ -1815,8 +1850,8 @@ function TourDetail({
   // const cancelHrs = (D.policyFor ? D.policyFor(t) : { cancelHours: 24 }).cancelHours;
   const cancelHrs = 24;
   // const editing = 
-  
-  const picker = <AvailabilityPicker 
+
+  const picker = <AvailabilityPicker
     // open={avail} 
     // bookingTypes={bookingTypes}
     // selectedType={selectedType}
@@ -1827,15 +1862,15 @@ function TourDetail({
     // selectedTime={selectedTime}
     // inline={bp.desktop} 
     // editing={!!editUid} 
-    tour={t} 
-    onClose={() => { 
-    // window.WIT_TRACK && window.WIT_TRACK('availability_close', { tour: t.title }); setAvail(false); 
-  }} onConfirm={()=>{
-    // handleConfirm
-  }} />;
+    tour={t}
+    onClose={() => {
+      // window.WIT_TRACK && window.WIT_TRACK('availability_close', { tour: t.title }); setAvail(false); 
+    }} onConfirm={() => {
+      // handleConfirm
+    }} />;
 
 
-  
+
   const reserveTheCart30minDo = async () => {
     // TODO: Implement reservation logic
     dispatch(setReserving30min({
@@ -1852,7 +1887,7 @@ function TourDetail({
       }
     );
 
-    if(!details.ok){
+    if (!details.ok) {
       dispatch(setReserving30min({
         error: details.message
       }));
@@ -1861,14 +1896,14 @@ function TourDetail({
         // error: null
       }));
     }
-    else{
+    else {
       router.push(`/checkout?bid=${details.booking.id}`);
     }
 
   }
 
-  
-  const AddItemToCartAndProceedToCheckout = async ()=>{
+
+  const AddItemToCartAndProceedToCheckout = async () => {
     dispatch(setReserving30min({
       loading: true,
       error: null
@@ -1883,13 +1918,13 @@ function TourDetail({
         locale
       }
     });
-    if(!details.ok){
+    if (!details.ok) {
       dispatch(setReserving30min({
         error: details.message || 'Failed to add activity to cart',
         loading: false
       }));
     }
-    else{
+    else {
       const reserveTheCart30minDoResult = await reserveTheCart30minDo();
     }
   }
@@ -1898,202 +1933,202 @@ function TourDetail({
 
   return (
     <div style={{ height: '100%', position: 'relative', overflow: 'hidden', background: 'var(--color-bg)' }}>
-    <div data-scroll ref={scRef} onScroll={onScroll} className="pb-[calc(104px+env(safe-area-inset-bottom))] lg:pb-0" style={{ height: '100%', position: 'relative', overflowY: 'auto', overflowX: 'hidden', background: 'var(--color-bg)', scrollbarWidth: 'none' }}>
-    <div className="lg:mx-auto lg:max-w-wide lg:px-10 lg:pt-5 2xl:max-w-wide-2xl">
-      {/* desktop toolbar — breadcrumb back + save + cart (mobile uses the glass buttons over the photo) */}
-      <div className="mb-4 hidden items-center justify-between lg:flex">
-        <button onClick={onBack} className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[13.5px] font-bold text-navy-600 hover:underline"><Icon name="chevron-left" size={16} color="var(--wit-navy-600)" />Back</button>
-        <div className="flex gap-2">
+      <div data-scroll ref={scRef} onScroll={onScroll} className="pb-[calc(104px+env(safe-area-inset-bottom))] lg:pb-0" style={{ height: '100%', position: 'relative', overflowY: 'auto', overflowX: 'hidden', background: 'var(--color-bg)', scrollbarWidth: 'none' }}>
+        <div className="lg:mx-auto lg:max-w-wide lg:px-10 lg:pt-5 2xl:max-w-wide-2xl">
+          {/* desktop toolbar — breadcrumb back + save + cart (mobile uses the glass buttons over the photo) */}
+          <div className="mb-4 hidden items-center justify-between lg:flex">
+            <button onClick={onBack} className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[13.5px] font-bold text-navy-600 hover:underline"><Icon name="chevron-left" size={16} color="var(--wit-navy-600)" />Back</button>
+            <div className="flex gap-2">
 
-          <Button 
-            data-type="button-saving-cart-heart"
-            variant="secondary" 
-            size="sm" leftIcon="heart" 
-            type="button"
-          onClick={() => {
-            // (W ? W.toggle(t.id) : setSaved(s => !s))
-            setSaved(!saved);
-            
-            const newCount = statsApp.wishListCount + (saved ? -1 : 1);
-            dispatch(setWishListCount(newCount));
+              <Button
+                data-type="button-saving-cart-heart"
+                variant="secondary"
+                size="sm" leftIcon="heart"
+                type="button"
+                onClick={() => {
+                  // (W ? W.toggle(t.id) : setSaved(s => !s))
+                  setSaved(!saved);
 
-            SaveStateHeart({
-              like_type:"heart",
-              subject_id:t.id_db,
-              target_type:"experience"
-            })
+                  const newCount = statsApp.wishListCount + (saved ? -1 : 1);
+                  dispatch(setWishListCount(newCount));
 
-          }}>{saved ? 'Saved' : 'Save'}
-          </Button>
+                  SaveStateHeart({
+                    like_type: "heart",
+                    subject_id: t.id_db,
+                    target_type: "experience"
+                  })
 
-          {
-            // cartCount > 0 && 
-            userStats.cartCount > 0 &&
-            <Button variant="secondary" size="sm" onClick={onCart}>{`Cart · ${userStats.cartCount}`}</Button>
-          }
+                }}>{saved ? 'Saved' : 'Save'}
+              </Button>
 
-        </div>
-      </div>
-      {/* gallery — mobile: swipeable carousel (photo → teaser video → photo → live-demand photo → more) · lg: 1 + 4 tile grid */}
-      <ProductGallery photos={lbPhotos} title={t.shortTitle || t.title} onOpen={openGallery} overlay={t.badge && <div className="pointer-events-none absolute left-4 top-4"><Badge tone={t.badge.tone || 'onImage'} icon={t.badge.icon} style={(t.badge.tone || 'onImage') === 'onImage' ? { background: 'rgba(255,255,255,.78)', backdropFilter: 'saturate(160%) blur(10px)', WebkitBackdropFilter: 'saturate(160%) blur(10px)' } : undefined}>{t.badge.label}</Badge></div>}>
-        <MediaCarousel tour={t} hero onIndex={(i, n) => { setGIdx(i); if (n && n !== gTotal) setGTotal(n); }} onOpen={openGallery} />
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 92, background: 'linear-gradient(180deg, rgba(10,37,71,.35) 0%, rgba(0,0,0,0) 100%)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top) + 12px)', left: 14, right: 14, display: 'flex', justifyContent: 'space-between' }}>
-          <IconButton icon="chevron-left" label="Back" variant="glass" onClick={onBack} />
-          <div style={{ display: 'flex', gap: 8 }}>
-            <IconButton icon="heart" label="Save" variant={
-              // saved ? 'accent' : 'glass'
-              "glass"
-              } active={saved} onClick={() => {
-                // (W ? W.toggle(t.id) : setSaved(s => !s))
-              }} />
-            <span ref={cartBtnRef} style={{ position: 'relative', display: 'inline-flex' }}>
-              <button aria-label={`Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}`} onClick={onCart} style={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid rgba(255,255,255,.55)', background: 'rgba(255,255,255,.88)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, transform: bump ? 'scale(1.22)' : 'none', transition: 'transform .3s cubic-bezier(.34,1.56,.64,1)' }}>
-                <SuitcaseIcon size={19} />
-              </button>
-              {cartCount > 0 && (
-                <span aria-hidden="true" style={{ position: 'absolute', top: -3, right: -3, minWidth: 17, height: 17, padding: '0 4px', borderRadius: 9, background: 'var(--wit-yellow-500)', color: 'var(--wit-navy-800)', fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 4px rgba(10,37,71,.25)', boxSizing: 'border-box' }}>{cartCount}</span>
-              )}
-            </span>
+              {
+                // cartCount > 0 && 
+                userStats.cartCount > 0 &&
+                <Button variant="secondary" size="sm" onClick={onCart}>{`Cart · ${userStats.cartCount}`}</Button>
+              }
+
+            </div>
           </div>
-        </div>
-        {t.badge && (
-          <div style={{ position: 'absolute', bottom: 26, left: 14, display: 'flex', gap: 8, pointerEvents: 'none', opacity: gIdx === 0 ? 1 : 0, transform: gIdx === 0 ? 'none' : 'translateY(4px)', transition: 'opacity .22s, transform .22s' }}>
-            <Badge tone={t.badge.tone || 'onImage'} icon={t.badge.icon} style={(t.badge.tone || 'onImage') === 'onImage' ? { background: 'rgba(255,255,255,.78)', backdropFilter: 'saturate(160%) blur(10px)', WebkitBackdropFilter: 'saturate(160%) blur(10px)' } : undefined}>{t.badge.label}</Badge>
-          </div>
-        )}
-        {/* photo counter — opens the fullscreen gallery (hidden on the live-demand slide so nothing overlaps) */}
-        {gIdx !== 3 && (
-          <button aria-label={`View all ${lbPhotos.length} photos`} onClick={() => openGallery(photoFromSlide(gIdx))} style={{ position: 'absolute', right: 14, bottom: 24, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 'var(--radius-pill)', border: '1px solid rgba(255,255,255,.32)', background: 'rgba(10,37,71,.5)', color: '#fff', fontSize: 12, fontWeight: 700, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-            {Math.min(gIdx + 1, gTotal || 8)}/{gTotal || 8}
-          </button>
-        )}
-      </ProductGallery>
-
-      <div data-heading-details="true" className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-14">
-      <div className="min-w-0">
-      {/* title block */}
-      {
-      }
-      <TitleBlock t={t} />
-
-      {/* tabs */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 40, background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)', padding: '10px 20px 0' }}>
-        <Tabs value={tab} onChange={goTab} tabs={[{ id: 'about', label: 'Overview' }, { id: 'route', label: 'Walk Route' }, { id: 'incl', label: "What's Included" }, { id: 'meet', label: 'Meeting Point' }]} />
-      </div>
-
-      <TDSection title="About this walk" sref={secRefs.about}>
-        <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--color-text-muted)', margin: 0 }}>
-          {t.description ? t.description + ' ' : ''}Led by a local expert who unravels the stories behind every corner, this small-group walk blends the must-see landmarks with the details most visitors miss — at a relaxed pace, with plenty of time for photos, questions and discoveries along the way.
-        </p>
-      </TDSection>
-
-      {(
-        t.goodToKnow 
-        // || t.ticketing === 'day-before' || t.ticketing === 'guide'
-      ) && (
-        <TDSection title="Good to know">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
-            {(t.goodToKnow || []).concat(
-              // t.ticketing === 'day-before' ? 
-              ['Venue tickets are timed and named — we email them the day before your walk'] 
-              // : t.ticketing === 'guide' ? ['Your guide brings any entry tickets on the day — nothing to print or download'] 
-              // : []
-            ).map((x: string, i: number) => (
-              <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                <Icon name="check-circle" size={17} color="var(--wit-navy-400)" style={{ marginTop: 1, flex: 'none' }} />
-                <span style={{ fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.45 }}>{x}</span>
+          {/* gallery — mobile: swipeable carousel (photo → teaser video → photo → live-demand photo → more) · lg: 1 + 4 tile grid */}
+          <ProductGallery photos={lbPhotos} title={t.shortTitle || t.title} onOpen={openGallery} overlay={t.badge && <div className="pointer-events-none absolute left-4 top-4"><Badge tone={t.badge.tone || 'onImage'} icon={t.badge.icon} style={(t.badge.tone || 'onImage') === 'onImage' ? { background: 'rgba(255,255,255,.78)', backdropFilter: 'saturate(160%) blur(10px)', WebkitBackdropFilter: 'saturate(160%) blur(10px)' } : undefined}>{t.badge.label}</Badge></div>}>
+            <MediaCarousel tour={t} hero onIndex={(i, n) => { setGIdx(i); if (n && n !== gTotal) setGTotal(n); }} onOpen={openGallery} />
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 92, background: 'linear-gradient(180deg, rgba(10,37,71,.35) 0%, rgba(0,0,0,0) 100%)', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top) + 12px)', left: 14, right: 14, display: 'flex', justifyContent: 'space-between' }}>
+              <IconButton icon="chevron-left" label="Back" variant="glass" onClick={onBack} />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <IconButton icon="heart" label="Save" variant={
+                  // saved ? 'accent' : 'glass'
+                  "glass"
+                } active={saved} onClick={() => {
+                  // (W ? W.toggle(t.id) : setSaved(s => !s))
+                }} />
+                <span ref={cartBtnRef} style={{ position: 'relative', display: 'inline-flex' }}>
+                  <button aria-label={`Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}`} onClick={onCart} style={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid rgba(255,255,255,.55)', background: 'rgba(255,255,255,.88)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, transform: bump ? 'scale(1.22)' : 'none', transition: 'transform .3s cubic-bezier(.34,1.56,.64,1)' }}>
+                    <SuitcaseIcon size={19} />
+                  </button>
+                  {cartCount > 0 && (
+                    <span aria-hidden="true" style={{ position: 'absolute', top: -3, right: -3, minWidth: 17, height: 17, padding: '0 4px', borderRadius: 9, background: 'var(--wit-yellow-500)', color: 'var(--wit-navy-800)', fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 4px rgba(10,37,71,.25)', boxSizing: 'border-box' }}>{cartCount}</span>
+                  )}
+                </span>
               </div>
-            ))}
-          </div>
-        </TDSection>
-      )}
+            </div>
+            {t.badge && (
+              <div style={{ position: 'absolute', bottom: 26, left: 14, display: 'flex', gap: 8, pointerEvents: 'none', opacity: gIdx === 0 ? 1 : 0, transform: gIdx === 0 ? 'none' : 'translateY(4px)', transition: 'opacity .22s, transform .22s' }}>
+                <Badge tone={t.badge.tone || 'onImage'} icon={t.badge.icon} style={(t.badge.tone || 'onImage') === 'onImage' ? { background: 'rgba(255,255,255,.78)', backdropFilter: 'saturate(160%) blur(10px)', WebkitBackdropFilter: 'saturate(160%) blur(10px)' } : undefined}>{t.badge.label}</Badge>
+              </div>
+            )}
+            {/* photo counter — opens the fullscreen gallery (hidden on the live-demand slide so nothing overlaps) */}
+            {gIdx !== 3 && (
+              <button aria-label={`View all ${lbPhotos.length} photos`} onClick={() => openGallery(photoFromSlide(gIdx))} style={{ position: 'absolute', right: 14, bottom: 24, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 'var(--radius-pill)', border: '1px solid rgba(255,255,255,.32)', background: 'rgba(10,37,71,.5)', color: '#fff', fontSize: 12, fontWeight: 700, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
+                {Math.min(gIdx + 1, gTotal || 8)}/{gTotal || 8}
+              </button>
+            )}
+          </ProductGallery>
 
-      {
-        // window.CupolinoAsk && <div style={{ padding: '0 20px', marginTop: 18 }}><window.CupolinoAsk tour={t} /></div>
-      }
-      <div style={{ padding: '0 20px', marginTop: 18 }}>
-        <CupolinoAsk tour={t} />
-      </div>
+          <div data-heading-details="true" className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-14">
+            <div className="min-w-0">
+              {/* title block */}
+              {
+              }
+              <TitleBlock t={t} />
 
-      {route && (
-      <TDSection title="Walk route" sref={secRefs.route}>
-        <div style={{ fontSize: 13, color: 'var(--color-text-subtle)', margin: '-6px 0 14px' }}>In visit order — your guide sets a relaxed pace between stops.</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-          {route.map((r, i: number) => (
-            <div key={r.n} style={{ display: 'flex', gap: 12, position: 'relative', paddingBottom: i < route.length - 1 ? 18 : 0 }}>
-              {i < route.length - 1 && <span aria-hidden="true" style={{ position: 'absolute', left: 11.5, top: 26, bottom: 2, width: 1.5, background: 'var(--wit-yellow-200)' }} />}
-              <span style={{ width: 24, height: 24, flex: 'none', borderRadius: '50%', background: 'var(--wit-yellow-500)', color: 'var(--wit-navy-800)', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>{
-                i+1
-                }</span>
-              <div><div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--wit-navy-800)', display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>{r.name}{r.top && <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--wit-yellow-700)', background: 'var(--wit-yellow-50)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-pill)', padding: '2px 7px', flex: 'none' }}>Don't miss</span>}</div>
-              
-                <div style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
-                <span dangerouslySetInnerHTML={{ __html: r.d || '' }} />
+              {/* tabs */}
+              <div style={{ position: 'sticky', top: 0, zIndex: 40, background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)', padding: '10px 20px 0' }}>
+                <Tabs value={tab} onChange={goTab} tabs={[{ id: 'about', label: 'Overview' }, { id: 'route', label: 'Walk Route' }, { id: 'incl', label: "What's Included" }, { id: 'meet', label: 'Meeting Point' }]} />
+              </div>
+
+              <TDSection title="About this walk" sref={secRefs.about}>
+                <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--color-text-muted)', margin: 0 }}>
+                  {t.description ? t.description + ' ' : ''}Led by a local expert who unravels the stories behind every corner, this small-group walk blends the must-see landmarks with the details most visitors miss — at a relaxed pace, with plenty of time for photos, questions and discoveries along the way.
+                </p>
+              </TDSection>
+
+              {(
+                t.goodToKnow
+                // || t.ticketing === 'day-before' || t.ticketing === 'guide'
+              ) && (
+                  <TDSection title="Good to know">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+                      {(t.goodToKnow || []).concat(
+                        // t.ticketing === 'day-before' ? 
+                        ['Venue tickets are timed and named — we email them the day before your walk']
+                        // : t.ticketing === 'guide' ? ['Your guide brings any entry tickets on the day — nothing to print or download'] 
+                        // : []
+                      ).map((x: string, i: number) => (
+                        <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                          <Icon name="check-circle" size={17} color="var(--wit-navy-400)" style={{ marginTop: 1, flex: 'none' }} />
+                          <span style={{ fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.45 }}>{x}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </TDSection>
+                )}
+
+              {
+                // window.CupolinoAsk && <div style={{ padding: '0 20px', marginTop: 18 }}><window.CupolinoAsk tour={t} /></div>
+              }
+              <div style={{ padding: '0 20px', marginTop: 18 }}>
+                <CupolinoAsk tour={t} />
+              </div>
+
+              {route && (
+                <TDSection title="Walk route" sref={secRefs.route}>
+                  <div style={{ fontSize: 13, color: 'var(--color-text-subtle)', margin: '-6px 0 14px' }}>In visit order — your guide sets a relaxed pace between stops.</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                    {route.map((r, i: number) => (
+                      <div key={r.n} style={{ display: 'flex', gap: 12, position: 'relative', paddingBottom: i < route.length - 1 ? 18 : 0 }}>
+                        {i < route.length - 1 && <span aria-hidden="true" style={{ position: 'absolute', left: 11.5, top: 26, bottom: 2, width: 1.5, background: 'var(--wit-yellow-200)' }} />}
+                        <span style={{ width: 24, height: 24, flex: 'none', borderRadius: '50%', background: 'var(--wit-yellow-500)', color: 'var(--wit-navy-800)', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>{
+                          i + 1
+                        }</span>
+                        <div><div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--wit-navy-800)', display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>{r.name}{r.top && <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--wit-yellow-700)', background: 'var(--wit-yellow-50)', border: '1px solid var(--wit-yellow-200)', borderRadius: 'var(--radius-pill)', padding: '2px 7px', flex: 'none' }}>Don't miss</span>}</div>
+
+                          <div style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
+                            <span dangerouslySetInnerHTML={{ __html: r.d || '' }} />
+                          </div>
+
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {route.some((r: any) => r.geo) && <RouteMap route={route} photo={
+                    meeting?.photo
+                  } />}
+                </TDSection>
+              )}
+
+              <TDSection title="What's included" sref={secRefs.incl}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+                  {included.map((x, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                      <Icon name="check-circle" size={18} color="var(--wit-success)" style={{ marginTop: 1, flex: 'none' }} />
+                      <span style={{ fontSize: 14.5, color: 'var(--color-text)' }}>{x}</span>
+                    </div>
+                  ))}
+                  {notIncluded.map((x, i) => (
+                    <div key={'n' + i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                      <Icon name="minus" size={18} color="var(--wit-gray-400)" style={{ marginTop: 1, flex: 'none' }} />
+                      <span style={{ fontSize: 14.5, color: 'var(--color-text-subtle)' }}>{x}</span>
+                    </div>
+                  ))}
                 </div>
+              </TDSection>
 
-                </div>
+              {
+                /* <TDSection title="Meeting & pickup" sref={secRefs.meet}>
+                  <div style={{ display: 'flex', gap: 12 }}>
+                    <span style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', background: 'var(--wit-yellow-500)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="map-pin" size={18} color="var(--wit-navy-800)" /></span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--color-text-subtle)' }}>Meeting point</div>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--wit-navy-800)', margin: '2px 0' }}>{meeting.name}</div>
+                      <p style={{ fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 8px' }}>{meeting.address}</p>
+                      <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--wit-navy-800)', margin: '0 0 12px', display: 'flex', gap: 7, alignItems: 'flex-start' }}><Icon name="clock" size={15} color="var(--wit-yellow-600)" style={{ flex: 'none', marginTop: 1 }} />{meeting.note}</p>
+                      {meeting.photo && <img src={meeting.photo} alt={'Meeting point — ' + (meeting.name || '')} style={{ width: '100%', maxWidth: 340, height: 130, borderRadius: 'var(--radius-md)', objectFit: 'cover', display: 'block', margin: '0 0 12px' }} />}
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <Button variant="secondary" size="sm">Copy address</Button>
+                        <Button variant="secondary" size="sm" rightIcon="map-pin">Open in Maps</Button>
+                      </div>
+                    </div>
+                  </div>
+                </TDSection>*/
+              }
+              <MeetingPart tour={t} sref={secRefs.meet || null} />
+
+              {/* full reviews — after all the practical info, before help */}
+              <div ref={reviewsRef}>
+                {
+                  // window.WIT_UI && window.WIT_UI.Reviews && <window.WIT_UI.Reviews eyebrow="Reviews" title="What travellers say about this walk" tourId={t.id} />
+                }
+                <Reviews tourId={t.id} />
+              </div>
+
+              {
+                // NeedHelp && <NeedHelp title="Questions about this walk?" blurb="Dates, group size, accessibility, the perfect walk for you — ask a local before you book. We reply in minutes." />
+              }
+              <NeedHelp title="Questions about this walk?" />
             </div>
-          ))}
-        </div>
-        {route.some((r: any) => r.geo) && <RouteMap route={route} photo={
-          meeting?.photo
-          } />}
-      </TDSection>
-      )}
-
-      <TDSection title="What's included" sref={secRefs.incl}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
-          {included.map((x, i) => (
-            <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <Icon name="check-circle" size={18} color="var(--wit-success)" style={{ marginTop: 1, flex: 'none' }} />
-              <span style={{ fontSize: 14.5, color: 'var(--color-text)' }}>{x}</span>
-            </div>
-          ))}
-          {notIncluded.map((x, i) => (
-            <div key={'n' + i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <Icon name="minus" size={18} color="var(--wit-gray-400)" style={{ marginTop: 1, flex: 'none' }} />
-              <span style={{ fontSize: 14.5, color: 'var(--color-text-subtle)' }}>{x}</span>
-            </div>
-          ))}
-        </div>
-      </TDSection>
-
-     {
-      /* <TDSection title="Meeting & pickup" sref={secRefs.meet}>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <span style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', background: 'var(--wit-yellow-500)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="map-pin" size={18} color="var(--wit-navy-800)" /></span>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--color-text-subtle)' }}>Meeting point</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--wit-navy-800)', margin: '2px 0' }}>{meeting.name}</div>
-            <p style={{ fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 8px' }}>{meeting.address}</p>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--wit-navy-800)', margin: '0 0 12px', display: 'flex', gap: 7, alignItems: 'flex-start' }}><Icon name="clock" size={15} color="var(--wit-yellow-600)" style={{ flex: 'none', marginTop: 1 }} />{meeting.note}</p>
-            {meeting.photo && <img src={meeting.photo} alt={'Meeting point — ' + (meeting.name || '')} style={{ width: '100%', maxWidth: 340, height: 130, borderRadius: 'var(--radius-md)', objectFit: 'cover', display: 'block', margin: '0 0 12px' }} />}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Button variant="secondary" size="sm">Copy address</Button>
-              <Button variant="secondary" size="sm" rightIcon="map-pin">Open in Maps</Button>
-            </div>
-          </div>
-        </div>
-      </TDSection>*/
-     }
-     <MeetingPart tour={t} sref={secRefs.meet || null} />
-
-      {/* full reviews — after all the practical info, before help */}
-      <div ref={reviewsRef}>
-        {
-        // window.WIT_UI && window.WIT_UI.Reviews && <window.WIT_UI.Reviews eyebrow="Reviews" title="What travellers say about this walk" tourId={t.id} />
-        }
-        <Reviews tourId={t.id} />
-      </div>
-
-      {
-      // NeedHelp && <NeedHelp title="Questions about this walk?" blurb="Dates, group size, accessibility, the perfect walk for you — ask a local before you book. We reply in minutes." />
-      }
-      <NeedHelp title="Questions about this walk?" />
-      </div>
-      {/*bp.desktop && (
+            {/*bp.desktop && (
         <div className="pt-5 ">
           <BookingPanel 
 
@@ -2109,46 +2144,46 @@ function TourDetail({
                 } rating={<RatingStars value={5} score={t.rating ? t.rating.score : 4.9} count={t.rating ? t.rating.count : 324} size={13} />}>{picker}</BookingPanel>
         </div>
       )*/}
-      <div className="pt-5 show-only-on-desktop">
-          <BookingPanel 
+            <div className="pt-5 show-only-on-desktop">
+              <BookingPanel
 
-            price={priceStr} 
-            priceSuffix={
-            // window.WIT_T('pp')
-            'pp'
-            } nextAvail={
-              // nextAvail
-              'Tomorrow 09:00'
-              } policyNote={
-                // policyNote
-                'Free cancellation up to 24 hours before the tour starts. After that, the tour is non-refundable.'
+                price={priceStr}
+                priceSuffix={
+                  // window.WIT_T('pp')
+                  'pp'
+                } nextAvail={
+                  // nextAvail
+                  'Tomorrow 09:00'
+                } policyNote={
+                  // policyNote
+                  'Free cancellation up to 24 hours before the tour starts. After that, the tour is non-refundable.'
                 } rating={<RatingStars value={5} score={t.rating ? t.rating.score : 4.9} count={t.rating ? t.rating.count : 324} size={13} />}>{picker}</BookingPanel>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-      {
-        // window.WIT_Footer && <window.WIT_Footer pad={110} />
-        <Footer pad={110} logoSrc="/logo.png" />
-      }
+        {
+          // window.WIT_Footer && <window.WIT_Footer pad={110} />
+          <Footer pad={110} logoSrc="/logo.png" />
+        }
 
       </div>
       {/* mobile sticky booking bar — ONE primary action; pay-later is supporting text. The policyNote slot renders above the price row when a venue-driven exception applies (empty on standard-policy walks) */}
-      <BookingBar 
+      <BookingBar
         loading={reserving30min.loading}
         errorMessage={reserving30min.error}
-        price={priceStr} 
+        price={priceStr}
         priceSuffix={
           // window.WIT_T('pp')
           'pp'
-        } 
+        }
         policyNote={
           // policyNote
           "policy note"
-        } 
+        }
         label={
           // window.WIT_T('Book now')
           'Book now'
-        } onBook={() => { 
+        } onBook={() => {
           // window.WIT_TRACK && window.WIT_TRACK('availability_open', { src: 'bar', tour: t.title }); setAvail(true); 
           // AddItemToCartAndProceedToCheckout()
           dispatch(setPanelSelectingTime({ panelMobileOpened: true }))
@@ -2172,8 +2207,8 @@ function TourDetail({
           transition: 'transform .66s cubic-bezier(.32,.72,.35,1.02), opacity .66s ease',
         }} />
       )}
-      <AddedSheet 
-        
+      <AddedSheet
+
         // booking={added} cartCount={cartCount} hadBooking={hadBooking} pair={pairTour}
 
         onClose={() => {
@@ -2181,24 +2216,29 @@ function TourDetail({
           dispatch(setPopupAfterAddingActivityToCart({ open: false }))
           router.push(`/experiences-search`)
         }}
-        onCheckout={() => { 
+        onCheckout={() => {
           // setAdded(null); 
           // (onCheckoutCart || onBook)(window.WIT_CART ? window.WIT_CART.all() : [added]); 
           // dispatch(setPopupAfterAddingActivityToCart({ open: false }))
           // router.push(`/checkout`)
           // reserveTheCart30minDo()
+          reserveTheCart30minDo().then(() => {
+            // router.push(`/checkout`)
+            dispatch(setPopupAfterAddingActivityToCart({ open: false }))
+          });
         }}
-        onCart={() => { 
+        onCart={() => {
           // setAdded(null); 
           // onCart && onCart(); 
           router.push(`/cart`)
           dispatch(setPopupAfterAddingActivityToCart({ open: false }))
         }}
-        onPair={(x:any) => { 
+        onPair={(pair: ITourThumbnail) => {
           // window.WIT_TRACK && window.WIT_TRACK('pair_open', { from: t.title, to: x.title }); setAdded(null); (onPairTour || (() => {}))(x); 
           dispatch(setPopupAfterAddingActivityToCart({ open: false }))
+          router.push(`/tour/${pair.id}`)
         }}
-        onContinue={() => { 
+        onContinue={() => {
           // window.WIT_TRACK && window.WIT_TRACK('continue_shopping', { from: t.title }); setAdded(null); onExplore ? onExplore(t.city || 'Florence') : null; 
           dispatch(setPopupAfterAddingActivityToCart({ open: false }))
           router.push(`/experiences-search`)
@@ -2211,33 +2251,33 @@ function TourDetail({
 }
 
 
-export default function TourDetailWrap({tour, 
+export default function TourDetailWrap({ tour,
   // bookingTypes, 
-  rates, times, selectedRateId, selectedType, selectedDate, selectedTime, prices, participants, 
+  rates, times, selectedRateId, selectedType, selectedDate, selectedTime, prices, participants,
   // availabilities, 
-  booking_id_for_editing}:{
-  tour: ITourThumbnail;
-  // bookingTypes: IBookingTypeDetails[];
-  rates: IFrontendRate[];
-  times: IBokunBookingStartTime[];
-  selectedRateId: number | null;
-  selectedType: EBookingTypeKind;
-  selectedDate: string;
-  selectedTime: number | null;
-  prices: IFrontendRateWithPrices[];
-  participants: IBookingParticipants;
-  // availabilities: IFrontendAvailabilitySlot[];
-  booking_id_for_editing: string | null;
-}){
+  booking_id_for_editing }: {
+    tour: ITourThumbnail;
+    // bookingTypes: IBookingTypeDetails[];
+    rates: IFrontendRate[];
+    times: IBokunBookingStartTime[];
+    selectedRateId: number | null;
+    selectedType: EBookingTypeKind;
+    selectedDate: string;
+    selectedTime: number | null;
+    prices: IFrontendRateWithPrices[];
+    participants: IBookingParticipants;
+    // availabilities: IFrontendAvailabilitySlot[];
+    booking_id_for_editing: string | null;
+  }) {
 
 
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const tourState = useAppSelector(state=>state.tour.tour);
+  const tourState = useAppSelector(state => state.tour.tour);
 
   useEffect(() => {
-    
-    return ()=>{
+
+    return () => {
       dispatch(resetTour());
     }
 
@@ -2260,11 +2300,11 @@ export default function TourDetailWrap({tour,
       prices: prices,
       participants: participants,
       // availableTimes:availabilities,
-      date:selectedDate,
-      booking_id_for_editing:booking_id_for_editing
+      date: selectedDate,
+      booking_id_for_editing: booking_id_for_editing
     }));
 
-    
+
 
     LoadTourByUserDo()
     // dispatch(setTour(tour));
@@ -2289,9 +2329,9 @@ export default function TourDetailWrap({tour,
      * We are trying to load the tour by user if is logged in
      */
     // console.log("LoadTourByUserDo:::", tour?.id_db);
-    
+
     const tourForUser = await LoadTourByUser(tour?.id_db || "")
-    if(tourForUser!==null){
+    if (tourForUser !== null) {
       dispatch(setTourByUser(tourForUser));
     }
     // console.log("LoadTourByUserDo result:::", tourForUser);
@@ -2303,19 +2343,19 @@ export default function TourDetailWrap({tour,
   }*/
 
   return <>
-    <TourDetail 
-      tour={tour} 
-      
+    <TourDetail
+      tour={tour}
+
       onBack={() => {
         router.back()
-      }} onBook={() => {}} onHelp={() => {}} openAvail={false} 
+      }} onBook={() => { }} onHelp={() => { }} openAvail={false}
       onCart={() => {
         router.push(`/cart`)
-      }} 
-      onCheckoutCart={() => {}} onExplore={() => {}} onPairTour={() => {}} 
-      
-      editUid="" 
-      
-      />
+      }}
+      onCheckoutCart={() => { }} onExplore={() => { }} onPairTour={() => { }}
+
+      editUid=""
+
+    />
   </>
 }

@@ -13,6 +13,7 @@ import { useRouter } from "@/translations-engine/routing";
 import { updatePassengersInfo } from "@/utils/booking-client";
 import { IBookedPassangersForUpdate } from "@/utils/interface-bokun";
 import { ICartListItemFrontend } from "@/utils/interface-frontend";
+import { GetPriceByCurrency } from "@/utils/strings";
 import { useLocale } from "next-intl";
 import { ChangeEvent, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
@@ -62,9 +63,19 @@ export default function ConfirmationContent() {
     ) || [];
   const named = namedItems.length > 0;
 
-  const chargeLabel = "[on Sat, Nov 2888]";
+  const sortedItems = [...items].sort(
+    (a, b) => a.bookingForCard.date_start_ms - b.bookingForCard.date_start_ms
+  );
+  const chargeLabel = multi ? ` across ${items.length} bookings, starting ${sortedItems[0].bookingForCard.date_charging}` : ` on ${items[0].bookingForCard.date_charging}`;
   const addonsTotal = 0;
   const total = (checkout.checkoutDetails.details?.total || 0) + addonsTotal;
+
+  const selectedRate = useAppSelector(state => state.controls.rate.selectedRate);
+  const priceTotal = GetPriceByCurrency({
+    priceEuros: total,
+    rate: selectedRate,
+    decimals: 2
+  });
 
   useEffect(() => {
     if (checkout.step === ECheckoutStep.CONFIRMED && named && !namesSaved) {
@@ -111,7 +122,7 @@ export default function ConfirmationContent() {
     if (checkout.existingPaymentMethod?.details?.type === "card") {
       return `${checkout.existingPaymentMethod?.details?.type.toUpperCase()} - ${checkout.existingPaymentMethod?.details?.card.brand.toUpperCase() || ""} ${checkout.existingPaymentMethod?.details?.card?.last4 || ""}`;
     }
-    else if(checkout.existingPaymentMethod?.details?.type === "paypal") {
+    else if (checkout.existingPaymentMethod?.details?.type === "paypal") {
       return `${checkout.existingPaymentMethod?.details?.type.toUpperCase()} - ${checkout.existingPaymentMethod?.details?.paypal?.payer_email.split("@").join(" @ ") || ""}`;
     }
     return "Credit Card";
@@ -280,30 +291,30 @@ export default function ConfirmationContent() {
               </div>
               {(multi
                 ? items.map((it, i) => [
-                    `Walk ${i + 1} - ${it.booking.confirmation_code_product}`,
-                    `${it.booking.label} - ${it.booking.dateLabel}`,
-                  ])
+                  `Walk ${i + 1} - ${it.booking.confirmation_code_product}`,
+                  `${it.booking.label} - ${it.booking.dateLabel}`,
+                ])
                 : [
-                    ["Place", items[0].title],
-                    ["Date", dateTime],
-                    ["Participants", party],
-                  ].concat(optName ? [["Group", optName]] : [])
+                  ["Place", items[0].title],
+                  ["Date", dateTime],
+                  ["Participants", party],
+                ].concat(optName ? [["Group", optName]] : [])
               )
                 // .concat([['Language', lang]])
                 // .concat(pricing.discount > 0 ? [['Promotion', `−${D.CUR.fmt2(pricing.discount)}`]] : [])
                 // .concat([["Promotion", "None"]])
                 .concat([["Payment method", payment_method_details]])
-                .concat([["Total", `€${total.toFixed(2)}`]])
+                .concat([["Total", priceTotal.symbolAndPrice]])
                 .concat(
                   selectedAddons.length
                     ? [
-                        [
-                          "Add-ons",
-                          selectedAddons
-                            .map((a) => a.title.replace(/ —.*/, ""))
-                            .join(", "),
-                        ],
-                      ]
+                      [
+                        "Add-ons",
+                        selectedAddons
+                          .map((a) => a.title.replace(/ —.*/, ""))
+                          .join(", "),
+                      ],
+                    ]
                     : [],
                 )
                 .map(([k, v]) => (
@@ -493,7 +504,7 @@ export default function ConfirmationContent() {
                   "message",
                   "Support",
                   // onHelp
-                  () => {},
+                  () => { },
                 ],
               ].map(([ic, l, fn]) => (
                 <div
@@ -722,15 +733,15 @@ export default function ConfirmationContent() {
               }}
             >
               {// reserved
-              (checkout.whenToPay === "payment-later-reserve-now"
-                ? [
+                (checkout.whenToPay === "payment-later-reserve-now"
+                  ? [
                     [
                       "clock",
                       "Payment scheduled",
                       `${
-                        // D.CUR.fmt2(0)
-                        "$0"
-                      } today · ${total} charged ${chargeLabel}`,
+                      // D.CUR.fmt2(0)
+                      "$0"
+                      } today · ${priceTotal.symbolAndPrice} charged ${chargeLabel}`,
                       "Scheduled",
                       "var(--wit-warning)",
                     ],
@@ -742,7 +753,7 @@ export default function ConfirmationContent() {
                       "var(--wit-success-text)",
                     ],
                   ]
-                : [
+                  : [
                     [
                       "check-circle",
                       "Payment completed",
@@ -758,56 +769,56 @@ export default function ConfirmationContent() {
                       "var(--wit-success-text)",
                     ],
                   ]
-              ).map(([ic, name, sub, status, color], i) => (
-                <div
-                  key={name}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 11,
-                    padding: "11px 0",
-                    borderTop: i > 0 ? "1px solid var(--color-border)" : "none",
-                  }}
-                >
-                  <span
+                ).map(([ic, name, sub, status, color], i) => (
+                  <div
+                    key={name}
                     style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: "50%",
-                      background: "var(--wit-gray-50)",
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "center",
-                      flex: "none",
+                      gap: 11,
+                      padding: "11px 0",
+                      borderTop: i > 0 ? "1px solid var(--color-border)" : "none",
                     }}
                   >
-                    <Icon name={ic} size={16} color={color} />
-                  </span>
-                  <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                    <div
+                    <span
                       style={{
-                        fontSize: 13.5,
-                        fontWeight: 700,
-                        color: "var(--wit-navy-800)",
+                        width: 32,
+                        height: 32,
+                        borderRadius: "50%",
+                        background: "var(--wit-gray-50)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flex: "none",
                       }}
                     >
-                      {name}
+                      <Icon name={ic} size={16} color={color} />
+                    </span>
+                    <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                      <div
+                        style={{
+                          fontSize: 13.5,
+                          fontWeight: 700,
+                          color: "var(--wit-navy-800)",
+                        }}
+                      >
+                        {name}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: "var(--color-text-subtle)",
+                          marginTop: 1,
+                        }}
+                      >
+                        {sub}
+                      </div>
                     </div>
-                    <div
-                      style={{
-                        fontSize: 12,
-                        color: "var(--color-text-subtle)",
-                        marginTop: 1,
-                      }}
-                    >
-                      {sub}
-                    </div>
+                    <span style={{ fontSize: 12, fontWeight: 800, color }}>
+                      {status}
+                    </span>
                   </div>
-                  <span style={{ fontSize: 12, fontWeight: 800, color }}>
-                    {status}
-                  </span>
-                </div>
-              ))}
+                ))}
             </div>
             {/* change / cancel — self-service, no support ticket needed */}
             <div
@@ -994,7 +1005,7 @@ export default function ConfirmationContent() {
                         }
                         onChange={
                           // (fn) => setWalkersBy(o => Object.assign({}, o, { [n.idx]: typeof fn === 'function' ? fn(o[n.idx] || []) : fn }))
-                          () => {}
+                          () => { }
                         }
                         errors={
                           // wErrsBy[n.idx] || {}
@@ -1003,9 +1014,9 @@ export default function ConfirmationContent() {
                         contact={
                           // n === namedItems[0] && contact.first.trim()
                           n === namedItems[0] &&
-                          checkout.contactDetails.firstName.trim()
+                            checkout.contactDetails.firstName.trim()
                             ? // contact
-                              checkout.contactDetails
+                            checkout.contactDetails
                             : null
                         }
                         note={

@@ -13,6 +13,7 @@ import IconText from "@/components/buttons/IconText";
 import FormCancellation from "../components/FormCancellation";
 import TopLabelAboutCancelling from "../components/TopLabelAboutCancelling";
 import { getTranslations } from "next-intl/server";
+import { IBooking } from "@/utils/interface-frontend";
 
 export default async function CancelTour(
   { params, searchParams }: {
@@ -47,6 +48,7 @@ export default async function CancelTour(
     payments: IDBPaymentDetails[],
     refunds: IDBRefundDetails[],
     timeSlot: IBookingTimeActivitySlot,
+    booking: IBooking;
     // price: ISingleActivityPrice,
     slots: IBookingTimeActivitySlot[],
     participantCountsBooked: IBookingParticipants
@@ -106,7 +108,7 @@ export default async function CancelTour(
         }
         rightChildren={
           [
-            <TopLabelAboutCancelling key={'label' + booking_id} booking={details.productBooking} />,
+            <TopLabelAboutCancelling key={'label' + booking_id} bookingFor={details.booking} booking={details.productBooking} />,
             <FormSelectedValuesForCancelling slots={details.slots} key={booking_id + "-form-selected-values-for-cancelling"} />
           ]
         }

@@ -1,5 +1,5 @@
 import { IBookingParticipants } from "@/redux/booking/bookingSlice";
-import { EBookingStatus, EBookingTypeKind, ECurrency, ETourCategory, IKeyPhoto } from "./interface-database";
+import { EBookingStatus, EBookingTypeKind, ECurrency, ETourCategory, IBookingTypeDetails, IInvoiceItem, IKeyPhoto } from "./interface-database";
 import { IBookedPassangersForUpdate } from "./interface-bokun";
 
 export interface ICityThumbnail {
@@ -69,20 +69,39 @@ export interface IBooking {
   booking_id: string;
   tourId: string;
   date: string;
+  dateYYYYMMDD: string;
   party: string;
   status: EBookingStatus;
   reviewed: boolean;
   datetime_reserved_expiration: string;
-  due: string; // ex: €118.00
+  // due: string; // ex: €118.00
   timeString: string;
+
   bookingType: EBookingTypeKind;
+  bookingTypeDetails: IBookingTypeDetails;
+
+  rate_id: number;
+  time_slot_id: number;
+  participants: IBookingParticipants;
+
+  cancellable: boolean;
+  updatable: boolean;
+
+  invoice_items: IInvoiceItem[];
+
+  date_charging: string;
+  date_start_ms: number;
+
+  paid_initial: boolean;
+
+  price: number;
 }
 
-export interface IFrontendRate{
+export interface IFrontendRate {
   id: number;
   title: string;
-  pricingCategoryIds:number[];
-  startTimeIds:number[];
+  pricingCategoryIds: number[];
+  startTimeIds: number[];
 }
 
 export interface ITimeSlotForOption {
@@ -97,17 +116,17 @@ export interface ITimeSlotForOption {
   mins: number;
 }
 
-export interface IFrontendRateWithPrices{
+export interface IFrontendRateWithPrices {
   rateId: number;
   Price_ADULTS: number;
   Price_CHILDREN: number;
   Price_INFANTS: number;
-  PricingCategory_ADULTS:number;
-  PricingCategory_CHILDREN:number;
-  PricingCategory_INFANTS:number;
+  PricingCategory_ADULTS: number;
+  PricingCategory_CHILDREN: number;
+  PricingCategory_INFANTS: number;
 }
 
-export interface IFrontendAvailabilitySlot{
+export interface IFrontendAvailabilitySlot {
   defaultRateId: number;
   startTimeId: number;
   startTimeLabel: string;
@@ -117,7 +136,7 @@ export interface IFrontendAvailabilitySlot{
 
 
 
-export interface IBookingPrice{
+export interface IBookingPrice {
   total: number;
   total100: number;
   items: {
@@ -129,19 +148,11 @@ export interface IBookingPrice{
   }[]
 }
 
-export interface IFrontendRateWithPrices{
-  rateId: number;
-  Price_ADULTS: number;
-  Price_CHILDREN: number;
-  Price_INFANTS: number;
-  PricingCategory_ADULTS:number;
-  PricingCategory_CHILDREN:number;
-  PricingCategory_INFANTS:number;
-}
 
 
 
-export interface ICartListItemBooking{
+
+export interface ICartListItemBooking {
   id: string; // id of the booking
   dateLabel: string; // Tue, Nov 17
   time: string; // 10:30
@@ -166,16 +177,16 @@ export interface ICartListItemBooking{
 
   passangersInfo: IBookedPassangersForUpdate[];
 }
-export interface ICartListItemFrontend{
+export interface ICartListItemFrontend {
   title: string;
   price: IBookingPrice;
   // tourFrontend: ITourThumbnail;
   // bookingFrontend: IBooking;
-  booking:ICartListItemBooking;
+  booking: ICartListItemBooking;
   bookingForCard: IBooking;
   tour: ITourThumbnail;
 }
-export interface ICartFrontend{
+export interface ICartFrontend {
   items: ICartListItemFrontend[];
   total: number;
   lastItem: ICartListItemFrontend | null;

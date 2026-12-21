@@ -449,10 +449,10 @@ function hash(str: string) { let h = 0; for (let i = 0; i < str.length; i++) h =
 
 // Real "today" — the date rail and calendar always start from the actual
 // current date (the fixed demo anchor was a launch blocker in review).
-function baseToday(dateString="") { 
-  const d = dateString ? new Date(dateString) : new Date(); 
-  d.setHours(0, 0, 0, 0); 
-  return d; 
+function baseToday(dateString = "") {
+  const d = dateString ? new Date(dateString) : new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
 }
 function dateFor(i: number) { return new Date(baseToday().getTime() + i * DAY_MS); }
 /*function nextDays(n: number) {
@@ -576,13 +576,13 @@ function slotsForOption(tourId: string, dayIndex: number, optId: string) {
 
 
 function slotsForOptionV2(
-  timesFor:IBokunBookingStartTime[], 
-  availabilities:IFrontendAvailabilitySlot[],
+  timesFor: IBokunBookingStartTime[],
+  availabilities: IFrontendAvailabilitySlot[],
   rate: IFrontendRate,
-  tourId: string, 
-  dayIndex: number, 
+  tourId: string,
+  dayIndex: number,
   optId: string
-):ITimeSlotForOption[] {
+): ITimeSlotForOption[] {
   /*const times =
     // OPTION_TIMES[optId] || 
     OPTION_TIMES.default;*/
@@ -590,7 +590,7 @@ function slotsForOptionV2(
   // const walkCap = Math.min(15, (wt && wt.capacity) || 15);
   // console.log("rate::::", rate);
   // console.log("availabilities::::", availabilities);
-  if(!rate){
+  if (!rate) {
     return [];
   }
   const times = timesFor.filter((time) => rate.startTimeIds.includes(time.id));
@@ -781,35 +781,35 @@ const ADDONS = [
   };*/
 
 const CUR = {
-    LIST: [{ id: 'EUR €', sym: '€', rate: 1 }, { id: 'USD $', sym: '$', rate: 1.09 }, { id: 'GBP £', sym: '£', rate: 0.84 }],
-    cur() { 
-      // const id = PREFS.get().cur || 'EUR €'; 
-      const id = 'EUR €';
-      return this.LIST.filter(c => c.id === id)[0] || this.LIST[0]; 
-    },
-    eur() { return this.cur().rate === 1; },
-    sym() { return this.cur().sym; },
-    amt(x:any) { return Math.round(parseFloat(x) * this.cur().rate); },
-    fmt(x:any, dec:number=2) { const c = this.cur(); const v = parseFloat(x) * c.rate; return c.sym + (dec != null ? v.toFixed(dec) : v.toFixed(2).replace(/\.00$/, '')); },
-    fmt2(x:any) { return this.cur().sym + (parseFloat(x) * this.cur().rate).toFixed(2); },
-  };
+  LIST: [{ id: 'EUR €', sym: '€', rate: 1 }, { id: 'USD $', sym: '$', rate: 1.09 }, { id: 'GBP £', sym: '£', rate: 0.84 }],
+  cur() {
+    // const id = PREFS.get().cur || 'EUR €'; 
+    const id = 'EUR €';
+    return this.LIST.filter(c => c.id === id)[0] || this.LIST[0];
+  },
+  eur() { return this.cur().rate === 1; },
+  sym() { return this.cur().sym; },
+  amt(x: any) { return Math.round(parseFloat(x) * this.cur().rate); },
+  fmt(x: any, dec: number = 2) { const c = this.cur(); const v = parseFloat(x) * c.rate; return c.sym + (dec != null ? v.toFixed(dec) : v.toFixed(2).replace(/\.00$/, '')); },
+  fmt2(x: any) { return this.cur().sym + (parseFloat(x) * this.cur().rate).toFixed(2); },
+};
 
-  const PRICING = {
-    childFactor: 0.5, adultAge: '13+', childAge: '3\u201312', infantAge: 'Under 3',
-    /*unit(price:any) {
-      const adult = Number(String(price).replace(/[^0-9.]/g, '')) || 0;
-      return { adult, child: Math.round(adult * 50) / 100 };
-    },*/
-    /*breakdown(price:any, counts:any) {
-      const { adult, child } = this.unit(price);
-      const a = (counts && counts.adults) || 0, c = (counts && counts.children) || 0, n = (counts && counts.infants) || 0;
-      const lines = [];
-      if (a) lines.push({ label: a + ' \u00d7 Adult (13+)', amount: adult * a });
-      if (c) lines.push({ label: c + ' \u00d7 Child (3\u201312)', amount: child * c });
-      if (n) lines.push({ label: n + ' \u00d7 Infant (under 3)', amount: 0, free: true });
-      return { adult, child, lines, total: adult * a + child * c };
-    },*/
-  };
+const PRICING = {
+  childFactor: 0.5, adultAge: '13+', childAge: '3\u201312', infantAge: 'Under 3',
+  /*unit(price:any) {
+    const adult = Number(String(price).replace(/[^0-9.]/g, '')) || 0;
+    return { adult, child: Math.round(adult * 50) / 100 };
+  },*/
+  /*breakdown(price:any, counts:any) {
+    const { adult, child } = this.unit(price);
+    const a = (counts && counts.adults) || 0, c = (counts && counts.children) || 0, n = (counts && counts.infants) || 0;
+    const lines = [];
+    if (a) lines.push({ label: a + ' \u00d7 Adult (13+)', amount: adult * a });
+    if (c) lines.push({ label: c + ' \u00d7 Child (3\u201312)', amount: child * c });
+    if (n) lines.push({ label: n + ' \u00d7 Infant (under 3)', amount: 0, free: true });
+    return { adult, child, lines, total: adult * a + child * c };
+  },*/
+};
 
 export const WIT_DATA = {
   CONTACT,

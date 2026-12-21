@@ -14,28 +14,8 @@ import IconText from "@/components/buttons/IconText";
 import { useLocale, useTranslations } from "next-intl";
 import { setGlobalToaster } from "@/redux/controls/controlsSlice";
 import { useAppDispatch } from "@/redux/hooks";
+import { CancelBooking } from "@/utils/booking-client";
 
-export async function CancelBooking(payload: {
-  booking_id: string,
-  cancellation_reason: EBookingCancellationReason,
-  other_reason: string,
-  language: string
-}): Promise<{
-  ok: boolean,
-  message: string
-}> {
-  const details = await getApiData<{
-    ok: boolean,
-    message: string
-  }>(`/booking-client/cancel-booking/`, "POST", {
-    booking_id: payload.booking_id,
-    cancellation_reason: payload.cancellation_reason,
-    other_reason: payload.other_reason,
-    language: payload.language
-  }, "authorize", "application/json");
-
-  return details;
-}
 
 export default function FormCancellation(
   {

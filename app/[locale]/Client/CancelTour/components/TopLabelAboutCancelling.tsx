@@ -1,13 +1,16 @@
 import IconText from "@/components/buttons/IconText";
 import { IDBBookingDetails } from "@/utils/interface-database";
+import { IBooking } from "@/utils/interface-frontend";
 
 export default function TopLabelAboutCancelling(
   {
-    booking
+    booking,
+    bookingFor
   }
     :
     {
-      booking: IDBBookingDetails
+      booking: IDBBookingDetails,
+      bookingFor: IBooking
     }
 ) {
 
@@ -30,7 +33,10 @@ export default function TopLabelAboutCancelling(
     return `Cancel before ${dateString} for a full refund`;
   }
 
-  if (booking.x24_hours_period_expired) {
+  if (
+    // booking.x24_hours_period_expired,
+    !bookingFor.cancellable
+  ) {
     return <></>
   }
 

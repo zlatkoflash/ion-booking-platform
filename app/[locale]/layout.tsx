@@ -24,7 +24,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 // import { StoreProvider } from "@/providers/StoreProvider";
 import ClientInitializer from "@/providers/ClientInitializer";
-import 
+import
 // ModalAuth, 
 { ModalAuthTemplate } from "@/components/modals/ModalAuth";
 import { getLoggedUser, getLoggedUserDB } from "@/utils/supabaseServer";
@@ -115,13 +115,13 @@ export default async function RootLayout({
     getLoggedUserDB()
   ]);
 
-  let selectedRate:ICurrencyRateItem | null = null;
+  let selectedRate: ICurrencyRateItem | null = null;
   const cookieCurrence = await getCookieVar("currency", "");
-  if(rates && rates.length>0 && userDB!==null){
-    selectedRate = rates.find(r=>r.quote===userDB.currency) || null;
+  if (rates && rates.length > 0 && userDB !== null) {
+    selectedRate = rates.find(r => r.quote === userDB.currency) || null;
   }
-  else if(cookieCurrence!=="" && rates && rates.length>0){
-    selectedRate = rates.find(r=>r.quote===cookieCurrence) || null;
+  else if (cookieCurrence !== "" && rates && rates.length > 0) {
+    selectedRate = rates.find(r => r.quote === cookieCurrence) || null;
   }
 
   const preloadedState = {
@@ -132,7 +132,8 @@ export default async function RootLayout({
       loading: false,
       error: null,
       browser_user_id: null,
-      modalAuth: { show: false, contentType: "login" as const }
+      modalAuth: { show: false, contentType: "login" as const },
+      modalEdit: { show: false, contentType: "profile" as const }
     },
 
     booking: {
@@ -144,20 +145,20 @@ export default async function RootLayout({
       }
     },
 
-    controls:{
+    controls: {
       rate: {
         rates: rates || [],
         selectedRate:
           selectedRate
-          ?
-          selectedRate
-          :
-          {
-            date:"-",
-            base:ECurrency.EUR,
-            quote:ECurrency.EUR,
-            rate:1.0
-          }
+            ?
+            selectedRate
+            :
+            {
+              date: "-",
+              base: ECurrency.EUR,
+              quote: ECurrency.EUR,
+              rate: 1.0
+            }
       }
     }
 
@@ -172,7 +173,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${inter.variable} `}>
       <body>
-        <div id="root" 
+        <div id="root"
         // key={key}
         >
           <NextIntlClientProvider messages={messages}>
@@ -189,29 +190,29 @@ export default async function RootLayout({
               </>
             )*/}
             {
-            // serverStatus.ok  && 
-            (
-              <>
-                <StoreProvider 
-                  // key={key} 
-                  preloadedState={preloadedState}>
-                  <ClientInitializer
+              // serverStatus.ok  && 
+              (
+                <>
+                  <StoreProvider
+                    // key={key} 
+                    preloadedState={preloadedState}>
+                    <ClientInitializer
                     // key={key}
                     // initialUser={authUser}
                     // initialUserDB={authUserDB}
                     // initialStats={preloadedState.userStats}
-                  >
-                    {children}
-                  </ClientInitializer>
+                    >
+                      {children}
+                    </ClientInitializer>
 
-                  <ModalAuthTemplate />
-                  {/* <ZToasterGlobal /> */}
-                  <LogoutTimer />
+                    <ModalAuthTemplate />
+                    {/* <ZToasterGlobal /> */}
+                    <LogoutTimer />
 
-                  <SearchSheetWrap />
-                </StoreProvider>
-              </>
-            )}
+                    <SearchSheetWrap />
+                  </StoreProvider>
+                </>
+              )}
           </NextIntlClientProvider>
           <ScrollListener />
         </div>

@@ -106,33 +106,6 @@ function BookingTableItem(
     router.push(`/Client/ViewBookingTicket/${booking.id}/${window.innerWidth > 768 ? 'tour-detail' : 'booking-status'}?productCode=${booking.confirmation_code_product}`);
   }
 
-  /*const PayForTheConfirmedBooking = async () => {
-
-    setBtnIsLoading(true);
-    setErrorMessage("");
-    setSuccessMessage("");
-
-    // router.push(`/booking/${item.id}/details`);
-    const details = await getApiData<{
-      ok: boolean,
-      message: string
-    }>('/booking-client/pay-initital-payment-for-confirmed-booking', "POST", {
-      booking_id: item.id,
-      language: locale
-    }, "authorize", "application/json");
-
-    if (!details.ok) {
-      setErrorMessage(details.message);
-    }
-    if (details.ok) {
-      // setSuccessMessage("You will be redirected to the confirmation page. Thank you!");
-      router.push(`/booking/${item.id}/confirm`);
-    }
-    console.log(details);
-
-    setBtnIsLoading(false);
-
-  }*/
 
   const bookingGroupStuffItems = (): React.ReactNode[] => {
     return [

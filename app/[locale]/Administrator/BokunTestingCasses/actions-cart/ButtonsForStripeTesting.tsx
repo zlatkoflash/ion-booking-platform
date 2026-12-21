@@ -33,11 +33,11 @@ function BtnAnalizeBookedProductRefunding() {
   }
 
   return <>
-    <Button 
-    // label={`Analize Booked Product Refunding for booking ${bookingId}`} 
-    variant="primary" onClick={() => {
-      action();
-    }} >
+    <Button
+      // label={`Analize Booked Product Refunding for booking ${bookingId}`} 
+      variant="primary" onClick={() => {
+        action();
+      }} >
       Analize Booked Product Refunding for booking {bookingId}
     </Button>
   </>
@@ -59,11 +59,11 @@ function BtnRetriveIntent() {
   }
 
   return <>
-    <Button 
-    // label={`Retrieve PaymentIntent for intent ${intenetId}`} 
-    variant="primary" onClick={() => {
-      action();
-    }} >
+    <Button
+      // label={`Retrieve PaymentIntent for intent ${intenetId}`} 
+      variant="primary" onClick={() => {
+        action();
+      }} >
       Retrieve PaymentIntent for intent {intenetId}
     </Button>
   </>

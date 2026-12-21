@@ -385,8 +385,8 @@ function PayMethod({
 
 /* Honest hold timer — spots are capacity-constrained, so the selected slots
    are held while you check out. From the cross-model review. */
-function HoldBar({ afterExpired, MillisecondsCreating }: { afterExpired?: () => void; MillisecondsCreating:number }) {
-  
+function HoldBar({ afterExpired, MillisecondsCreating }: { afterExpired?: () => void; MillisecondsCreating: number }) {
+
 
   const getRemainingSeconds = () => {
     if (!MillisecondsCreating) return null;
@@ -533,7 +533,7 @@ function Checkout({
   // const D = window.WIT_DATA;
   // const t = tour || D.TOURS[0];
   const t = tour || {};
- 
+
   const [addons, setAddons] = useState({});
   /* §C designed states: inline contact errors, declined payment, availability race */
   // const [contact, setContact] = useState({ first: '', last: '', email: '', phone: '' });
@@ -555,7 +555,7 @@ function Checkout({
   };*/
   /**/
   const validateContact = () => {
-    
+
     const errors: any = {};
     if (!checkout.contactDetails.firstName.trim())
       errors.first = "Your first name helps your guide greet you.";
@@ -586,7 +586,7 @@ function Checkout({
     cartFrontend?.items.filter(
       (it) => it.booking?.party_object !== null,
     ) || [];
- 
+
 
   const multi = items.length > 1;
   // const cancelHrs = (D.policyFor ? D.policyFor(D.ALL_TOURS[items[0].tourId]) : { cancelHours: 24 }).cancelHours;
@@ -595,10 +595,10 @@ function Checkout({
    
     return [];
   }, [race]);*/
-  
+
   const shownItems = items;
 
-  
+
   const pricing = {
     subtotal: checkout.checkoutDetails.details?.total as number,
     discount: 0,
@@ -615,11 +615,17 @@ function Checkout({
     checkout.checkoutDetails.dateTill_fullBookingCancellationCanBeDone === null
       ? null
       : formatWeekdayMonthDayTime(
-          checkout.checkoutDetails.dateTill_fullBookingCancellationCanBeDone,
-          locale,
-        );
-  
-  const chargeLabel = "[on Sat, Nov 2888]";
+        checkout.checkoutDetails.dateTill_fullBookingCancellationCanBeDone,
+        locale,
+      );
+
+  // items[0].bookingForCard
+  // console.log("booking::::", booking);
+  // const chargeDateLabel = `->${booking.dateLabel}<-[on Sat, Nov 2888]`;
+  const sortedItemsByChargingDate: ICartListItemFrontend[] = [...items].sort(
+    (a, b) => a.bookingForCard.date_start_ms - b.bookingForCard.date_start_ms
+  );
+  const chargeDateLabel = items.length === 0 ? items[0].bookingForCard.date_charging : ` across ${items.length} bookings, starting ${sortedItemsByChargingDate[0].bookingForCard.date_charging} `;
   // const optName = items.map(i => i.option).filter(Boolean)[0] || null;
   const optName = `Option Name`;
 
@@ -629,27 +635,27 @@ function Checkout({
     {},
   );
   // const [wErrsBy, setWErrsBy] = useState({});
-  
+
   // const paying = 1066;
-  
+
   const ADDON_LIST: any[] = [];
   // const amt = (a: any) => (a.perPerson ? a.price * paying : a.price);
   // const addonsTotal = ADDON_LIST.reduce((s, a) => s + (addons[a.id] ? amt(a) : 0), 0);
   const addonsTotal = 0;
- 
-  const rateState = useAppSelector(state=>state.controls.rate)
+
+  const rateState = useAppSelector(state => state.controls.rate)
 
   const selectedAddons: any[] = [];
   // const total = D.CUR ? D.CUR.fmt2(pricing.total + addonsTotal) : '€' + (pricing.total + addonsTotal).toFixed(2);
   const total = pricing.total + addonsTotal;
   const pricingDetails = GetPriceByCurrency({
-    decimals:2,
+    decimals: 2,
     rate: rateState.selectedRate,
     priceEuros: cartFrontend.total,
   });
 
 
-  
+
 
   const summary = (
     <OrderSummary
@@ -668,8 +674,8 @@ function Checkout({
       // cancelBy={"2025-10-20"}
       // hrs={cancelHrs}
       hrs={12}
-      // fmt={(x) => D.CUR.fmt2(x)}
-      // fmt={() => "1440.44"}
+    // fmt={(x) => D.CUR.fmt2(x)}
+    // fmt={() => "1440.44"}
     />
   );
 
@@ -800,369 +806,396 @@ function Checkout({
 
   return (
     <>
-    
-    <CheckoutShell
-      header={header}
-      aside={summary}
-      onlyOneBar={true}
-      // bar={bar}
-      bar={
-        <>
-        <ConfirmationButtons
-          timerIsExpired={timerIsExpired}
-          validateContact={validateContact}
-          total={total}
-          isToday={booking?.earliestActivityStartToday || false}
-          cardHolderName={cardHolderName}
-          booking_parent_id={booking?.id || ""}
-          booking={booking}
-          existingPaymentMethod={null}
-        />
-        </>
 
-      }
-    >
-      <div className="lg:hidden">{summary}</div>
-      {namedItems.map((n: ICartListItemFrontend, index) => (
-        <div
-          key={
-            // n.idx
-            index
-          }
-          style={{
-            display: "flex",
-            gap: 8,
-            alignItems: "flex-start",
-            padding: "10px 12px",
-            background: "var(--wit-gray-50)",
-            border: "1px solid var(--color-border)",
-            borderRadius: "var(--radius-md)",
-            marginTop: -6,
-          }}
-        >
-          <Icon
-            name="ticket"
-            size={15}
-            color="var(--wit-navy-600)"
-            style={{ flex: "none", marginTop: 1 }}
-          />
-          <span
-            style={{
-              fontSize: 12.5,
-              lineHeight: 1.5,
-              fontWeight: 600,
-              color: "var(--color-text-muted)",
-            }}
-          >
-            {items.length > 1 && (
-              <strong style={{ color: "var(--wit-navy-800)" }}>
-                {
-                  n.title
-                  // `Title for this section`
-                }
-                :{" "}
-              </strong>
-            )}
-            This venue issues named tickets — right after you book we’ll collect
-            each walker’s details, required by the venue before your tickets can
-            be issued.
-          </span>
-        </div>
-      ))}
-      {auth.user === null && (
-        <>
+      <CheckoutShell
+        header={header}
+        aside={summary}
+        onlyOneBar={true}
+        // bar={bar}
+        bar={
+          <>
+            <ConfirmationButtons
+              timerIsExpired={timerIsExpired}
+              validateContact={validateContact}
+              total={total}
+              isToday={booking?.earliestActivityStartToday || false}
+              cardHolderName={cardHolderName}
+              booking_parent_id={booking?.id || ""}
+              booking={booking}
+              existingPaymentMethod={null}
+            />
+          </>
+
+        }
+      >
+        <div className="lg:hidden">{summary}</div>
+        {namedItems.map((n: ICartListItemFrontend, index) => (
           <div
+            key={
+              // n.idx
+              index
+            }
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "10px 14px",
-              background: "var(--wit-yellow-50)",
-              border: "1px solid var(--wit-yellow-200)",
+              gap: 8,
+              alignItems: "flex-start",
+              padding: "10px 12px",
+              background: "var(--wit-gray-50)",
+              border: "1px solid var(--color-border)",
               borderRadius: "var(--radius-md)",
+              marginTop: -6,
             }}
           >
-            <Icon name="sparkles" size={18} color="var(--wit-yellow-600)" />
+            <Icon
+              name="ticket"
+              size={15}
+              color="var(--wit-navy-600)"
+              style={{ flex: "none", marginTop: 1 }}
+            />
             <span
               style={{
-                fontSize: 13,
+                fontSize: 12.5,
+                lineHeight: 1.5,
                 fontWeight: 600,
-                color: "var(--wit-navy-800)",
+                color: "var(--color-text-muted)",
               }}
             >
-              Log in or sign up for faster checkout
+              {items.length > 1 && (
+                <strong style={{ color: "var(--wit-navy-800)" }}>
+                  {
+                    n.title
+                    // `Title for this section`
+                  }
+                  :{" "}
+                </strong>
+              )}
+              This venue issues named tickets — right after you book we’ll collect
+              each walker’s details, required by the venue before your tickets can
+              be issued.
             </span>
           </div>
-        </>
-      )}
-
-      {checkout.step === ECheckoutStep.CONTACT_DETAILS && (
-        <Fragment>
-          {/* express lane — one tap, no form */}
-          {auth.user === null && (
-            <>
-              <button
-                onClick={() => {
-                  // completeBooking('apple_express', { express: true })
-                  dispatch(
-                    setShowModalAuth({
-                      show: true,
-                      contentType: "login",
-                    }),
-                  );
-                }}
-                style={{
-                  height: 52,
-                  borderRadius: "var(--radius-pill)",
-                  border: "none",
-                  background: "#000",
-                  color: "#fff",
-                  fontSize: 15.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  width: "100%",
-                }}
-              >
-                <Icon name="lock" size={15} color="#fff" /> Login
-              </button>
-            </>
-          )}
-          {auth.user !== null &&
-            // checkout.booking?.status === EBookingStatus.RESERVED 
-            booking.status === EBookingStatus.RESERVED 
-            &&
-            existingPaymentMethod !== null && (
-              <>
-               
-                <ConfirmationButtons
-                  timerIsExpired={timerIsExpired}
-                  validateContact={() => true}
-                  total={total}
-                  isToday={booking.earliestActivityStartToday || false}
-                  cardHolderName=""
-                  expressCheckoutButton={true}
-                  booking_parent_id={booking.id || ""}
-                  booking={booking}
-                  existingPaymentMethod={existingPaymentMethod}
-                />
-
-              </>
-            )}
-
-          {booking?.status === EBookingStatus.RESERVED && (
+        ))}
+        {auth.user === null && (
+          <>
             <div
-              aria-hidden="true"
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: 12,
-                margin: "-2px 0",
+                gap: 10,
+                padding: "10px 14px",
+                background: "var(--wit-yellow-50)",
+                border: "1px solid var(--wit-yellow-200)",
+                borderRadius: "var(--radius-md)",
               }}
             >
+              <Icon name="sparkles" size={18} color="var(--wit-yellow-600)" />
               <span
                 style={{
-                  flex: 1,
-                  height: 1,
-                  background: "var(--color-border)",
-                }}
-              />
-              <span
-                style={{
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: 600,
-                  color: "var(--color-text-subtle)",
-                }}
-              >
-                or continue with email
-              </span>
-              <span
-                style={{
-                  flex: 1,
-                  height: 1,
-                  background: "var(--color-border)",
-                }}
-              />
-            </div>
-          )}
-
-          {booking?.status === EBookingStatus.RESERVED && (
-            <>
-              <h3
-                style={{
-                  fontSize: 18,
-                  fontWeight: 800,
                   color: "var(--wit-navy-800)",
-                  margin: 0,
                 }}
               >
-                {
-                  // window.WIT_T("Contact details")
-                  "Contact details"
-                }
-              </h3>
-              <p
-                style={{
-                  fontSize: 13.5,
-                  color: "var(--color-text-muted)",
-                  margin: "-8px 0 0",
-                }}
-              >
-                Tickets go to your email; your phone is only for urgent day-of
-                updates.
-              </p>
+                Log in or sign up for faster checkout
+              </span>
+            </div>
+          </>
+        )}
 
-              <Input
-                label="First name"
-                placeholder="Enter your first name"
-                // value={contact.first}
-                value={checkout.contactDetails.firstName}
-                // onChange={setC('first')}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                  // console.log("e.target.value::::", e.target.value);
-                  dispatch(setContactDetails({ firstName: e.target.value }));
-                  setErrs((prev) => ({ ...prev, first: undefined }));
-                }}
-                // error={errs.first}
-                error={errs.first}
-              />
-              <Input
-                label="Last name"
-                placeholder="Enter your last name"
-                // value={contact.last}
-                value={checkout.contactDetails.lastName}
-                // onChange={setC('last')}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                  dispatch(setContactDetails({ lastName: e.target.value }));
-                  setErrs((prev) => ({ ...prev, last: undefined }));
-                }}
-                // error={errs.last}
-                error={errs.last}
-              />
-              <Input
-                label="Email address"
-                icon="mail"
-                placeholder="Enter your email"
-                type="email"
-                inputMode="email"
-                // value={contact.email}
-                value={checkout.contactDetails.email}
-                // onChange={setC('email')}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                  dispatch(setContactDetails({ email: e.target.value }));
-                  setErrs((prev) => ({ ...prev, email: undefined }));
-                }}
-                // error={errs.email}
-                error={errs.email}
-              />
-              <div>
-                <div
+        {checkout.step === ECheckoutStep.CONTACT_DETAILS && (
+          <Fragment>
+            {/* express lane — one tap, no form */}
+            {auth.user === null && (
+              <>
+                <button
+                  onClick={() => {
+                    // completeBooking('apple_express', { express: true })
+                    dispatch(
+                      setShowModalAuth({
+                        show: true,
+                        contentType: "login",
+                      }),
+                    );
+                  }}
                   style={{
-                    fontSize: 13,
+                    height: 52,
+                    borderRadius: "var(--radius-pill)",
+                    border: "none",
+                    background: "#000",
+                    color: "#fff",
+                    fontSize: 15.5,
                     fontWeight: 700,
-                    color: "var(--wit-navy-800)",
-                    marginBottom: 6,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    width: "100%",
                   }}
                 >
-                  Phone number{" "}
-                  <span
-                    style={{
-                      fontWeight: 500,
-                      color: "var(--color-text-subtle)",
-                    }}
-                  >
-                    — required
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <select
-                    aria-label="Country code"
-                    /*defaultValue={({
-                  US: '+1', CA: '+1', GB: '+44', IT: '+39', DE: '+49', FR: '+33', ES: '+34', AU: '+61', JP: '+81',
-                  MK: '+389'
-                })[(((navigator.language || '').split('-')[1]) || '').toUpperCase()] || '+39'} */
-                    // defaultValue={checkout.contactDetails.phoneCountryCode || '+39'}
-                    value={checkout.contactDetails.phoneCountryCode || "+39"}
+                  <Icon name="lock" size={15} color="#fff" /> Login
+                </button>
+              </>
+            )}
+            {auth.user !== null &&
+              // checkout.booking?.status === EBookingStatus.RESERVED 
+              booking.status === EBookingStatus.RESERVED
+              &&
+              existingPaymentMethod !== null && (
+                <>
 
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                      // dispatch(setContactDetails({ countryCode: e.target.value }));
-                      dispatch(
-                        setContactDetails({ phoneCountryCode: e.target.value }),
-                      );
-                      setErrs((prev) => ({ ...prev, phoneBase: undefined }));
-                    }}
+                  <ConfirmationButtons
+                    timerIsExpired={timerIsExpired}
+                    validateContact={() => true}
+                    total={total}
+                    isToday={booking.earliestActivityStartToday || false}
+                    cardHolderName=""
+                    expressCheckoutButton={true}
+                    booking_parent_id={booking.id || ""}
+                    booking={booking}
+                    existingPaymentMethod={existingPaymentMethod}
+                  />
+
+                </>
+              )}
+
+            {booking?.status === EBookingStatus.RESERVED && (
+              <div
+                aria-hidden="true"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  margin: "-2px 0",
+                }}
+              >
+                <span
+                  style={{
+                    flex: 1,
+                    height: 1,
+                    background: "var(--color-border)",
+                  }}
+                />
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: "var(--color-text-subtle)",
+                  }}
+                >
+                  or continue with email
+                </span>
+                <span
+                  style={{
+                    flex: 1,
+                    height: 1,
+                    background: "var(--color-border)",
+                  }}
+                />
+              </div>
+            )}
+
+            {booking?.status === EBookingStatus.RESERVED && (
+              <>
+                <h3
+                  style={{
+                    fontSize: 18,
+                    fontWeight: 800,
+                    color: "var(--wit-navy-800)",
+                    margin: 0,
+                  }}
+                >
+                  {
+                    // window.WIT_T("Contact details")
+                    "Contact details"
+                  }
+                </h3>
+                <p
+                  style={{
+                    fontSize: 13.5,
+                    color: "var(--color-text-muted)",
+                    margin: "-8px 0 0",
+                  }}
+                >
+                  Tickets go to your email; your phone is only for urgent day-of
+                  updates.
+                </p>
+
+                <Input
+                  label="First name"
+                  placeholder="Enter your first name"
+                  // value={contact.first}
+                  value={checkout.contactDetails.firstName}
+                  // onChange={setC('first')}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                    // console.log("e.target.value::::", e.target.value);
+                    dispatch(setContactDetails({ firstName: e.target.value }));
+                    setErrs((prev) => ({ ...prev, first: undefined }));
+                  }}
+                  // error={errs.first}
+                  error={errs.first}
+                />
+                <Input
+                  label="Last name"
+                  placeholder="Enter your last name"
+                  // value={contact.last}
+                  value={checkout.contactDetails.lastName}
+                  // onChange={setC('last')}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                    dispatch(setContactDetails({ lastName: e.target.value }));
+                    setErrs((prev) => ({ ...prev, last: undefined }));
+                  }}
+                  // error={errs.last}
+                  error={errs.last}
+                />
+                <Input
+                  label="Email address"
+                  icon="mail"
+                  placeholder="Enter your email"
+                  type="email"
+                  inputMode="email"
+                  // value={contact.email}
+                  value={checkout.contactDetails.email}
+                  // onChange={setC('email')}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                    dispatch(setContactDetails({ email: e.target.value }));
+                    setErrs((prev) => ({ ...prev, email: undefined }));
+                  }}
+                  // error={errs.email}
+                  error={errs.email}
+                />
+                <div>
+                  <div
                     style={{
-                      flex: "none",
-                      width: 104,
-                      height: 48,
-                      borderRadius: "var(--radius-md)",
-                      border: "1px solid var(--color-border-strong)",
-                      background: "var(--color-surface)",
-                      fontSize: 14,
-                      fontWeight: 600,
+                      fontSize: 13,
+                      fontWeight: 700,
                       color: "var(--wit-navy-800)",
-                      padding: "0 8px",
+                      marginBottom: 6,
                     }}
                   >
-                    {[
-                      ["+39", "IT"],
-                      ["+1", "US"],
-                      ["+44", "UK"],
-                      ["+49", "DE"],
-                      ["+33", "FR"],
-                      ["+34", "ES"],
-                      ["+61", "AU"],
-                      ["+81", "JP"],
-                      ["+389", "MK"],
-                    ].map(([code, cc]) => (
-                      <option key={cc} value={code}>
-                        {cc} {code}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    required
-                    aria-required="true"
-                    aria-invalid={!!errs.phoneBase}
-                    // aria-invalid="false"
-                    placeholder="Phone number"
-                    // value={contact.phone}
-                    value={checkout.contactDetails.phoneBase || ""}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                      // setC('phone')
-                      dispatch(
-                        setContactDetails({ phoneBase: e.target.value }),
-                      );
-                      setErrs((prev) => ({ ...prev, phoneBase: undefined }));
-                    }}
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      height: 48,
-                      borderRadius: "var(--radius-md)",
-                      border: `1.5px solid ${
-                        errs.phoneBase
+                    Phone number{" "}
+                    <span
+                      style={{
+                        fontWeight: 500,
+                        color: "var(--color-text-subtle)",
+                      }}
+                    >
+                      — required
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <select
+                      aria-label="Country code"
+                      /*defaultValue={({
+                    US: '+1', CA: '+1', GB: '+44', IT: '+39', DE: '+49', FR: '+33', ES: '+34', AU: '+61', JP: '+81',
+                    MK: '+389'
+                  })[(((navigator.language || '').split('-')[1]) || '').toUpperCase()] || '+39'} */
+                      // defaultValue={checkout.contactDetails.phoneCountryCode || '+39'}
+                      value={checkout.contactDetails.phoneCountryCode || "+39"}
+
+                      onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+                        // dispatch(setContactDetails({ countryCode: e.target.value }));
+                        dispatch(
+                          setContactDetails({ phoneCountryCode: e.target.value }),
+                        );
+                        setErrs((prev) => ({ ...prev, phoneBase: undefined }));
+                      }}
+                      style={{
+                        flex: "none",
+                        width: 104,
+                        height: 48,
+                        borderRadius: "var(--radius-md)",
+                        border: "1px solid var(--color-border-strong)",
+                        background: "var(--color-surface)",
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: "var(--wit-navy-800)",
+                        padding: "0 8px",
+                      }}
+                    >
+                      {[
+                        ["+39", "IT"],
+                        ["+1", "US"],
+                        ["+44", "UK"],
+                        ["+49", "DE"],
+                        ["+33", "FR"],
+                        ["+34", "ES"],
+                        ["+61", "AU"],
+                        ["+81", "JP"],
+                        ["+389", "MK"],
+                      ].map(([code, cc]) => (
+                        <option key={cc} value={code}>
+                          {cc} {code}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      required
+                      aria-required="true"
+                      aria-invalid={!!errs.phoneBase}
+                      // aria-invalid="false"
+                      placeholder="Phone number"
+                      // value={contact.phone}
+                      value={checkout.contactDetails.phoneBase || ""}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                        // setC('phone')
+                        dispatch(
+                          setContactDetails({ phoneBase: e.target.value }),
+                        );
+                        setErrs((prev) => ({ ...prev, phoneBase: undefined }));
+                      }}
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        height: 48,
+                        borderRadius: "var(--radius-md)",
+                        border: `1.5px solid ${errs.phoneBase
                           ? // true
-                            "var(--wit-danger)"
+                          "var(--wit-danger)"
                           : "var(--color-border-strong)"
-                      }`,
-                      background: "var(--color-surface)",
-                      fontSize: 14.5,
-                      padding: "0 14px",
-                      color: "var(--wit-navy-800)",
-                      boxSizing: "border-box",
-                    }}
-                  />
-                </div>
-                {errs.phoneBase && (
-                  // true
+                          }`,
+                        background: "var(--color-surface)",
+                        fontSize: 14.5,
+                        padding: "0 14px",
+                        color: "var(--wit-navy-800)",
+                        boxSizing: "border-box",
+                      }}
+                    />
+                  </div>
+                  {errs.phoneBase && (
+                    // true
+                    <div
+                      role="alert"
+                      style={{
+                        display: "flex",
+                        gap: 6,
+                        alignItems: "flex-start",
+                        marginTop: 7,
+                      }}
+                    >
+                      <Icon
+                        name="x"
+                        size={13}
+                        color="var(--wit-danger)"
+                        style={{ flex: "none", marginTop: 1 }}
+                      />
+                      <span
+                        style={{
+                          fontSize: 12.5,
+                          fontWeight: 600,
+                          color: "var(--wit-danger)",
+                        }}
+                      >
+                        {
+                          errs.phoneBase
+                          // `error phone`
+                        }
+                      </span>
+                    </div>
+                  )}
                   <div
-                    role="alert"
                     style={{
                       display: "flex",
                       gap: 6,
@@ -1171,127 +1204,445 @@ function Checkout({
                     }}
                   >
                     <Icon
-                      name="x"
+                      name="shield-check"
                       size={13}
-                      color="var(--wit-danger)"
+                      color="var(--wit-success)"
                       style={{ flex: "none", marginTop: 1 }}
                     />
                     <span
                       style={{
-                        fontSize: 12.5,
-                        fontWeight: 600,
-                        color: "var(--wit-danger)",
+                        fontSize: 12,
+                        lineHeight: 1.45,
+                        color: "var(--color-text-subtle)",
                       }}
                     >
-                      {
-                        errs.phoneBase
-                        // `error phone`
-                      }
+                      Needed so your guide can reach you about meeting-point
+                      changes or emergencies on the day — never for marketing,
+                      shared only where needed to run your booking.
                     </span>
                   </div>
+                </div>
+                <label
+                  style={{
+                    display: "flex",
+                    gap: 10,
+                    alignItems: "flex-start",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    style={{
+                      width: 18,
+                      height: 18,
+                      marginTop: 1,
+                      accentColor: "var(--wit-navy-600)",
+                      flex: "none",
+                    }}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                      console.log(e.target.checked);
+                      dispatch(
+                        setContactDetails({
+                          subscribeToNewsletter: e.target.checked,
+                        }),
+                      );
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontSize: 12.5,
+                      lineHeight: 1.45,
+                      color: "var(--color-text-muted)",
+                    }}
+                  >
+                    Email me occasional news about new walks and cities. Optional
+                    — unsubscribe anytime.
+                  </span>
+                </label>
+                {ADDON_LIST.length > 0 && (
+                  <AddOns
+                    addons={addons}
+                    toggle={() => { }}
+                    list={ADDON_LIST}
+                    paying={0}
+                  />
                 )}
+              </>
+            )}
+          </Fragment>
+        )}
+
+        {checkout.step === ECheckoutStep.PAYMENT && (
+          <Fragment>
+            {race && !movedTo && (
+              <div
+                role="alert"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                  padding: "12px 14px",
+                  background: "var(--wit-warning-bg)",
+                  border: "1px solid var(--wit-yellow-200)",
+                  borderRadius: "var(--radius-md)",
+                }}
+              >
+                <div
+                  style={{ display: "flex", gap: 9, alignItems: "flex-start" }}
+                >
+                  <Icon
+                    name="clock"
+                    size={16}
+                    color="var(--wit-warning)"
+                    style={{ flex: "none", marginTop: 1 }}
+                  />
+                  <div>
+                    <div
+                      style={{
+                        fontSize: 13.5,
+                        fontWeight: 800,
+                        color: "var(--wit-navy-800)",
+                      }}
+                    >
+                      This time filled up while you were booking
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 12.5,
+                        color: "var(--color-text-muted)",
+                        marginTop: 2,
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      The last spots went a moment ago — nothing has been charged.
+                      The two nearest times with space:
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {[].map((s: any) => (
+                    <button
+                      key={s.time}
+                      onClick={() => {
+                        // setMovedTo(s.time); window.WIT_TRACK && window.WIT_TRACK('race_moved', { to: s.time });
+                      }}
+                      style={{
+                        flex: 1,
+                        padding: "9px 8px",
+                        borderRadius: "var(--radius-md)",
+                        border: "1.5px solid var(--wit-navy-600)",
+                        background: "var(--color-surface)",
+                        color: "var(--wit-navy-800)",
+                        fontSize: 14,
+                        fontWeight: 800,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {s.time}
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: "var(--color-text-subtle)",
+                          marginTop: 1,
+                        }}
+                      >
+                        {s.left} spots left
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {race && movedTo && (
+              <div
+                style={{
+                  display: "flex",
+                  gap: 9,
+                  alignItems: "center",
+                  padding: "11px 13px",
+                  background: "var(--wit-success-bg)",
+                  borderRadius: "var(--radius-md)",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "var(--wit-navy-800)",
+                }}
+              >
+                <Icon
+                  name="check-circle"
+                  size={16}
+                  color="var(--wit-success)"
+                  style={{ flex: "none" }}
+                />
+                Moved to {movedTo} — same price, your spots are held.
+              </div>
+            )}
+            <h3
+              style={{
+                fontSize: 18,
+                fontWeight: 800,
+                color: "var(--wit-navy-800)",
+                margin: 0,
+              }}
+            >{
+                // window.WIT_T("Choose when to pay")
+                `Choose when to pay`
+              }</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <PayMethod
+                icon="lock"
+                label={
+                  // window.WIT_T("Pay now")
+                  `Pay now`
+                }
+                sub={
+                  // total.toFixed(2)
+                  pricingDetails.symbolAndPrice
+                }
+                selected={
+                  // payWhen === 'now' || !canLater
+                  checkout.whenToPay === "payment-type-pay-now"
+                }
+                onClick={() => {
+                  // choosePayWhen('now')
+                  dispatch(setWhenToPay("payment-type-pay-now"));
+                }}
+              />
+
+              {!canLater ? (
                 <div
                   style={{
                     display: "flex",
-                    gap: 6,
-                    alignItems: "flex-start",
-                    marginTop: 7,
+                    gap: 8,
+                    alignItems: "center",
+                    padding: "10px 12px",
+                    background: "var(--wit-gray-50)",
+                    border: "1px solid var(--color-border)",
+                    borderRadius: "var(--radius-md)",
                   }}
                 >
                   <Icon
-                    name="shield-check"
-                    size={13}
-                    color="var(--wit-success)"
+                    name="clock"
+                    size={15}
+                    color="var(--wit-navy-600)"
+                    style={{ flex: "none" }}
+                  />
+                  <span
+                    style={{
+                      fontSize: 12.5,
+                      color: "var(--color-text-muted)",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {booking?.earliestActivityStartToday
+                      ? "A walk in this order starts today — pay now to confirm your spots instantly."
+                      : `Your ${multi ? "first walk" : "walk"} is less than 4 days away, so payment confirms your spots — pay-later isn\u2019t available this close to departure.`}
+                  </span>
+                </div>
+              ) : (
+                <PayMethod
+                  icon="calendar"
+                  label={
+                    // window.WIT_T("Reserve now & pay later")
+                    `Reserve now & pay later`
+                  }
+                  // sub={`${D.CUR.fmt2(0)} today`}
+                  sub={`${pricingDetails.symbol}0 today`}
+                  // selected={payWhen === 'later'}
+                  selected={checkout.whenToPay === "payment-later-reserve-now"}
+                  onClick={() => {
+                    // choosePayWhen('later')
+                    dispatch(setWhenToPay("payment-later-reserve-now"));
+                  }}
+                >
+                  <p
+                    style={{
+                      fontSize: 13,
+                      lineHeight: 1.5,
+                      color: "var(--color-text-muted)",
+                      margin: 0,
+                    }}
+                  >
+                    {
+                      // D.CUR.fmt2(0)
+                      // `$2500.00`
+                      `${pricingDetails.symbol}0.00`
+                    }{" "}
+                    today, no extra fees. We'll charge {pricingDetails.symbolAndPrice} to your
+                    card{" "}
+                    <strong style={{ color: "var(--wit-navy-800)" }}>
+                      {chargeDateLabel}
+                    </strong>{" "}
+                    - 3 days before your {multi ? "first walk" : "walk"}. Cancel
+                    anytime before then at no cost - nothing has been charged.
+                  </p>
+                </PayMethod>
+              )}
+            </div>
+            <h3
+              style={{
+                fontSize: 16,
+                fontWeight: 800,
+                color: "var(--wit-navy-800)",
+                margin: "4px 0 0",
+              }}
+            >
+              {
+                // window.WIT_T("Pay with")
+                "Pay with"
+              }
+            </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <PayMethod
+                icon="user"
+                label="Apple / Google Pay"
+                // selected={pay === 'apple'}
+                selected={checkout.payWith === "apple-google-pay"}
+                onClick={() => {
+                  // choosePay('apple')
+                  dispatch(setPayWith("apple-google-pay"));
+                }}
+              />
+              <PayMethod
+                icon="ticket"
+                label="Debit / Credit Card"
+
+                // selected={pay === 'card'}
+                selected={checkout.payWith === "debit-credit-card"}
+
+                onClick={() => {
+                  // choosePay('card')
+                  dispatch(setPayWith("debit-credit-card"));
+                }}
+              >
+                <Input
+                  label="Cardholder name"
+                  placeholder="Enter cardholder name"
+                  // value={card.name}
+                  // onChange={setCd('name')}
+                  // error={cardErrs.name}
+                  value={cardHolderName}
+                  onChange={(e: any) => {
+                    setCardHolderName(e.target.value);
+                    setCardHolderError("");
+                  }}
+                  error={cardHolderError}
+                />
+                <Input
+                  label="Card number"
+                  placeholder="1234 1234 1234 1234"
+                  inputMode="numeric"
+                  // value={card.num}
+                  //onChange={setCd('num')}
+                  // error={cardErrs.num}
+                  // error="Card number error"
+                  stripeElement={
+                    <CardNumberElement options={stripeElementOptions} />
+                  }
+                />
+                <div style={{ display: "flex", gap: 12 }}>
+                  <Input
+                    label="Expiry"
+                    placeholder="MM / YY"
+                    inputMode="numeric"
+                    // value={card.exp}
+                    // onChange={setCd('exp')}
+                    // error={cardErrs.exp}
+                    // error={"card errs error"}
+                    containerStyle={{ flex: "1 1 0", minWidth: 0 }}
+                    stripeElement={
+                      <CardExpiryElement options={stripeElementOptions} />
+                    }
+                  />
+
+                  <Input
+                    label="CVC"
+                    placeholder="CVC"
+                    inputMode="numeric"
+                    // value={card.cvc}
+                    // onChange={setCd('cvc')}
+                    // error={cardErrs.cvc}
+                    // error="cvc error"
+                    containerStyle={{ flex: "1 1 0", minWidth: 0 }}
+                    stripeElement={
+                      <CardCvcElement options={stripeElementOptions} />
+                    }
+                  />
+                </div>
+              </PayMethod>
+              <PayMethod
+                icon="globe"
+                label="PayPal"
+                selected={
+                  // pay === 'paypal'
+                  checkout.payWith === "paypal"
+                }
+                onClick={() => {
+                  // choosePay('paypal')
+                  dispatch(setPayWith("paypal"));
+                }}
+              />
+            </div>
+            {
+              // !D.CUR.eur()
+              true && (
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    alignItems: "flex-start",
+                    padding: "9px 12px",
+                    background: "var(--wit-gray-50)",
+                    border: "1px solid var(--color-border)",
+                    borderRadius: "var(--radius-md)",
+                  }}
+                >
+                  <Icon
+                    name="globe"
+                    size={14}
+                    color="var(--wit-navy-600)"
                     style={{ flex: "none", marginTop: 1 }}
                   />
                   <span
                     style={{
                       fontSize: 12,
-                      lineHeight: 1.45,
-                      color: "var(--color-text-subtle)",
+                      lineHeight: 1.5,
+                      fontWeight: 600,
+                      color: "var(--color-text-muted)",
                     }}
                   >
-                    Needed so your guide can reach you about meeting-point
-                    changes or emergencies on the day — never for marketing,
-                    shared only where needed to run your booking.
+                    Prices are shown in{" "}
+                    {
+                      // D.CUR.cur().id.split(' ')[0]
+                      "[cur split]"
+                    }{" "}
+                    at an indicative rate — your card is charged in euro and your
+                    bank sets the final conversion.
                   </span>
                 </div>
-              </div>
-              <label
+              )
+            }
+            {payErr && (
+              <div
+                role="alert"
                 style={{
                   display: "flex",
                   gap: 10,
                   alignItems: "flex-start",
-                  cursor: "pointer",
+                  padding: "13px 14px",
+                  background: "var(--wit-danger-bg)",
+                  border: "1px solid rgba(224,32,46,.25)",
+                  borderRadius: "var(--radius-md)",
                 }}
               >
-                <input
-                  type="checkbox"
-                  style={{
-                    width: 18,
-                    height: 18,
-                    marginTop: 1,
-                    accentColor: "var(--wit-navy-600)",
-                    flex: "none",
-                  }}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                    console.log(e.target.checked);
-                    dispatch(
-                      setContactDetails({
-                        subscribeToNewsletter: e.target.checked,
-                      }),
-                    );
-                  }}
-                />
-                <span
-                  style={{
-                    fontSize: 12.5,
-                    lineHeight: 1.45,
-                    color: "var(--color-text-muted)",
-                  }}
-                >
-                  Email me occasional news about new walks and cities. Optional
-                  — unsubscribe anytime.
-                </span>
-              </label>
-              {ADDON_LIST.length > 0 && (
-                <AddOns
-                  addons={addons}
-                  toggle={()=>{}}
-                  list={ADDON_LIST}
-                  paying={0}
-                />
-              )}
-            </>
-          )}
-        </Fragment>
-      )}
-
-      {checkout.step === ECheckoutStep.PAYMENT && (
-        <Fragment>
-          {race && !movedTo && (
-            <div
-              role="alert"
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                padding: "12px 14px",
-                background: "var(--wit-warning-bg)",
-                border: "1px solid var(--wit-yellow-200)",
-                borderRadius: "var(--radius-md)",
-              }}
-            >
-              <div
-                style={{ display: "flex", gap: 9, alignItems: "flex-start" }}
-              >
                 <Icon
-                  name="clock"
+                  name="x"
                   size={16}
-                  color="var(--wit-warning)"
-                  style={{ flex: "none", marginTop: 1 }}
+                  color="var(--wit-danger)"
+                  style={{ flex: "none", marginTop: 2 }}
                 />
-                <div>
+                <div style={{ flex: 1 }}>
                   <div
                     style={{
                       fontSize: 13.5,
@@ -1299,446 +1650,100 @@ function Checkout({
                       color: "var(--wit-navy-800)",
                     }}
                   >
-                    This time filled up while you were booking
+                    Your bank declined this payment
                   </div>
                   <div
                     style={{
                       fontSize: 12.5,
                       color: "var(--color-text-muted)",
                       marginTop: 2,
-                      lineHeight: 1.45,
+                      lineHeight: 1.5,
                     }}
                   >
-                    The last spots went a moment ago — nothing has been charged.
-                    The two nearest times with space:
+                    Nothing was charged. Check the card details, or try another
+                    payment method — your spots are still held.
+                  </div>
+                  <div style={{ marginTop: 10 }}>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        // setPayErr(false); completeBooking(pay, { retried: true });
+                        console.log("Try again clicked");
+                      }}
+                    >
+                      Try again
+                    </Button>
                   </div>
                 </div>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                {[].map((s: any) => (
-                  <button
-                    key={s.time}
-                    onClick={() => {
-                      // setMovedTo(s.time); window.WIT_TRACK && window.WIT_TRACK('race_moved', { to: s.time });
-                    }}
-                    style={{
-                      flex: 1,
-                      padding: "9px 8px",
-                      borderRadius: "var(--radius-md)",
-                      border: "1.5px solid var(--wit-navy-600)",
-                      background: "var(--color-surface)",
-                      color: "var(--wit-navy-800)",
-                      fontSize: 14,
-                      fontWeight: 800,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {s.time}
-                    <span
-                      style={{
-                        display: "block",
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: "var(--color-text-subtle)",
-                        marginTop: 1,
-                      }}
-                    >
-                      {s.left} spots left
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {race && movedTo && (
-            <div
-              style={{
-                display: "flex",
-                gap: 9,
-                alignItems: "center",
-                padding: "11px 13px",
-                background: "var(--wit-success-bg)",
-                borderRadius: "var(--radius-md)",
-                fontSize: 13,
-                fontWeight: 700,
-                color: "var(--wit-navy-800)",
-              }}
-            >
-              <Icon
-                name="check-circle"
-                size={16}
-                color="var(--wit-success)"
-                style={{ flex: "none" }}
-              />
-              Moved to {movedTo} — same price, your spots are held.
-            </div>
-          )}
-          <h3
-            style={{
-              fontSize: 18,
-              fontWeight: 800,
-              color: "var(--wit-navy-800)",
-              margin: 0,
-            }}
-          >{
-            // window.WIT_T("Choose when to pay")
-            `Choose when to pay`
-          }</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <PayMethod
-              icon="lock"
-              label={
-                // window.WIT_T("Pay now")
-                `Pay now`
-              }
-              sub={
-                // total.toFixed(2)
-                pricingDetails.symbolAndPrice
-              }
-              selected={
-                // payWhen === 'now' || !canLater
-                checkout.whenToPay === "payment-type-pay-now"
-              }
-              onClick={() => {
-                // choosePayWhen('now')
-                dispatch(setWhenToPay("payment-type-pay-now"));
-              }}
-            />
-
-            {!canLater ? (
-              <div
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                  padding: "10px 12px",
-                  background: "var(--wit-gray-50)",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "var(--radius-md)",
-                }}
-              >
-                <Icon
-                  name="clock"
-                  size={15}
-                  color="var(--wit-navy-600)"
-                  style={{ flex: "none" }}
-                />
-                <span
-                  style={{
-                    fontSize: 12.5,
-                    color: "var(--color-text-muted)",
-                    fontWeight: 600,
-                  }}
-                >
-                  {booking?.earliestActivityStartToday
-                    ? "A walk in this order starts today — pay now to confirm your spots instantly."
-                    : `Your ${multi ? "first walk" : "walk"} is less than 4 days away, so payment confirms your spots — pay-later isn\u2019t available this close to departure.`}
-                </span>
-              </div>
-            ) : (
-              <PayMethod
-                icon="calendar"
-                label={
-                  // window.WIT_T("Reserve now & pay later")
-                  `Reserve now & pay later`
-                }
-                // sub={`${D.CUR.fmt2(0)} today`}
-                sub={`${pricingDetails.symbol}0 today`}
-                // selected={payWhen === 'later'}
-                selected={checkout.whenToPay === "payment-later-reserve-now"}
-                onClick={() => {
-                  // choosePayWhen('later')
-                  dispatch(setWhenToPay("payment-later-reserve-now"));
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: 13,
-                    lineHeight: 1.5,
-                    color: "var(--color-text-muted)",
-                    margin: 0,
-                  }}
-                >
-                  {
-                    // D.CUR.fmt2(0)
-                    // `$2500.00`
-                    `€0.00`
-                  }{" "}
-                  today, no extra fees. We'll charge €{total.toFixed(2)} to your
-                  card{" "}
-                  <strong style={{ color: "var(--wit-navy-800)" }}>
-                    {chargeLabel}
-                  </strong>{" "}
-                  - 3 days before your {multi ? "first walk" : "walk"}. Cancel
-                  anytime before then at no cost - nothing has been charged.
-                </p>
-              </PayMethod>
             )}
-          </div>
-          <h3
-            style={{
-              fontSize: 16,
-              fontWeight: 800,
-              color: "var(--wit-navy-800)",
-              margin: "4px 0 0",
-            }}
-          >
-            {
-              // window.WIT_T("Pay with")
-              "Pay with"
-            }
-          </h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <PayMethod
-              icon="user"
-              label="Apple / Google Pay"
-              // selected={pay === 'apple'}
-              selected={checkout.payWith === "apple-google-pay"}
-              onClick={() => {
-                // choosePay('apple')
-                dispatch(setPayWith("apple-google-pay"));
-              }}
-            />
-            <PayMethod
-              icon="ticket"
-              label="Debit / Credit Card"
+          </Fragment>
+        )}
 
-              // selected={pay === 'card'}
-              selected={checkout.payWith === "debit-credit-card"}
-
-              onClick={() => {
-                // choosePay('card')
-                dispatch(setPayWith("debit-credit-card"));
-              }}
-            >
-              <Input
-                label="Cardholder name"
-                placeholder="Enter cardholder name"
-                // value={card.name}
-                // onChange={setCd('name')}
-                // error={cardErrs.name}
-                value={cardHolderName}
-                onChange={(e: any) => {
-                  setCardHolderName(e.target.value);
-                  setCardHolderError("");
-                }}
-                error={cardHolderError}
-              />
-              <Input
-                label="Card number"
-                placeholder="1234 1234 1234 1234"
-                inputMode="numeric"
-                // value={card.num}
-                //onChange={setCd('num')}
-                // error={cardErrs.num}
-                // error="Card number error"
-                stripeElement={
-                  <CardNumberElement options={stripeElementOptions} />
-                }
-              />
-              <div style={{ display: "flex", gap: 12 }}>
-                <Input
-                  label="Expiry"
-                  placeholder="MM / YY"
-                  inputMode="numeric"
-                  // value={card.exp}
-                  // onChange={setCd('exp')}
-                  // error={cardErrs.exp}
-                  // error={"card errs error"}
-                  containerStyle={{ flex: "1 1 0", minWidth: 0 }}
-                  stripeElement={
-                    <CardExpiryElement options={stripeElementOptions} />
-                  }
-                />
-
-                <Input
-                  label="CVC"
-                  placeholder="CVC"
-                  inputMode="numeric"
-                  // value={card.cvc}
-                  // onChange={setCd('cvc')}
-                  // error={cardErrs.cvc}
-                  // error="cvc error"
-                  containerStyle={{ flex: "1 1 0", minWidth: 0 }}
-                  stripeElement={
-                    <CardCvcElement options={stripeElementOptions} />
-                  }
-                />
-              </div>
-            </PayMethod>
-            <PayMethod
-              icon="globe"
-              label="PayPal"
-              selected={
-                // pay === 'paypal'
-                checkout.payWith === "paypal"
-              }
-              onClick={() => {
-                // choosePay('paypal')
-                dispatch(setPayWith("paypal"));
-              }}
-            />
-          </div>
-          {
-            // !D.CUR.eur()
-            true && (
-              <div
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "flex-start",
-                  padding: "9px 12px",
-                  background: "var(--wit-gray-50)",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "var(--radius-md)",
-                }}
-              >
-                <Icon
-                  name="globe"
-                  size={14}
-                  color="var(--wit-navy-600)"
-                  style={{ flex: "none", marginTop: 1 }}
-                />
-                <span
-                  style={{
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                    fontWeight: 600,
-                    color: "var(--color-text-muted)",
-                  }}
-                >
-                  Prices are shown in{" "}
-                  {
-                    // D.CUR.cur().id.split(' ')[0]
-                    "[cur split]"
-                  }{" "}
-                  at an indicative rate — your card is charged in euro and your
-                  bank sets the final conversion.
-                </span>
-              </div>
-            )
-          }
-          {payErr && (
-            <div
-              role="alert"
-              style={{
-                display: "flex",
-                gap: 10,
-                alignItems: "flex-start",
-                padding: "13px 14px",
-                background: "var(--wit-danger-bg)",
-                border: "1px solid rgba(224,32,46,.25)",
-                borderRadius: "var(--radius-md)",
-              }}
-            >
-              <Icon
-                name="x"
-                size={16}
-                color="var(--wit-danger)"
-                style={{ flex: "none", marginTop: 2 }}
-              />
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    fontSize: 13.5,
-                    fontWeight: 800,
-                    color: "var(--wit-navy-800)",
-                  }}
-                >
-                  Your bank declined this payment
-                </div>
-                <div
-                  style={{
-                    fontSize: 12.5,
-                    color: "var(--color-text-muted)",
-                    marginTop: 2,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  Nothing was charged. Check the card details, or try another
-                  payment method — your spots are still held.
-                </div>
-                <div style={{ marginTop: 10 }}>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      // setPayErr(false); completeBooking(pay, { retried: true });
-                      console.log("Try again clicked");
-                    }}
-                  >
-                    Try again
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-        </Fragment>
-      )}
-
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 10,
-          marginTop: 4,
-        }}
-      >
-        {[
-          [
-            "check-circle",
-            booking?.earliestActivityStartToday
-              ? "Instant confirmation"
-              : "Free cancellation",
-            booking?.earliestActivityStartToday
-              ? "Your tickets arrive by email right away"
-              : cancelBy
-                ? "Full refund if you cancel before " + cancelBy
-                : "Full refund up to " + cancelHrs + " hours before your walk",
-          ],
-        ]
-          .concat(
-            t.guided === false
-              ? []
-              : [
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            marginTop: 4,
+          }}
+        >
+          {[
+            [
+              "check-circle",
+              booking?.earliestActivityStartToday
+                ? "Instant confirmation"
+                : "Free cancellation",
+              booking?.earliestActivityStartToday
+                ? "Your tickets arrive by email right away"
+                : cancelBy
+                  ? "Full refund if you cancel before " + cancelBy
+                  : "Full refund up to " + cancelHrs + " hours before your walk",
+            ],
+          ]
+            .concat(
+              t.guided === false
+                ? []
+                : [
                   [
                     "shield-check",
                     "Licensed local guides",
                     "Real experts — art, history and the practical details",
                   ],
                 ],
-          )
-          .map(([ic, t1, t2]) => (
-            <div
-              key={t1}
-              style={{ display: "flex", gap: 10, alignItems: "flex-start" }}
-            >
-              <Icon
-                name={ic}
-                size={18}
-                color="var(--wit-success)"
-                style={{ marginTop: 1, flex: "none" }}
-              />
-              <div>
-                <div
-                  style={{
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    color: "var(--wit-navy-800)",
-                  }}
-                >
-                  {t1}
-                </div>
-                <div
-                  style={{ fontSize: 12.5, color: "var(--color-text-subtle)" }}
-                >
-                  {t2}
+            )
+            .map(([ic, t1, t2]) => (
+              <div
+                key={t1}
+                style={{ display: "flex", gap: 10, alignItems: "flex-start" }}
+              >
+                <Icon
+                  name={ic}
+                  size={18}
+                  color="var(--wit-success)"
+                  style={{ marginTop: 1, flex: "none" }}
+                />
+                <div>
+                  <div
+                    style={{
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      color: "var(--wit-navy-800)",
+                    }}
+                  >
+                    {t1}
+                  </div>
+                  <div
+                    style={{ fontSize: 12.5, color: "var(--color-text-subtle)" }}
+                  >
+                    {t2}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-      </div>
-    </CheckoutShell>
+            ))}
+        </div>
+      </CheckoutShell>
     </>
   );
 }
@@ -1774,13 +1779,13 @@ export default function CheckoutWrap({
   const dispatch = useAppDispatch();
 
   const contactDetails = {
-        firstName: customer.first_name,
-        lastName: customer.second_name,
-        email: customer.email_address,
-        phoneBase: customer.phone_number,
-        phoneCountryCode: customer.phone_country_code,
-        subscribeToNewsletter: customer.subscribeToNewsletter,
-      };
+    firstName: customer.first_name,
+    lastName: customer.second_name,
+    email: customer.email_address,
+    phoneBase: customer.phone_number,
+    phoneCountryCode: customer.phone_country_code,
+    subscribeToNewsletter: customer.subscribeToNewsletter,
+  };
 
   useEffect(() => {
     console.log("checkoutDetails", checkoutDetails);
@@ -1818,7 +1823,7 @@ export default function CheckoutWrap({
   if (!checkoutDetails) {
     return null;
   }
-  
+
   return (
     <>
       <Elements stripe={stripePromise} options={stripeOptions}>
@@ -1826,15 +1831,15 @@ export default function CheckoutWrap({
           tour={{}}
           booking={booking}
           items={details.items}
-          onBack={() => {}}
-          onHome={() => {}}
-          onAccount={() => {}}
-          onHelp={() => {}}
-          onTour={() => {}}
+          onBack={() => { }}
+          onHome={() => { }}
+          onAccount={() => { }}
+          onHelp={() => { }}
+          onTour={() => { }}
           millisecondsCreated={creationMilliseconds}
           cartFrontend={details}
           existingPaymentMethod={existingPaymentMethod}
-          // customer={customer}
+        // customer={customer}
         />
       </Elements>
     </>

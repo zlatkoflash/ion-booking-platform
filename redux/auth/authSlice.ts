@@ -1,5 +1,5 @@
 import { ISupabaseUser } from "@/utils/interface-auth";
-import { IDBUser } from "@/utils/interface-database";
+import { IDBUser, IPaymentMethodRecord } from "@/utils/interface-database";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { User } from "@supabase/supabase-js";
 
@@ -15,6 +15,13 @@ interface IAuthSlice {
     contentType: "login" | "signup" | "forgot-password" | "";
   },
 
+  modalEdit: {
+    show: boolean;
+    contentType: "profile" | "password" | "";
+    savingDetails: boolean;
+  };
+
+  payment_method: IPaymentMethodRecord | null;
   // modalAuth: 
 }
 
@@ -28,7 +35,14 @@ const initialState: IAuthSlice = {
     // show: false,
     show: false,
     contentType: "login",
-  }
+  },
+
+  modalEdit: {
+    show: false,
+    contentType: "",
+    savingDetails: false
+  },
+  payment_method: null
 };
 
 export const authSlice = createSlice({
@@ -62,9 +76,29 @@ export const authSlice = createSlice({
 
     setBrowserUserId: (state, action: PayloadAction<string>) => {
       state.browser_user_id = action.payload;
+    },
+
+
+    setShowModalEdit: (state, action: PayloadAction<{ show?: boolean, contentType?: "profile" | "password" | "", savingDetails?: boolean }>) => {
+      if (action.payload.show !== undefined) {
+        state.modalEdit.show = action.payload.show;
+      }
+      if (action.payload.contentType !== undefined) {
+        state.modalEdit.contentType = action.payload.contentType;
+      }
+      if (action.payload.savingDetails !== undefined) {
+        state.modalEdit.savingDetails = action.payload.savingDetails;
+      }
+    },
+    setPaymentMethod: (state, action: PayloadAction<IPaymentMethodRecord | null>) => {
+      state.payment_method = action.payload;
     }
+
+
+
+
   },
 });
 
-export const { setAuthState, setAuthError, setAuthLoading, setShowModalAuth, setBrowserUserId, setUserDB } = authSlice.actions;
+export const { setAuthState, setAuthError, setAuthLoading, setShowModalAuth, setBrowserUserId, setUserDB, setShowModalEdit, setPaymentMethod } = authSlice.actions;
 export default authSlice.reducer;

@@ -4,6 +4,7 @@ import { NeedHelpWrap } from "@/components-tailwind/booking/need-help";
 import { Icon, IconButton } from "@/components-tailwind/icons";
 import { setOpen, setReadyQuestionAnswered, setReadyQuestions } from "@/redux/chat-bot/chatBotSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { useRouter } from "@/translations-engine/routing";
 import { getApiData } from "@/utils/api";
 import { ITourThumbnail } from "@/utils/interface-frontend";
 import { WIT_DATA } from "@/utils/template-demo-data";
@@ -11,7 +12,7 @@ import { setupHorizontalScroll } from "@/utils/template-utils";
 import { useDraggableScroll } from "@/utils/useDraggableScroll";
 import { CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 
-function HelpScreen({ onBack, tabbed }:{
+function HelpScreen({ onBack, tabbed }: {
   onBack: () => void;
   tabbed: boolean;
 }) {
@@ -21,14 +22,14 @@ function HelpScreen({ onBack, tabbed }:{
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--color-bg)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 'calc(env(safe-area-inset-top) + 12px) 16px 12px', borderBottom: '1px solid var(--color-border)', background: 'var(--color-surface)' }}>
         {!tabbed && <IconButton icon="chevron-left" label="Back" size="sm" variant="surface" onClick={onBack} />}
-        <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--wit-navy-800)' }}>Help &amp; contact</span>
+        <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--wit-navy-800)' }}>Help & contact</span>
       </div>
       <div data-scroll="column" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'none', paddingBottom: 28 }}>
         {CupolinoAsk && <div style={{ padding: '16px 20px 0' }}>
-          <CupolinoAsk  />
+          <CupolinoAsk />
         </div>}
         {
-          /*<NeedHelp compact title="We're here for you" blurb="Booking, changes, the right walk for your group — talk to a real local, any way you like. Most messages answered in minutes." />*/ 
+          /*<NeedHelp compact title="We're here for you" blurb="Booking, changes, the right walk for your group — talk to a real local, any way you like. Most messages answered in minutes." />*/
         }
         <NeedHelpWrap />
       </div>
@@ -36,21 +37,26 @@ function HelpScreen({ onBack, tabbed }:{
   );
 }
 
-export function HelpScreenWrap(){
+export function HelpScreenWrap() {
+
+  const router = useRouter();
+
   return <>
-    <HelpScreen onBack={() => {}} tabbed={false} />
+    <HelpScreen onBack={() => {
+      router.back();
+    }} tabbed={false} />
   </>
 }
 
 
 /* Compact entry row — used on Tour Detail and Help. */
-export function CupolinoAsk({ tour, style }:{
+export function CupolinoAsk({ tour, style }: {
   tour?: any;
   style?: CSSProperties;
 }) {
 
-  const chatBotIsOpen = useAppSelector((state)=>state.chatBot.isOpen)
-  const dispatch= useAppDispatch()
+  const chatBotIsOpen = useAppSelector((state) => state.chatBot.isOpen)
+  const dispatch = useAppDispatch()
 
   return (
     <button onClick={() => {
@@ -72,9 +78,9 @@ export function CupolinoAsk({ tour, style }:{
 
 /* ---------- sheet ---------- */
 function CupolinoSheet(
-  {tour}
-  :
-  {tour?:ITourThumbnail | null}
+  { tour }
+    :
+    { tour?: ITourThumbnail | null }
 ) {
   const chatBot = useAppSelector((state) => state.chatBot);
   // const chatBotIsOpen = useAppSelector((state) => state.chatBot.isOpen);
@@ -105,7 +111,7 @@ function CupolinoSheet(
     return cleanup;
   }, []);*/
 
-  
+
   const daysDraggingRef = useDraggableScroll<HTMLDivElement>();
 
   useEffect(() => {
@@ -118,8 +124,8 @@ function CupolinoSheet(
           who: 'c',
           text: tour
             ? 'Ciao! I\u2019m Cupolino, your local concierge. You\u2019re looking at ' +
-              (tour.shortTitle || tour.title) +
-              ' - what can I clear up?'
+            (tour.shortTitle || tour.title) +
+            ' - what can I clear up?'
             : 'Ciao! I\u2019m Cupolino, your local concierge. My answers come straight from our walk data - what can I help with?',
         },
       ]);
@@ -149,7 +155,7 @@ function CupolinoSheet(
     }, 650);
   };*/
 
-  const askQuestion = async (q:string)=>{
+  const askQuestion = async (q: string) => {
     setMsgs((m: any[]) => m.concat([{ who: 'u', text: q }]));
     setTyping(true);
 
@@ -163,9 +169,9 @@ function CupolinoSheet(
 
     const response = await getApiData<{
       ok: boolean;
-      a:string;
+      a: string;
     }>(`/booking-public/chat-bot`, "POST", {
-      q:q, 
+      q: q,
       type: tour ? "for-tour" : "for-business",
       history: historyPayload,
       tour_db: tour ? tour.id_db : null
@@ -257,7 +263,7 @@ function CupolinoSheet(
   ];
   // const chips = qa.filter(([q]) => !(asked as any)[q]);
   const chips = questions.filter((q) => !q.asked);*/
-  useEffect(()=>{
+  useEffect(() => {
     dispatch(setReadyQuestions([
       { q: "What is included?", answered: false },
       { q: "Where do we meet?", answered: false },
@@ -432,52 +438,52 @@ function CupolinoSheet(
 
         <div style={{ flex: 'none', padding: '8px 16px 10px' }}>
           {
-          // chips.length > 0 && (
-          chatBot.readyQuestions.length > 0 && (
-            <div
-              ref={daysDraggingRef.ref}
-              {...daysDraggingRef.events}
-              className="chips-questions"
-              style={{
-                display: 'flex',
-                gap: 8,
-                overflowX: 'auto',
-                scrollbarWidth: 'none',
-                paddingBottom: 8,
-              }}
-            >
-              {
-              // chips.map(([q, fn]) => (
-              notAsnweredReadyQuestions.map((q, index) => (
-                <button
-                  key={q.q}
-                  data-chips="true"
-                  onClick={() => {
-                    // ask(q as string, fn as () => string);
-                    // ask("hello", () => "f hello");
-                    // q.asked = true;
-                    console.log("q:::");
-                    // setAsked(q.q);
-                    dispatch(setReadyQuestionAnswered(q.q));
-                    askQuestion(q.q);
-                  }}
-                  style={{
-                    flex: 'none',
-                    padding: '9px 14px',
-                    borderRadius: 'var(--radius-pill)',
-                    border: '1px solid var(--wit-navy-200)',
-                    background: 'var(--wit-navy-50)',
-                    color: 'var(--wit-navy-700)',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {q.q}
-                </button>
-              ))}
-            </div>
-          )}
+            // chips.length > 0 && (
+            chatBot.readyQuestions.length > 0 && (
+              <div
+                ref={daysDraggingRef.ref}
+                {...daysDraggingRef.events}
+                className="chips-questions"
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  overflowX: 'auto',
+                  scrollbarWidth: 'none',
+                  paddingBottom: 8,
+                }}
+              >
+                {
+                  // chips.map(([q, fn]) => (
+                  notAsnweredReadyQuestions.map((q, index) => (
+                    <button
+                      key={q.q}
+                      data-chips="true"
+                      onClick={() => {
+                        // ask(q as string, fn as () => string);
+                        // ask("hello", () => "f hello");
+                        // q.asked = true;
+                        console.log("q:::");
+                        // setAsked(q.q);
+                        dispatch(setReadyQuestionAnswered(q.q));
+                        askQuestion(q.q);
+                      }}
+                      style={{
+                        flex: 'none',
+                        padding: '9px 14px',
+                        borderRadius: 'var(--radius-pill)',
+                        border: '1px solid var(--wit-navy-200)',
+                        background: 'var(--wit-navy-50)',
+                        color: 'var(--wit-navy-700)',
+                        fontSize: 13,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {q.q}
+                    </button>
+                  ))}
+              </div>
+            )}
 
           <form
             onSubmit={(e) => {
@@ -598,7 +604,7 @@ function CupolinoSheet(
   );
 }
 
-export function CupolinoSheetWrap({tour}: {tour?: ITourThumbnail | null}) {
+export function CupolinoSheetWrap({ tour }: { tour?: ITourThumbnail | null }) {
   return <>
     <CupolinoSheet tour={tour || null} />
   </>
@@ -608,15 +614,15 @@ export function CupolinoSheetWrap({tour}: {tour?: ITourThumbnail | null}) {
 
 
 /* ---------- scripted brain ---------- */
-function stepsLine(t:any) {
-  const g = (t.goodToKnow || []).find((x:any) => /step|climb/i.test(x));
+function stepsLine(t: any) {
+  const g = (t.goodToKnow || []).find((x: any) => /step|climb/i.test(x));
   return g || null;
 }
-function answers(t:any) {
+function answers(t: any) {
   const D = WIT_DATA;
   const qa = [];
   if (t) {
-    qa.push(['What\u2019s included?', () => 'For ' + (t.shortTitle || t.title) + ':\n' + (t.included || []).map((x:string) => '\u2713 ' + x).join('\n')]);
+    qa.push(['What\u2019s included?', () => 'For ' + (t.shortTitle || t.title) + ':\n' + (t.included || []).map((x: string) => '\u2713 ' + x).join('\n')]);
     qa.push(['When do I get my tickets?', () => t.ticketing === 'day-before'
       ? 'This walk uses timed, named venue tickets — we issue them the day before your walk, together with your guide\u2019s name and photo. Your booking itself is confirmed instantly.'
       : t.ticketing === 'guide'
@@ -642,7 +648,7 @@ function answers(t:any) {
   }
   qa.push(['Small group vs private?', () => {
     const g = (D.ADDONS || []).find(a => a.id === 'guide');
-    const po = t && (t.options || []).find((o:any) => o.id === 'private');
+    const po = t && (t.options || []).find((o: any) => o.id === 'private');
     /* per-product capacity first (Uffizi = 9), the ≤15 gate as fallback */
     const cap = (t && t.capacity) || (D.AVAILABILITY && D.AVAILABILITY.cap) || 15;
     return 'Small group means max ' + cap + ' walkers' + (t && t.capacity && t.capacity < 15 ? ' on this walk' : ', always') + ' — personal already. Private means just your group and your dedicated guide' + (po ? ' — pick “Private group” when you book: from \u20ac' + po.price + ', priced by party size' : (g ? ' (\u20ac' + g.price + ' per group — add it at checkout, confirmed instantly with your booking)' : '')) + '. For fully tailor-made days across Italy, ask about Private & Bespoke.';

@@ -15,14 +15,11 @@ export interface IPanelSelectingTime {
       selectedTime: number | null;
       // option: EBookingTypeKind;
       bookingTypes: IBookingTypeDetails[];
+      // selectedBookingType: IBookingTypeDetails | null;
       selectedType: EBookingTypeKind;
       rates: IFrontendRate[];
       selectedRateId: number | null;
       prices: IFrontendRateWithPrices[];
-      /*price: IFrontendRateWithPrices | null;
-      priceAdult: number;
-      priceChild: number;
-      priceInfant: number;*/
       participants: IBookingParticipants;
       availableTimes: IFrontendAvailabilitySlot[];
       booking_id_for_editing: string | null;
@@ -134,6 +131,10 @@ interface IBookingSlice {
     tour: ITourThumbnail | null;
   },
 
+  /**
+   * This we use only for managing new bookings, 
+   * for managing existing bookings we have another slice
+   */
   manageBooking: {
 
     showSheet: boolean;
@@ -142,11 +143,12 @@ interface IBookingSlice {
     // showCancelScreen: boolean;
     cancelling: boolean;
     errorMessage: string;
-    view: "main" | "cancel" | "move";
+    // view: "main" | "cancel" | "move";
     saved: "cancelled" | "moved" | "party" | "error-cancelling" | null;
     cancelled_bookings_ids: string[];
 
     panelSelectingTime:IPanelSelectingTime;
+    // panelSelectingTimeManage:IPanelSelectingTime;
 
     popupAfterAddingActivityToCart: {
       open: boolean;
@@ -283,7 +285,7 @@ export const initialState: IBookingSlice = {
     // showCancelScreen: false,
     cancelling: false,
     errorMessage: "",
-    view: "main",
+    // view: "main",
     saved: null,
     cancelled_bookings_ids: [],
 
@@ -296,6 +298,7 @@ export const initialState: IBookingSlice = {
       // selectedDate: "",
       selectedTime: null, // example: "14:00"
       bookingTypes: [],
+      // selectedBookingType: null;
       selectedType: EBookingTypeKind.DEFAULT,
       rates: [],
       selectedRateId: null,
@@ -313,6 +316,30 @@ export const initialState: IBookingSlice = {
       booking_id_for_editing: null,
       panelMobileOpened: false
     },
+
+    /*panelSelectingTimeManage: {
+      date: "",
+      rate: null,
+      time: 0,
+      // option: EBookingTypeKind.DEFAULT,
+      times: [],
+      // selectedDate: "",
+      selectedTime: null, // example: "14:00"
+      bookingTypes: [],
+      selectedType: EBookingTypeKind.DEFAULT,
+      rates: [],
+      selectedRateId: null,
+      prices: [],
+      availableTimes:[],
+      
+      participants:{
+        adults: 2,
+        children: 0,
+        infants: 0
+      },
+      booking_id_for_editing: null,
+      panelMobileOpened: false
+    },*/
 
     popupAfterAddingActivityToCart: {
       open: false,
@@ -527,7 +554,7 @@ export const bookingSlice = createSlice({
     },
 
     // Manage booking reducers
-    setManageBookingPopup: (state, action: {
+    /*setManageBookingPopup: (state, action: {
       payload: {
         showSheet?: boolean;
         booking?: IBooking | null;
@@ -549,9 +576,7 @@ export const bookingSlice = createSlice({
       if (action.payload.tour !== undefined) {
         state.manageBooking.tour = action.payload.tour;
       }
-      /*if (action.payload.showCancelScreen !== undefined) {
-        state.manageBooking.showCancelScreen = action.payload.showCancelScreen;
-      }*/
+     
       if (action.payload.cancelling !== undefined) {
         state.manageBooking.cancelling = action.payload.cancelling;
       }
@@ -567,7 +592,7 @@ export const bookingSlice = createSlice({
       if (action.payload.add_cancelled_bookings_id !== undefined) {
         state.manageBooking.cancelled_bookings_ids.push(action.payload.add_cancelled_bookings_id);
       }
-    },
+    },*/
 
     setPanelSelectingTime: (state, action: {
       payload: {
@@ -607,6 +632,14 @@ export const bookingSlice = createSlice({
       }
       if (action.payload.selectedType !== undefined) {
         state.manageBooking.panelSelectingTime.selectedType = action.payload.selectedType;
+        /*const bookingType = state.manageBooking.panelSelectingTime.bookingTypes.find(t=>t.id === action.payload.selectedType);
+        if(bookingType){
+          state.manageBooking.panelSelectingTime.selectedBookingType = bookingType;
+        }
+        else if(action.payload.bookingTypes?.length>0){
+
+        }*/
+          
       }
       if (action.payload.rates !== undefined) {
         state.manageBooking.panelSelectingTime.rates = action.payload.rates;
@@ -769,7 +802,7 @@ export const {
   setVoucherPopup,
 
   // manage
-  setManageBookingPopup,
+  // setManageBookingPopup,
   setPanelSelectingTime,
   setPopupAfterAddingActivityToCart
 

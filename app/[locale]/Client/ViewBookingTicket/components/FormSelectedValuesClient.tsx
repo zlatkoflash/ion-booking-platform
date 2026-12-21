@@ -13,7 +13,7 @@ import { getApiData } from "@/utils/api";
 import { useEffect, useState } from "react";
 import { slotDateTimeToSupabaseTimeZone00, supabaseDateToDayOfWeekMonthDD } from "@/utils/dates-times";
 import Title from "@/components/typography/Title";
-import { EBookingStatus, IDBBookingDetails } from "@/utils/interface-database";
+import { EBookingStatus, EBookingTypeKind, IDBBookingDetails } from "@/utils/interface-database";
 import TimeRemainingCounter from "./TimeRemainingCounter";
 import FormSelectedValuesStatusHeading from "./FormSelectedValuesStatusHeading";
 import ModalCancelEdit from "../../CancelTour/components/ModalCancelEdit";
@@ -21,6 +21,7 @@ import ZIcon from "@/components/icons/ZIcon";
 import ButtonDefault from "@/components/buttons/ButtonDefault";
 import PriceGroup from "@/components/typography/PriceGroup";
 import {
+  EUpdateProductTypeOfAction,
   // getArrayOfParticipantsForUpdateTheBooking, 
   updateBookedProduct
 } from "@/utils/booking-client";
@@ -28,6 +29,7 @@ import { useRouter } from "@/translations-engine/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { setGlobalToaster } from "@/redux/controls/controlsSlice";
 import { LoadSlots } from "@/utils/booking-server";
+import { IBooking } from "@/utils/interface-frontend";
 
 export default function FormSelectedValuesClient(
   {
@@ -35,7 +37,8 @@ export default function FormSelectedValuesClient(
     bookedProductPrice,
     bookedParticipants,
     productConfirmationCode,
-    productBooking
+    productBooking,
+    bookingFor
   }
     :
     {
@@ -44,6 +47,7 @@ export default function FormSelectedValuesClient(
       bookedParticipants: IBookingParticipants;
       productConfirmationCode: string;
       productBooking: IDBBookingDetails;
+      bookingFor: IBooking;
     }
 ) {
 
@@ -289,7 +293,10 @@ export default function FormSelectedValuesClient(
       "authorize",
       "application/json"
     );*/
-    const resultUpdating = await updateBookedProduct(
+    const resultUpdating = await updateBookedProduct<{
+      ok: boolean,
+      message: string
+    }>(
       // productConfirmationCode
       {
         productConfirmationCode: productBooking?.confirmation_code_product || '',
@@ -297,11 +304,13 @@ export default function FormSelectedValuesClient(
         date: temporaryDate,
         startTimeId: activeTimeSlot?.startTimeId as number,
         participants_new: temporaryNewSelectedParticipants as IBookingParticipants,
-        rateId: activeTimeSlot?.defaultRateId as number,
+        // rateId: activeTimeSlot?.defaultRateId as number,
         sessionCartTemporaryProduct: sessionSingleTempProduct,
-        startTime: activeTimeSlot?.startTime as string,
-        startTimeLabel: activeTimeSlot?.startTimeLabel as string
-      }
+        bookingType: EBookingTypeKind.DEFAULT
+        // startTime: activeTimeSlot?.startTime as string,
+        // startTimeLabel: activeTimeSlot?.startTimeLabel as string
+      },
+      EUpdateProductTypeOfAction.GET_DETAILS
     );
 
     console.log("resultUpdating:", resultUpdating);
@@ -339,7 +348,12 @@ export default function FormSelectedValuesClient(
         booking !== null &&
         <EditButtonsForTour
           slots={localSlots}
-          includeEditsButtons={booking.status === EBookingStatus.CONFIRMED && !booking.x24_hours_period_expired}
+          includeEditsButtons={
+            booking.status === EBookingStatus.CONFIRMED
+            &&
+            // !booking.x24_hours_period_expired
+            bookingFor?.cancellable
+          }
           onUpdateDates={(dates: string[]) => {
             // dispatch(setActiveTimeSlot(null));
             // updateUrlParamFor('refresh', (new Date()).valueOf())

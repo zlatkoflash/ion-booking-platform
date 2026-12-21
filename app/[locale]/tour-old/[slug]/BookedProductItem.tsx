@@ -4,9 +4,10 @@ import ZIcon from "@/components/icons/ZIcon";
 import ZPicture from "@/components/illustrations/ZPicture";
 import Title from "@/components/typography/Title";
 import { IBookingParticipants, ISingleActivityPrice, initialState, setActiveTimeSlot, setFilterParticipantsCount, setInitialHydratingData, setPrice } from "@/redux/booking/bookingSlice";
-import { 
+import {
   // getArrayOfParticipantsForUpdateTheBooking, 
-  getParticipantsLabel } from "@/utils/booking-client";
+  getParticipantsLabel
+} from "@/utils/booking-client";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import SmallDescriptionForTheTour from "./SmallDescriptionForTheTour";
@@ -157,6 +158,10 @@ export default function BookedProductItem(
   const [errorWhileUpdating, setErrorWhileUpdating] = useState("");
   const [successWhileUpdating, setSuccessWhileUpdating] = useState("");
 
+  /*
+  Deprecated: Use updateBookedProduct instead.
+  We edit the cart when reserved no edits anymore are allowed.
+
   const UpdateReservedProduct = async () => {
 
     setErrorWhileUpdating("")
@@ -197,7 +202,7 @@ export default function BookedProductItem(
     console.log("result:", result);
 
     setLoading(false);
-  }
+  }*/
 
 
   useEffect(() => {
@@ -291,9 +296,9 @@ export default function BookedProductItem(
           // toggleTheProduct(activeProductId === productConfirmationCode ? null : productConfirmationCode)
           if (single_product_view_details === null)
             updateUrlParamFor(
-          // "view-booked-product", productConfirmationCode
-          [{ paramName: "view-booked-product", paramValue: productConfirmationCode }]
-        )
+              // "view-booked-product", productConfirmationCode
+              [{ paramName: "view-booked-product", paramValue: productConfirmationCode }]
+            )
           else
             updateUrlParamFor([{ paramName: "view-booked-product", paramValue: 'none' }])
         }} />
@@ -406,7 +411,8 @@ export default function BookedProductItem(
                   className="w-100 f-flex"
                   loading={loading}
                   onClick={() => {
-                    UpdateReservedProduct()
+                    // UpdateReservedProduct()
+                    console.log("Updating reserved product not working...");
                   }}
                 />
 

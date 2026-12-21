@@ -22,6 +22,7 @@ import { IBookingParticipants, ISingleActivityPrice } from "@/redux/booking/book
 import CancelBookingEvents from "@/app/[locale]/Client/ViewBookingTicket/components/CancelBookingEvents";
 import { Fragment } from "react/jsx-runtime";
 import { getTranslations } from "next-intl/server";
+import { IBooking } from "@/utils/interface-frontend";
 
 export default async function PageViewBookingTicket(
   { params, searchParams }: {
@@ -43,6 +44,7 @@ export default async function PageViewBookingTicket(
     // booking: IDBBookingDetails | null,
     // parentBooking: IDBBookingDetails | null,
     productBooking: IDBBookingDetails | null,
+    booking: IBooking;
     bookedProductPrice: ISingleActivityPrice;
     tour: IDBTourIncludeDetails | null,
     payments: IDBPaymentDetails[],
@@ -70,11 +72,13 @@ export default async function PageViewBookingTicket(
         bookedProductPrice={details.bookedProductPrice}
         productConfirmationCode={productCode as string}
         productBooking={details.productBooking}
+        bookingFor={details.booking}
       />
       {
         (
           (
-            details.productBooking?.x24_hours_period_expired
+            // details.productBooking?.x24_hours_period_expired
+            details.booking.cancellable
             ||
             details.productBooking?.status !== EBookingStatus.CONFIRMED
           )
@@ -91,7 +95,8 @@ export default async function PageViewBookingTicket(
 
       {
         (
-          details.productBooking.x24_hours_period_expired
+          // details.productBooking.x24_hours_period_expired
+          !details.booking.cancellable
             ||
             details.productBooking.status !== EBookingStatus.CONFIRMED
             ? null :
@@ -247,8 +252,8 @@ export default async function PageViewBookingTicket(
                 /**
                  *details.tour.what_is_included in bokun editor should be texts with new lines <br/> after sync the code get the data and do array of strings in the supabase database
                  */
-                <WhatsIncluded 
-                key={'what-is-included'} 
+                <WhatsIncluded
+                  key={'what-is-included'}
                 // items={details.tour.what_is_included} 
                 // additional_description={details.tour.what_is_included_description} 
                 />,

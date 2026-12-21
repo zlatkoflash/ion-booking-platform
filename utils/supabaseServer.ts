@@ -54,8 +54,8 @@ export const getLoggedUser = cache(async function getLoggedUser(): Promise<ISupa
   const claims = await supabase.auth.getClaims();
   // console.log("claims:::::", claims);
   // Safely refresh and retrieve the authenticated user session
-  if(claims.data===null)return null
-  if(claims.data.claims===null)return null
+  if (claims.data === null) return null
+  if (claims.data.claims === null) return null
 
   // console.log("claims.data.claims:::::", claims.data.claims);
 
@@ -127,19 +127,3 @@ export async function isUserLoggedIn(): Promise<boolean> {
 }
 
 
-export async function UpdateUserDetails(payload:{
-  details: Partial<IDBUser>,
-  id: string
-}){
-  const details = await getApiData<{
-    ok: boolean,
-    message: string
-  }>("/booking-client/update-user", "POST", {
-    details: payload.details,
-    id: payload.id
-  }, "authorize", "application/json");
-
-  console.log("UpdateUserDetails: details::::::::", details);
-
-  return details;
-}

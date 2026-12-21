@@ -11,8 +11,9 @@ import { useParams } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setSelectedRate } from "@/redux/controls/controlsSlice";
 import { ECurrency } from "@/utils/interface-database";
-import { UpdateUserDetails } from "@/utils/supabaseServer";
+// import { UpdateUserDetails } from "@/utils/supabaseServer";
 import { setCookieVar } from "@/utils/cookies";
+import { setCurrency, UpdateUserDetails } from "@/utils/user";
 
 /* ---------- Footer — one component, 1 → 4 columns ---------- */
 export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string }) {
@@ -29,11 +30,11 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
   // const prefs = { lang: 'English', cur: 'EUR €' };
   // const lang = prefs.lang || 'English';
   // const cur = prefs.cur || 'EUR €';
-  const alowedRates:{label:string, value:ECurrency}[] = [
-                    {label: 'EUR €', value: ECurrency.EUR}, 
-                    {label: 'USD $', value: ECurrency.USD}, 
-                    {label: 'GBP £', value: ECurrency.GBP}
-                  ];
+  const alowedRates: { label: string, value: ECurrency }[] = [
+    { label: 'EUR €', value: ECurrency.EUR },
+    { label: 'USD $', value: ECurrency.USD },
+    { label: 'GBP £', value: ECurrency.GBP }
+  ];
   const currencies: Record<string, string> = {
     EUR: '€',
     USD: '$',
@@ -48,20 +49,26 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
   const ChangeCurrency = async (currency: ECurrency) => {
     dispatch(setSelectedRate(currency));
     console.log("userDB::::::", userDB);
-    if(userDB!==null){
-      await UpdateUserDetails({
+    if (userDB !== null) {
+      await UpdateUserDetails(
+        {
+          currency: currency
+        }
+        /*{
         details: {
           currency: currency
         },
         id: userDB.id
-      });
+      }*/
+      );
     }
 
-    if (typeof window !== "undefined") {
+    /*if (typeof window !== "undefined") {
       localStorage.setItem("currency", currency);
     }
 
-    setCookieVar("currency", currency);
+    setCookieVar("currency", currency);*/
+    setCurrency(currency);
 
   };
 
@@ -83,14 +90,14 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
 
   const local = useLocale();
   const languages = [
-                    // 'English', 'Italiano', 'Español', 'Français'
-                    {label: 'English', value: 'en'},
-                    {label: 'Italiano', value: 'it'},
-                    {label: 'Español', value: 'es'},
-                    {label: 'Français', value: 'fr'},
-                  ];
+    // 'English', 'Italiano', 'Español', 'Français'
+    { label: 'English', value: 'en' },
+    { label: 'Italiano', value: 'it' },
+    { label: 'Español', value: 'es' },
+    { label: 'Français', value: 'fr' },
+  ];
 
-  
+
   const pathname = usePathname();
   const params = useParams();
   function handleChange(nextLocale: string) {
@@ -226,8 +233,8 @@ export function Footer({ pad = 44, logoSrc }: { pad?: number; logoSrc: string })
                     }} />
                   ))}
                 </div>
-                {}
-                {(cur.value !== 'EUR' || local!=="en") && (
+                { }
+                {(cur.value !== 'EUR' || local !== "en") && (
                   <div className="mt-2.5 text-[11.5px] leading-normal text-white/55">
                     {cur.value !== 'EUR' ? 'Prices show at an indicative rate — you’ll always be charged in euro. ' : ''}
                     {local !== 'en'

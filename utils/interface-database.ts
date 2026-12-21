@@ -36,7 +36,7 @@ export type ICreateCityInput = Omit<ICity, 'id' | 'created_at'>;
 export type IUpdateCityInput = Partial<ICreateCityInput> & Pick<ICity, 'id'>;
 
 
-export enum ECurrency{
+export enum ECurrency {
   EUR = "EUR",
   USD = "USD",
   GBP = "GBP",
@@ -55,6 +55,14 @@ export interface IDBUser {
   keyForLogin10letters?: string;
   role?: string; // it is comming from user meta
   currency: ECurrency;
+}
+
+export interface IDBUserCounts extends IDBUser {
+  count_tours_likes: number;
+  count_reserved: number;
+  count_confirmed: number;
+  count_upcoming: number;
+  count_past: number;
 }
 
 
@@ -114,13 +122,13 @@ export interface IAgendaItem {
 }
 
 export enum ETourCategory {
-  ART="art",
-  FOOD="food",
-  HISTORY="history",
-  VIEWS="views",
+  ART = "art",
+  FOOD = "food",
+  HISTORY = "history",
+  VIEWS = "views",
 }
 
-export interface IDBTourGalleryItem{
+export interface IDBTourGalleryItem {
   description: string;
   thumbnail: string;
   preview: string;
@@ -178,7 +186,7 @@ export interface IDBTour {
   gallery: IDBTourGalleryItem[];
 
   key_photo: IKeyPhoto,
-  
+
   category: ETourCategory;
 
   good_to_know: string[];
@@ -371,25 +379,25 @@ export interface IDBBookingDetails extends IDBBooking {
   amount100_refunded: number;
   ////////////////////////////
   // what you wait update the rest
-  starts_in_48_to_72h: boolean;
-  starts_in_24_to_48h: boolean;
-  starts_within_24h: boolean;
-  starts_in_12_to_24h: boolean;
-  starts_in_1_to_6h: boolean;
-  starts_in_30m_to_1h: boolean;
-  starts_in_0_to_30m: boolean;
-  x24_hours_period_expired: boolean;
-  to_start_the_event_we_have_72hours_or_more: boolean;
+  // starts_in_48_to_72h: boolean;
+  // starts_in_24_to_48h: boolean;
+  // starts_within_24h: boolean;
+  // starts_in_12_to_24h: boolean;
+  // starts_in_1_to_6h: boolean;
+  // starts_in_30m_to_1h: boolean;
+  // starts_in_0_to_30m: boolean;
+  // x24_hours_period_expired: boolean;
+  // to_start_the_event_we_have_72hours_or_more: boolean;
   initial_payment_is_done: boolean;
   reservation_is_active: boolean;
   tour_key_photo: IKeyPhoto;
 }
 
-export interface IKeyPhoto{
+export interface IKeyPhoto {
   alternateText: string;
   description: string;
   originalUrl: string;
-  
+
   thumbnail: string;
   preview: string;
   large: string;
@@ -442,7 +450,7 @@ export interface IStripePaymentMethod {
     wallet: any | null;
   };
 
-  paypal:{
+  paypal: {
     country: string;
     payer_id: string;
     payer_email: string;
@@ -599,27 +607,27 @@ export interface IDBLeadView {
 }
 
 
-export enum IBookingTypeCalculation{
-  PER_PERSON="pp",
-  FLAT="flat"
+export enum IBookingTypeCalculation {
+  PER_PERSON = "pp",
+  FLAT = "flat"
 }
-export enum EBookingTypeKind{
-  DEFAULT="default",
-  SMALL="small",
-  VIP="vip",
-  PRIVATE="private"
+export enum EBookingTypeKind {
+  DEFAULT = "default",
+  SMALL = "small",
+  VIP = "vip",
+  PRIVATE = "private"
 }
-export interface IBookingTypeDetails{
-    id: EBookingTypeKind;         // JSON identifier ('default', 'small', 'vip', 'private')
-    name: string;
-    note: string;
-    kind: IBookingTypeCalculation;
-    add: number;
-    langs: string[];
-    cap?: number;
-    price?: number;
-    tiers?: [number, number][];
-  }
+export interface IBookingTypeDetails {
+  id: EBookingTypeKind;         // JSON identifier ('default', 'small', 'vip', 'private')
+  name: string;
+  note: string;
+  kind: IBookingTypeCalculation;
+  add: number;
+  langs: string[];
+  cap?: number;
+  price?: number;
+  tiers?: [number, number][];
+}
 export interface IBookingType {
   id: number;           // Database primary key (bigint)
   created_at: string;   // Database timestamp

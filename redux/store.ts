@@ -7,6 +7,7 @@ import { userStatsSlice } from './auth/userStatsSlice';
 import { chatBotSlice } from './chat-bot/chatBotSlice';
 import { tourSlice } from './tour/tourSlice';
 import { checkoutSlice } from './booking/checkoutSlice';
+import { bookingManageSlice } from './booking/bookingSliceManage';
 
 /*export const store = configureStore({
   reducer: {
@@ -44,6 +45,7 @@ export type AppDispatch = AppStore['dispatch'];*/
 // 1. Combine reducers
 const rootReducer = combineReducers({
   booking: bookingSlice.reducer,
+  bookingManage: bookingManageSlice.reducer,
   auth: authSlice.reducer,
   controls: controlsSlice.reducer,
   userStats: userStatsSlice.reducer,
