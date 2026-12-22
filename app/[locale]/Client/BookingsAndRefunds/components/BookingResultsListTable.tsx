@@ -10,7 +10,7 @@ import BookingCounterIconText from "@/app/[locale]/booking/[booking_id]/details/
 import { EBookingStatus, IDBBookingDetails } from "@/utils/interface-database";
 import { useSearchParams } from "next/navigation";
 import { formatTo12HourTime, longDateTimeForBookingItem, supabaseDateToDayOfWeekMonthDD } from "@/utils/dates-times";
-import { participantsCount } from "@/utils/booking-client";
+import { DoInitialPaymentForConfirmedBooking, participantsCount } from "@/utils/booking-client";
 import { useRouter } from "@/translations-engine/routing";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { getApiData } from "@/utils/api";
@@ -313,13 +313,17 @@ function BookingPayEarlyModal() {
     setSuccessMessage("");
 
     // router.push(`/booking/${item.id}/details`);
-    const details = await getApiData<{
+    /*const details = await getApiData<{
       ok: boolean,
       message: string
     }>('/booking-client/pay-initital-payment-for-confirmed-booking', "POST", {
       booking_id: showModalForEarlyPayment.booking.id,
       language: locale
-    }, "authorize", "application/json");
+    }, "authorize", "application/json");*/
+    const details = await DoInitialPaymentForConfirmedBooking({
+      booking_id: showModalForEarlyPayment.booking.id,
+      locale: locale
+    });
 
     if (!details.ok) {
       setErrorMessage(details.message);

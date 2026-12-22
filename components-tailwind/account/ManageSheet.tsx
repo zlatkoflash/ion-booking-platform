@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react"
 import { Icon, IconButton } from "../icons"
 import { Button, useDraggableScroll } from "../shared"
 import { replaceItemFromUpcomingBookings, setAdultsCount, setChildrenCount, setInfantsCount, setManageBookingPopup, setPanelSelectingTimeManage } from "@/redux/booking/bookingSliceManage"
-import { getBookingPrice, getBookingPriceFromInvoice, UpdateBookedProductProcess } from "@/utils/booking-client"
+import { DoInitialPaymentForConfirmedBooking, getBookingPrice, getBookingPriceFromInvoice, UpdateBookedProductProcess } from "@/utils/booking-client"
 import { EBookingStatus, EBookingTypeKind, IBookingTypeDetails } from "@/utils/interface-database"
 import { GetPriceByCurrency } from "@/utils/strings"
 import { IBokunBookingStartTime } from "@/utils/interface-bokun"
@@ -42,6 +42,7 @@ export default function ManageSheet({
   const dispatch = useAppDispatch();
   // const manageState = useAppSelector((state) => state.booking.manageBooking);
   const manageState = useAppSelector((state) => state.bookingManage);
+  const paymentMethod = manageState.payment_method;
   // const tour = manageState.tour;
   const selectedSlot = manageState.panelSelectingTime.selectedSlot;
   const participants = manageState.panelSelectingTime.participants;
@@ -91,6 +92,18 @@ export default function ManageSheet({
     diff: 0,
   });
 
+  let paymentMethodDetails = ``;
+  if (paymentMethod) {
+    if (paymentMethod.details?.type === "card") {
+      paymentMethodDetails = `Card ending in ${paymentMethod.details.card.last4} - ${paymentMethod.details.card.brand}`;
+    }
+    else if (paymentMethod.details?.type === "paypal") {
+      paymentMethodDetails = `PayPal account ${paymentMethod.details.paypal.payer_email}`;
+    }
+    else {
+      paymentMethodDetails = `Unknown payment method`;
+    }
+  }
 
   const daysDraggingRef = useDraggableScroll<HTMLDivElement>();
 
@@ -151,6 +164,12 @@ export default function ManageSheet({
     prices: manageState.panelSelectingTime.prices,
   });*/
   const priceBooked = getBookingPriceFromInvoice(booking as IBooking);
+  const priceBookedRate = GetPriceByCurrency({
+    priceEuros: Math.abs(priceBooked.price),
+    decimals: 2,
+    rate: rateCurrencyState.selectedRate
+  });
+  // const price
   // console.log("priceBooked:::", priceBooked);
   // booking.
   const priceBookedChanged = getBookingPrice({
@@ -163,7 +182,7 @@ export default function ManageSheet({
     participants: participants,
     prices: manageState.panelSelectingTime.prices,
   });
-  const priceBookedRate = GetPriceByCurrency({
+  const priceBookedChangedRate = GetPriceByCurrency({
     priceEuros: Math.abs(priceBookedChanged.price),
     decimals: 2,
     rate: rateCurrencyState.selectedRate
@@ -225,6 +244,30 @@ export default function ManageSheet({
     border: "1px solid var(--color-border)",
     borderRadius: "var(--radius-lg)",
     padding: "14px 14px",
+  };
+
+  const [payingInitialPayment, setPayingInitialPayment] = useState(false);
+  const [payingInitialPaymentError, setPayingInitialPaymentError] = useState("");
+  const DoInititalPaymentForSingleProduct = async () => {
+    // Implement the logic for initiating payment for a single product here
+    setPayingInitialPayment(true);
+
+    setPayingInitialPaymentError("");
+    const details = await DoInitialPaymentForConfirmedBooking({
+      booking_id: b.booking_id,
+      locale: language
+    });
+    setPayingInitialPayment(false);
+    if (!details.ok) {
+      setPayingInitialPaymentError(details.message);
+    }
+    else {
+      dispatch(setManageBookingPopup({
+        saved: "initial-payment-is-done",
+        booking: details.booking
+      }))
+      dispatch(replaceItemFromUpcomingBookings(details.booking));
+    }
   };
 
   const Step = ({
@@ -544,7 +587,14 @@ export default function ManageSheet({
       "We could not cancel your booking. Please try again later.",
       "error"
     );
-  } else if (manageState.view === "cancel") {
+  }
+  else if (manageState.saved === "initial-payment-is-done") {
+    body = doneBlock(
+      "Initial payment completed",
+      "Your initial payment has been successfully processed. An updated confirmation is in your inbox."
+    );
+  }
+  else if (manageState.view === "cancel") {
     body = (
       <Fragment>
         <div style={card}>
@@ -745,54 +795,7 @@ export default function ManageSheet({
               );
             })}
           </div>
-          {/*opts.length > 1 && (
-            <Fragment>
-              <div
-                style={{
-                  fontSize: 13,
-                  fontWeight: 800,
-                  color: "var(--wit-navy-800)",
-                  margin: "14px 0 8px",
-                }}
-              >
-                Group
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {opts.map((o: any) => {
-                  const on = opt && opt.id === o.id;
-                  return (
-                    <button
-                      key={o.id}
-                      onClick={() => {
-                        // setOptId(o.id);
-                        setSlotTime(null);
-                      }}
-                      style={{
-                        padding: "7px 11px",
-                        borderRadius: "var(--radius-pill)",
-                        border:
-                          "1px solid " +
-                          (on
-                            ? "var(--wit-navy-700)"
-                            : "var(--color-border-strong)"),
-                        boxShadow: on
-                          ? "inset 0 0 0 1px var(--wit-navy-700)"
-                          : "none",
-                        background: "var(--color-surface)",
-                        fontSize: 12.5,
-                        fontWeight: 700,
-                        color: "var(--wit-navy-800)",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {o.name}
-                      {bookedOpt && o.id === bookedOpt.id ? " · current" : ""}
-                    </button>
-                  );
-                })}
-              </div>
-            </Fragment>
-          )*/}
+          { }
           <div
             style={{
               fontSize: 13,
@@ -993,7 +996,69 @@ export default function ManageSheet({
         </div>
       </Fragment>
     );
-  } else {
+  }
+  else if (manageState.view === "initial-payment") {
+    body = (
+      <Fragment>
+        <div
+          style={{
+            fontSize: 15,
+            fontWeight: 800,
+            color: "var(--wit-navy-800)",
+            margin: "14px 0 8px",
+          }}
+        >
+          Initial Payment
+        </div>
+        <div
+          style={{
+            fontSize: 13,
+            lineHeight: 1.5,
+            color: "var(--wit-navy-800)",
+          }}
+        >
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Your spot for{" "}
+            <span className="font-semibold text-slate-900">
+              {tour.title} ({b.date} · {b.timeString})
+            </span>{" "}
+            is <span className="font-semibold text-emerald-700">already confirmed</span>,
+            and payment has not been collected yet. We will automatically bill your{" "}
+            <span className="font-semibold text-slate-900">{
+              paymentMethodDetails
+            }</span>{" "}
+            for{" "}
+            <span className="font-semibold text-slate-900">{priceBookedRate.symbolAndPrice}</span>. You can also
+            complete the payment now using the button below to settle it immediately.
+          </p>
+        </div>
+
+        <div>
+          <Button
+            // loading={loadingInitialPayment}
+            loading={payingInitialPayment}
+            variant="accent"
+            size="lg"
+            fullWidth
+            onClick={() => {
+              DoInititalPaymentForSingleProduct();
+            }}
+          >
+            Pay Now {priceBookedRate.symbolAndPrice}
+          </Button>
+          {
+            payingInitialPaymentError !== "" && (
+              <div className="text-sm text-red-600 mt-2">
+                {payingInitialPaymentError}
+              </div>
+            )
+          }
+        </div>
+
+      </Fragment>
+    );
+  }
+  else {
     body = (
       <Fragment>
         <div
@@ -1283,7 +1348,7 @@ export default function ManageSheet({
                         color: "var(--wit-navy-800)",
                       }}
                     >
-                      You will be charged according to the updated booking details = <b>{priceBookedRate.symbolAndPrice}</b> 3 days before your booking.
+                      You will be charged according to the updated booking details = <b>{priceBookedChangedRate.symbolAndPrice}</b> 3 days before your booking.
                     </div>
                   </>
                 )

@@ -66,7 +66,11 @@ export default function ConfirmationContent() {
   const sortedItems = [...items].sort(
     (a, b) => a.bookingForCard.date_start_ms - b.bookingForCard.date_start_ms
   );
-  const chargeLabel = multi ? ` across ${items.length} bookings, starting ${sortedItems[0].bookingForCard.date_charging}` : ` on ${items[0].bookingForCard.date_charging}`;
+  console.log("sortedItems:::", sortedItems);
+  let chargeLabel = "-";
+  if (sortedItems.length > 0) {
+    chargeLabel = multi ? ` across ${items.length} bookings, starting ${sortedItems[0].bookingForCard.date_charging}` : ` on ${items[0].bookingForCard.date_charging}`;
+  }
   const addonsTotal = 0;
   const total = (checkout.checkoutDetails.details?.total || 0) + addonsTotal;
 

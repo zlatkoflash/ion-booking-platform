@@ -6,10 +6,10 @@ import { Badge, Button } from "../shared";
 import { Icon } from "../icons";
 // import { setManageBookingPopup } from "@/redux/booking/bookingSlice";
 import { LoadSlots } from "@/utils/booking-server";
-import { setManageBookingPopup, setPanelSelectingTimeManage } from "@/redux/booking/bookingSliceManage";
+import { setManageBookingPopup, setPanelSelectingTimeManage, setPaymentMethod } from "@/redux/booking/bookingSliceManage";
 import { LoadJSONCache } from "@/utils/api";
 import { IBokunBookingStartTime } from "@/utils/interface-bokun";
-import { getBookingPrice } from "@/utils/booking-client";
+import { getBookedProductDetails, getBookingPrice } from "@/utils/booking-client";
 import { GetPriceByCurrency } from "@/utils/strings";
 import { useRouter } from "@/translations-engine/routing";
 
@@ -133,6 +133,31 @@ export default function BookingCard({
     if (upcoming || b.status === EBookingStatus.CONFIRMED) return "success";
     return "neutral";
   };
+
+  const [loadingDetailsForPayment, setLoadingDetailsForPayment] = useState(false);
+  const loadDetailsForCompletingPayment = async () => {
+    setLoadingDetailsForPayment(true);
+    const details = await getBookedProductDetails({
+      booking_id: b.booking_id,
+      productConfirmationCode: b.ref
+    });
+    // details.payment_method.details
+    console.log("details:::", details);
+
+    dispatch(setPaymentMethod(details.payment_method));
+    dispatch(setManageBookingPopup({
+      // booking: b,
+      booking: b,
+      // tour: T.find((t: ITourThumbnail) => t.id === b.tourId) as ITourThumbnail,
+      tour: tour,
+      view: "initial-payment",
+      saved: null
+    }))
+
+    console.log("Manage booking popup set for initial payment", manageState.view);
+
+    setLoadingDetailsForPayment(false);
+  }
 
   const [loading, setLoading] = useState(false);
   const setToManageTheBooking = async () => {
@@ -325,12 +350,17 @@ export default function BookingCard({
             : confirmed_not_paid ? (
               <Fragment>
                 <Button
+                  loading={loadingDetailsForPayment}
                   variant="accent"
                   size="sm"
                   leftIcon="lock"
                   onClick={() => {
                     // (onPay || onRebook)(tour)
-                    router.push(`/checkout?bid=${b.booking_id}`);
+                    // router.push(`/checkout?bid=${b.booking_id}`);
+
+                    loadDetailsForCompletingPayment()
+
+
                   }}
                   style={{ flex: 1 }}
                 >

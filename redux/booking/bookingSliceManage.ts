@@ -14,8 +14,8 @@ interface IManageBookingState {
   // showCancelScreen: boolean;
   cancelling: boolean;
   errorMessage: string;
-  view: "main" | "cancel" | "move";
-  saved: "cancelled" | "moved" | "party" | "error-cancelling" | null;
+  view: "main" | "cancel" | "move" | "initial-payment";
+  saved: "cancelled" | "moved" | "party" | "error-cancelling" | "initial-payment-is-done" | null;
   cancelled_bookings_ids: string[];
   upcommingBookings: IBooking[];
 
@@ -25,7 +25,7 @@ interface IManageBookingState {
 
   bookingForReview: IBooking | null;
 
-  // payment_method: IPaymentMethodRecord | null;
+  payment_method: IPaymentMethodRecord | null;
 }
 const initialState: IManageBookingState = {
 
@@ -39,7 +39,7 @@ const initialState: IManageBookingState = {
   saved: null,
   cancelled_bookings_ids: [],
   upcommingBookings: [],
-  // payment_method: null,
+  payment_method: null,
 
   panelSelectingTime: {
     date: "",
@@ -70,6 +70,11 @@ export const bookingManageSlice = createSlice({
   initialState: initialState,
   reducers: {
 
+    setPaymentMethod: (state, action: {
+      payload: IPaymentMethodRecord | null;
+    }) => {
+      state.payment_method = action.payload;
+    },
     // Manage booking reducers
     setManageBookingPopup: (state, action: {
       payload: {
@@ -79,8 +84,8 @@ export const bookingManageSlice = createSlice({
         // showCancelScreen?: boolean;
         cancelling?: boolean;
         errorMessage?: string;
-        view?: "main" | "cancel" | "move";
-        saved?: "cancelled" | "moved" | "party" | "error-cancelling" | null;
+        view?: "main" | "cancel" | "move" | "initial-payment";
+        saved?: "cancelled" | "moved" | "party" | "error-cancelling" | "initial-payment-is-done" | null;
         add_cancelled_bookings_id?: string;
       }
     }) => {
@@ -245,5 +250,5 @@ export const bookingManageSlice = createSlice({
   }
 })
 
-export const { setManageBookingPopup, setPanelSelectingTimeManage, setAdultsCount, setChildrenCount, setInfantsCount, setBookingForReview, setUpcomingBookings, replaceItemFromUpcomingBookings } = bookingManageSlice.actions;
+export const { setManageBookingPopup, setPanelSelectingTimeManage, setAdultsCount, setChildrenCount, setInfantsCount, setBookingForReview, setUpcomingBookings, replaceItemFromUpcomingBookings, setPaymentMethod } = bookingManageSlice.actions;
 export default bookingManageSlice.reducer;

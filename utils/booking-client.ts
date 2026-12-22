@@ -234,6 +234,24 @@ export const ConfirmReservedBooking = async (
   return resultAfterConfirming
 }
 
+export const DoInitialPaymentForConfirmedBooking = async (payload: {
+  booking_id: string,
+  locale: string
+}): Promise<{
+  ok: boolean,
+  message: string,
+  booking: IBooking,
+}> => {
+  const details = await getApiData<{
+    ok: boolean,
+    message: string,
+    booking: IBooking
+  }>('/booking-client/pay-initital-payment-for-confirmed-booking', "POST", {
+    booking_id: payload.booking_id,
+    language: payload.locale
+  }, "authorize", "application/json");
+  return details;
+}
 
 export interface IUpdateBookedProductProcessPayload {
   productConfirmationCode: string,
@@ -363,6 +381,7 @@ export const getBookedProductDetails = async (payload: {
     message: string;
     booking: IBooking;
     tour: ITourThumbnail;
+    payment_method: IPaymentMethodRecord;
   }>("/booking-public/get-booked-product-details", "POST", {
     booking_id: payload.booking_id,
     productConfirmationCode: payload.productConfirmationCode
