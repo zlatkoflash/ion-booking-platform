@@ -105,16 +105,19 @@ export const ProcessTheCartToReservedBooking = async (
   booking: IDBBooking
 }> => {
 
-  const details = await getApiData<{
-    ok: boolean;
-    message: string;
-    booking: IDBBooking
-  }>("/booking-public/reserve-the-booking", "POST", {
+  const reservingBookingPayload = {
     // sessionId: cart.cart_session_id,
     sessionId: payload.cart_session_id,
     language: payload.locale,
     browser_id: payload.browserGuestId,
-  }, payload.userAuth !== null ? "authorize" : "not-authorize", "application/json");
+  };
+  console.log("reservingBookingPayload:::", reservingBookingPayload);
+
+  const details = await getApiData<{
+    ok: boolean;
+    message: string;
+    booking: IDBBooking
+  }>("/booking-public/reserve-the-booking", "POST", reservingBookingPayload, payload.userAuth !== null ? "authorize" : "not-authorize", "application/json");
 
   return details;
 
@@ -212,6 +215,15 @@ export const ConfirmReservedBooking = async (
   message: string,
   bookingHash: string | null
 }> => {
+
+  const payloadForConfirmation = {
+    // booking_id: parentBooking?.id,
+    booking_id: parentBookingId,
+    whenToPay: whenToPay,
+    language: locale
+  };
+  console.log("payloadForConfirmation::::", payloadForConfirmation);
+
   const resultAfterConfirming = await getApiData<{
     ok: boolean,
     message: string,
@@ -219,12 +231,7 @@ export const ConfirmReservedBooking = async (
   }>(
     "/booking-public/book-the-experience",
     "POST",
-    {
-      // booking_id: parentBooking?.id,
-      booking_id: parentBookingId,
-      whenToPay: whenToPay,
-      language: locale
-    },
+    payloadForConfirmation,
     authUser !== null ? "authorize" : "not-authorize",
     "application/json"
   );

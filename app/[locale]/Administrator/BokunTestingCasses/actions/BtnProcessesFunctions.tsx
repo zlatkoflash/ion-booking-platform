@@ -111,6 +111,10 @@ function BtnCartToBookingConfirmation() {
   const locale = useLocale();
   const userAuth = useAppSelector((state) => state.auth.user);
 
+  const dateNow = new Date()
+  const [dateSelected, setDateSelected] = useState(dateNow.toISOString().split("T")[0]);
+  const [payNowOrLater, setPayNowOrLater] = useState<"payment-type-pay-now" | "payment-later-reserve-now">("payment-type-pay-now");
+
 
 
   const ProcessCartToConfirmation = async () => {
@@ -143,25 +147,28 @@ function BtnCartToBookingConfirmation() {
         tour_id: detailsForProcess.tour?.id,
         activityId: detailsForProcess.tour.api_experience_id,
         participantsCount: { adults: 1, children: 0, infants: 0 },
-        date_start: date,
+        date_start: dateSelected,
         rateId: detailsForProcess.timeSlot?.defaultRateId,
         browserGuestId: browserGuestId as string,
-        locale: locale as string
+        locale: locale as string,
+        booking_type: EBookingTypeKind.DEFAULT
       }
     );
-    /*resultAddActivityToCart = await AddActivityToCart(
+    resultAddActivityToCart = await AddActivityToCart(
       cart.cart_session_id,
-      
+
       {
         startTimeId: detailsForProcess.timeSlot?.startTimeId,
         tour_id: detailsForProcess.tour?.id,
         participantsCount: { adults: 0, children: 2, infants: 0 },
-        date_start: date,
+        date_start: dateSelected,
         rateId: detailsForProcess.timeSlot?.defaultRateId,
         browserGuestId: browserGuestId as string,
-        locale: locale as string
+        locale: locale as string,
+        activityId: detailsForProcess.tour.api_experience_id,
+        booking_type: EBookingTypeKind.PRIVATE
       }
-    );*/
+    );
 
     console.log("resultAddActivityToCart:", resultAddActivityToCart);
 
@@ -208,7 +215,8 @@ function BtnCartToBookingConfirmation() {
 
     const resultAfterConfirmation = await ConfirmReservedBooking(
       detailsProcessConvertingToReservedBooking.booking?.id as string,
-      "payment-type-pay-now",
+      // "payment-type-pay-now",
+      payNowOrLater,
       // "payment-later-reserve-now",
       locale,
       userAuth
@@ -220,13 +228,32 @@ function BtnCartToBookingConfirmation() {
   }
 
   return <>
-    <Button
-      // onClick={() => bookTheExperience(bookingData.slot, priceData.price, priceData.price_with_extras, booked_products)}
-      onClick={() => ProcessCartToConfirmation()}
-      // onMouseEnter={() => bookTheExperience(bookingData.slot, priceData.price, priceData.price_with_extras, booked_products)}
-      // onMouseLeave={() => bookTheExperience(bookingData.slot, priceData.price, priceData.price_with_extras, booked_products)}
-      className="btn-primary"
-    > #3 Add Items {`=>`} Cart {`=>`} Reservation {`=>`} Confirmation {date}</Button>
+    <div>
+
+      <Button
+        // onClick={() => bookTheExperience(bookingData.slot, priceData.price, priceData.price_with_extras, booked_products)}
+        onClick={() => ProcessCartToConfirmation()}
+        // onMouseEnter={() => bookTheExperience(bookingData.slot, priceData.price, priceData.price_with_extras, booked_products)}
+        // onMouseLeave={() => bookTheExperience(bookingData.slot, priceData.price, priceData.price_with_extras, booked_products)}
+        className="btn-primary"
+      > #3 Add Items {`=>`} Cart {`=>`} Reservation {`=>`} Confirmation {dateSelected}</Button>
+
+      <select value={dateSelected} onChange={(e) => setDateSelected(e.target.value)}>
+        {
+          Array.from({ length: 30 }).map((_, index) => {
+            const date = new Date();
+            date.setDate(date.getDate() + index);
+            const dateString = date.toISOString().split("T")[0];
+            return <option key={index} value={dateString} selected={dateString === dateSelected}>{dateString}</option>;
+          })
+        }
+      </select>
+      <select value={payNowOrLater} onChange={(e) => setPayNowOrLater(e.target.value as "payment-type-pay-now" | "payment-later-reserve-now")}>
+        <option value="payment-type-pay-now" selected={payNowOrLater === "payment-type-pay-now"}>Pay Now</option>
+        <option value="payment-later-reserve-now" selected={payNowOrLater === "payment-later-reserve-now"}>Pay Later</option>
+      </select>
+
+    </div>
   </>
 }
 

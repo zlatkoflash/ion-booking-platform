@@ -1053,6 +1053,11 @@ export default function ManageSheet({
               </div>
             )
           }
+          <div className="mt-2">
+            <Button variant="secondary" size="lg" fullWidth onClick={onClose}>
+              Cancel
+            </Button>
+          </div>
         </div>
 
       </Fragment>
